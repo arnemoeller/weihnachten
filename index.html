@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weihnachts-Team">
+<meta name="theme-color" content="#123A2E">
+<title>Weihnachts-Team</title>
+<meta name="description" content="Companion-App für das Familien-Weihnachtsessen vom 24. bis 27. Dezember: Aufgaben pro Tag, Zeitablauf, Timer und Kalenderexport.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#EDF1EE;--card:#FFFFFF;--ink:#14221C;--mut:#5A6A62;--line:#D8E0DB;
+  --head:#123A2E;--headink:#F2F7F4;--berry:#A5283C;--sage:#2B7658;--brass:#9C7119;
+  --tk:#F7E6EA;--tt:#E2F0E9;--tg:#F4ECD8;--ok:#2B7658;
+  --serif:ui-serif,"New York",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1713;--card:#17231E;--ink:#E7EFEB;--mut:#9BAAA3;--line:#2A3A33;
+  --head:#0A261D;--headink:#F2F7F4;--berry:#E3677B;--sage:#55B28D;--brass:#D9AE52;
+  --tk:#33191E;--tt:#163026;--tg:#322A14;--ok:#55B28D;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E1713;--card:#17231E;--ink:#E7EFEB;--mut:#9BAAA3;--line:#2A3A33;
+  --head:#0A261D;--headink:#F2F7F4;--berry:#E3677B;--sage:#55B28D;--brass:#D9AE52;
+  --tk:#33191E;--tt:#163026;--tg:#322A14;--ok:#55B28D;color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--sans);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="top-in">
+      <div>
+        <div class="eyebrow">Weihnachts-Team 2026</div>
+        <h1 id="h1">Tagesplan</h1>
+      </div>
+      <div class="hbtns"><button class="kmb" id="kmBtn" data-act="km" aria-label="Küchenmodus" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.5a3.5 3.5 0 0 1 .6-6.9A4.5 4.5 0 0 1 16.4 7.6 3.5 3.5 0 0 1 17 14.5V19H7z"/><path d="M7 16.5h10"/></svg></button><button class="me" id="meBtn" data-act="pmenu" aria-label="Person wechseln" aria-haspopup="true"></button></div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <nav class="tabs" aria-label="Bereiche">
+    <button data-act="tab" data-tab="day" id="tabDay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Tag</span></button>
+    <button data-act="tab" data-tab="set" id="tabSet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg><span>Einstellungen</span></button>
+  </nav>
+  <div id="pmenu" role="menu" hidden></div>
+  <div id="tbar" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<style>
+/* Layout: Kopfzeile, scrollbarer Inhalt, Tableiste unten; ab 880px zwei Spalten (Übersicht links, Block rechts) */
+.top{background:var(--head);color:var(--headink);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;position:sticky;top:0;z-index:5}
+.top-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+h1{font:600 24px/1.15 var(--serif);margin:2px 0 0}
+.me{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.45)}
+main{max-width:1100px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 96px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;font-size:12px;color:var(--mut);border-radius:12px;min-height:48px}
+.tabs button.on{color:var(--head);font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button.on{color:var(--brass)}}
+:root[data-theme="dark"] .tabs button.on{color:var(--brass)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:#14221C;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:88vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+
+.dtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.dtab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;min-height:56px}
+.dtab small{display:block;font-size:12px;color:var(--mut)}
+.dtab b{font:600 20px/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.dtab.on{background:var(--head);color:var(--headink);border-color:var(--head)}
+.dtab.on small{color:inherit;opacity:.75}
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:2px 2px 10px}
+.dayhead h2{font:600 22px/1.2 var(--serif);margin:0}
+.dayhead span{color:var(--mut);font-size:14px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.role{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;min-width:0}
+.role small{display:block;font-size:12px;color:var(--mut)}
+.role b{font-weight:600}
+.role.is-me{border-color:var(--sage);box-shadow:inset 0 0 0 1px var(--sage)}
+.av{flex:none;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.av.s{width:22px;height:22px;font-size:11px}
+.banner{background:var(--tg);border-radius:14px;padding:12px;margin-bottom:14px}
+.banner p{margin:0 0 8px;font-weight:600}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pick button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;min-height:64px}
+.list{display:flex;flex-direction:column;gap:10px}
+.blk{display:grid;grid-template-columns:62px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:var(--r);padding:12px 14px 12px 12px;width:100%;position:relative;min-height:72px}
+.blk.on{box-shadow:0 0 0 2px var(--c)}
+.blk.kitchen{--c:var(--berry)}.blk.table{--c:var(--sage)}.blk.together{--c:var(--brass)}
+.when{font-variant-numeric:tabular-nums;line-height:1.25}
+.when b{display:block;font-size:17px}
+.when span{color:var(--mut);font-size:13px}
+.ttl{font:600 18px/1.25 var(--serif)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:14px;color:var(--mut)}
+.meta .tw{display:inline-flex;align-items:center;gap:6px}
+.pbar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--ok)}
+.cnt{font-size:13px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--tg);color:var(--ink)}
+.pill.now{background:var(--berry);color:#fff}
+.pill.warn{background:var(--tk)}
+.gap{border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.done-blk .ttl{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.65}
+
+.detail{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.dh{padding:14px 16px;border-left:6px solid var(--c);background:var(--t)}
+.dh.kitchen{--c:var(--berry);--t:var(--tk)}.dh.table{--c:var(--sage);--t:var(--tt)}.dh.together{--c:var(--brass);--t:var(--tg)}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-size:14px;min-height:36px;margin:-6px 0 4px}
+.dh h2{font:600 22px/1.2 var(--serif);margin:0}
+.dh .tm{font-variant-numeric:tabular-nums;color:var(--mut);margin-top:2px}
+.team{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tm-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px}
+.tm-chip.is-me{border-color:var(--sage)}
+.seg{display:flex;margin:12px 16px 4px;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{flex:1;text-align:center;padding:7px;border-radius:8px;font-size:14px;min-height:36px}
+.seg button.on{background:var(--card);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tasks{list-style:none;margin:0;padding:6px 8px 8px}
+.task{display:grid;grid-template-columns:48px 34px 1fr;gap:8px;padding:10px 8px;border-bottom:1px solid var(--line);align-items:start}
+.task:last-child{border-bottom:0}
+.tt{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;padding-top:4px;color:var(--mut)}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;margin-top:1px}
+.chk svg{opacity:0}
+.chk[aria-checked="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.chk[aria-checked="true"] svg{opacity:1}
+.chk.off{border-style:dotted;opacity:.4;pointer-events:none}
+.task.done .tx p{text-decoration:line-through;color:var(--mut)}
+.tx p{margin:2px 0 0}
+.task.other .tx p{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px;background:var(--bg);border:1px solid var(--line)}
+.chip.pl{background:var(--tg)}.chip.imp{background:var(--tk);color:var(--berry);border-color:transparent}
+.chip.own{display:inline-flex;align-items:center;gap:5px;padding-left:3px}
+.gapnote{margin-top:8px;font-size:13px;background:var(--tk);border-radius:8px;padding:8px 10px}
+.empty{padding:20px 16px;color:var(--mut)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 14px}
+.btn{background:var(--head);color:var(--headink);border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.split{display:block}
+@media (min-width:880px){
+  .split{display:grid;grid-template-columns:minmax(340px,5fr) 6fr;gap:20px;align-items:start}
+  .split .col-r{position:sticky;top:84px}
+  .back{display:none}
+  main{padding-bottom:110px}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.card h3{font:600 18px/1.25 var(--serif);margin:0 0 4px}
+.card p.sub{margin:0 0 10px;color:var(--mut);font-size:14px}
+.card label{display:block;font-size:14px;font-weight:600;margin:8px 0 4px}
+select,input[type=time],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+textarea{font:13px/1.35 ui-monospace,Menlo,monospace;min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .ck{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.row .ck input{width:22px;height:22px;accent-color:var(--sage)}
+.matrix{display:grid;grid-template-columns:44px repeat(4,1fr);gap:6px;align-items:center;font-size:12px}
+.matrix .h{color:var(--mut);font-weight:600;text-align:center;line-height:1.15}
+.matrix .d{font-weight:700;font-size:14px}
+.matrix select{padding:8px 4px;min-height:44px;font-size:14px}
+.matrix select.bad{border-color:var(--berry);background:var(--tk)}
+.msgs{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--berry)}
+.okmsg{margin-top:10px;font-size:13px;color:var(--ok);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.stand{display:inline-block;font-variant-numeric:tabular-nums;font-weight:700;background:var(--tg);border-radius:8px;padding:3px 8px}
+.note{font-size:13px;color:var(--mut)}
+.note li{margin:3px 0}
+@media (max-width:420px){.row{grid-template-columns:90px 1fr}.row .ck{grid-column:1 / -1}.two{grid-template-columns:1fr 1fr}.two .btn{grid-column:1 / -1}}
+
+/* ===== Version 1.0 ===== */
+.hbtns{display:flex;align-items:center;gap:10px}
+.kmb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.45);color:#fff}
+.kmb.on{background:var(--brass);border-color:var(--brass);color:#14221C}
+.dtab{position:relative}
+.dtab .td{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--berry)}
+.dtab.on .td{background:var(--brass)}
+.menu{margin:-2px 2px 12px;font-size:14px;color:var(--mut);line-height:1.5}
+.menu b{color:var(--ink);font-weight:600}
+.menu i{font-style:normal;opacity:.5;margin:0 4px}
+.nowcard{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--berry);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.nowcard .nl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--berry)}
+.nowcard .nt{font:600 19px/1.25 var(--serif);margin-top:2px}
+.nowcard .ns{margin-top:4px;font-size:14px;color:var(--mut)}
+.nowcard .btn{margin-top:10px;padding:8px 12px;min-height:40px}
+.nowline{display:flex;align-items:center;gap:8px;color:var(--berry);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.nowline::before,.nowline::after{content:"";flex:1;height:2px;background:var(--berry);opacity:.55;border-radius:1px}
+.blk.cur{box-shadow:0 0 0 2px var(--berry)}
+details.dev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:14px}
+details.dev summary{padding:11px 0;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.dev p{margin:0 0 12px;color:var(--ink)}
+.hl{font-weight:800;color:var(--ink)}
+.notice{background:var(--tg);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.notice ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.notice .btn{padding:8px 10px;min-height:40px;flex:none}
+.chip.tm{background:var(--head);color:var(--headink);border-color:var(--head);min-height:32px;padding:4px 12px;font-size:13px}
+#tbar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 66px);z-index:7;display:flex;flex-direction:column;gap:6px;padding:0 12px;pointer-events:none}
+.tm-row{pointer-events:auto;max-width:520px;width:100%;margin:0 auto;background:var(--head);color:var(--headink);border-radius:14px;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.tm-row b{font:700 22px/1 var(--sans);font-variant-numeric:tabular-nums}
+.tm-row span{flex:1;font-size:14px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-row button{min-width:44px;min-height:44px;font-weight:700;border-radius:10px;text-align:center}
+.tm-row.fin{background:var(--berry);color:#fff}
+body.hastimer main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+body.hastimer #toast{bottom:calc(env(safe-area-inset-bottom) + 140px)}
+ol.steps{margin:8px 0 0;padding-left:20px;font-size:14px}
+ol.steps li{margin:4px 0}
+main.sn{animation:sn .26s ease-out}
+main.sp{animation:sp .26s ease-out}
+@keyframes sn{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes sp{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+
+/* Küchenmodus: größere Schrift und Tippflächen */
+body.kmode .tx p{font-size:21px;line-height:1.35}
+body.kmode .task{grid-template-columns:58px 50px 1fr;padding:18px 8px}
+body.kmode .chk{width:44px;height:44px}
+body.kmode .tt{font-size:18px}
+body.kmode .ttl{font-size:21px}
+body.kmode .chip{font-size:15px;padding:4px 10px}
+body.kmode .chip.tm{min-height:44px;font-size:16px}
+body.kmode .btn{min-height:52px;font-size:17px}
+body.kmode .when b{font-size:19px}
+
+/* Elf */
+.elf-wrap{position:fixed;z-index:60;pointer-events:none;width:72px;height:99px;margin:-99px 0 0 -36px;animation:elfio 1.4s ease-in-out forwards}
+@keyframes elfio{0%{opacity:0;transform:translateY(16px) scale(.3)}12%{opacity:1;transform:translateY(0) scale(1.12)}18%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.6)}}
+.elf{width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation-duration:1s;animation-delay:.2s;animation-fill-mode:both;animation-timing-function:ease-in-out;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.elf.d1{animation-name:hop}.elf.d2{animation-name:turn}.elf.d3{animation-name:sway}.elf.d4{animation-name:hop2}.elf.d5{animation-name:wheel}
+@keyframes hop{0%,100%{transform:translateY(0)}20%{transform:translateY(-22px)}40%{transform:translateY(0)}60%{transform:translateY(-22px)}80%{transform:translateY(0)}}
+@keyframes hop2{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-10px) rotate(-8deg)}50%{transform:translateY(0) rotate(8deg)}75%{transform:translateY(-10px) rotate(-8deg)}}
+@keyframes turn{0%{transform:scaleX(1)}22%{transform:scaleX(-1)}44%{transform:scaleX(1) translateY(-14px)}66%{transform:scaleX(-1) translateY(0)}100%{transform:scaleX(1)}}
+@keyframes sway{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-14deg)}80%{transform:rotate(14deg)}}
+@keyframes wheel{0%{transform:rotate(0)}20%{transform:translateY(-12px) rotate(0)}75%{transform:translateY(-12px) rotate(360deg)}100%{transform:rotate(360deg)}}
+.elf .arm,.elf .leg{transform-box:fill-box;transform-origin:50% 0}
+.elf .armL{animation:armL .5s ease-in-out .2s 2 both}
+.elf .armR{animation:armR .5s ease-in-out .2s 2 both}
+@keyframes armL{0%,100%{transform:rotate(30deg)}50%{transform:rotate(155deg)}}
+@keyframes armR{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(-155deg)}}
+.elf.d4 .legL{animation:legL .5s ease-in-out .2s 2 both}
+.elf.d4 .legR{animation:legR .5s ease-in-out .45s 2 both}
+@keyframes legL{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}
+@keyframes legR{0%,100%{transform:rotate(0)}50%{transform:rotate(38deg)}}
+
+/* ===== Version 1.1 ===== */
+html,body{overflow-x:hidden;overscroll-behavior-x:none}
+body{touch-action:pan-y}
+.matrix{grid-template-columns:40px repeat(4,minmax(0,1fr))}
+.matrix select{min-width:0;width:100%}
+.card,.detail,.blk,.nowcard{min-width:0}
+textarea,select,input[type=time]{max-width:100%}
+main.sn{animation:sn .5s cubic-bezier(.2,.8,.2,1)}
+main.sp{animation:sp .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes sn{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+@keyframes sp{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
+details.dev summary{list-style:none;justify-content:space-between;gap:10px}
+details.dev summary::-webkit-details-marker{display:none}
+details.dev summary::after{content:"";flex:none;width:10px;height:10px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
+details.dev[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+#pmenu{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 62px);z-index:20;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:210px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#pmenu[hidden]{display:none}
+#pmenu .pm-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 10px 4px}
+#pmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border-radius:10px;font-weight:600}
+#pmenu button.on{background:var(--tt)}
+#pmenu button i{margin-left:auto;font-style:normal;color:var(--sage)}
+.zoomclone{position:fixed;z-index:40;pointer-events:none;margin:0;overflow:hidden;transform-origin:0 0}
+
+/* Küchenmodus (deutlich größer) */
+body.kmode{font-size:22px}
+body.kmode h1{font-size:32px}
+body.kmode .eyebrow{font-size:14px}
+body.kmode .tx p{font-size:27px;line-height:1.35;margin-top:0}
+body.kmode .task{grid-template-columns:64px minmax(0,1fr);grid-template-areas:"c t" "c x";column-gap:14px;row-gap:4px;padding:26px 10px}
+body.kmode .task .chk{grid-area:c}
+body.kmode .task .tt{grid-area:t;padding-top:0}
+body.kmode .task .tx{grid-area:x;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+body.kmode .chk{width:58px;height:58px;border-width:3px}
+body.kmode .chk svg{width:32px;height:32px}
+body.kmode .tt{font-size:23px}
+body.kmode .ttl{font-size:29px}
+body.kmode .when b{font-size:25px}
+body.kmode .when span{font-size:18px}
+body.kmode .blk{grid-template-columns:92px 1fr;padding:20px 18px 20px 14px;min-height:112px;gap:14px}
+body.kmode .meta,body.kmode .cnt,body.kmode .gap{font-size:19px}
+body.kmode .chip{font-size:20px;padding:6px 14px}
+body.kmode .chip.tm{min-height:58px;font-size:22px;padding:8px 18px}
+body.kmode .btn{min-height:62px;font-size:21px;padding:12px 18px}
+body.kmode .dh{padding:20px 18px}
+body.kmode .dh h2,body.kmode .dayhead h2{font-size:32px}
+body.kmode .dh .tm{font-size:21px}
+body.kmode .tm-chip{font-size:19px;padding:6px 14px 6px 6px}
+body.kmode .seg button{min-height:58px;font-size:21px}
+body.kmode .role{padding:14px 12px}
+body.kmode .role small{font-size:16px}
+body.kmode .role b{font-size:22px}
+body.kmode .av{width:36px;height:36px;font-size:17px}
+body.kmode .av.s{width:28px;height:28px;font-size:14px}
+body.kmode .dtab{min-height:76px}
+body.kmode .dtab b{font-size:28px}
+body.kmode .dtab small{font-size:15px}
+body.kmode .dayhead span,body.kmode .menu{font-size:19px}
+body.kmode .nowcard{padding:18px}
+body.kmode .nowcard .nt{font-size:28px}
+body.kmode .nowcard .ns{font-size:20px}
+body.kmode .nowcard .nl{font-size:15px}
+body.kmode details.dev summary{font-size:23px;min-height:62px}
+body.kmode details.dev p{font-size:23px}
+body.kmode .back{font-size:20px;min-height:52px}
+body.kmode .gapnote{font-size:19px}
+body.kmode .tabs button{font-size:15px;min-height:60px}
+body.kmode .tm-row b{font-size:32px}
+body.kmode .tm-row span{font-size:19px}
+body.kmode .notice{font-size:19px}
+body.kmode .card h3{font-size:24px}
+body.kmode .card p.sub,body.kmode .note{font-size:17px}
+body.kmode select,body.kmode input[type=time],body.kmode textarea{font-size:20px;min-height:56px}
+</style>
+
+<script>
+"use strict";
+/* ============================== Stammdaten ============================== */
+const DAYS=[24,25,26,27];
+const DAYINFO={24:['Do','Heiligabend'],25:['Fr','1. Weihnachtstag'],26:['Sa','2. Weihnachtstag'],27:['So','3. Feiertag']};
+const PEOPLE=['Arne','Björn','Frauke','Maria'];
+const PCOL={Arne:'#2F6E9A',Björn:'#8C5A2B',Frauke:'#A04268',Maria:'#4F8A3D'};
+const RK=['chef','ass','tc','ta'];
+const RN={chef:'Küchenchef',ass:'Küchenassistenz',tc:'Tischdeck-Chef',ta:'Tischdeck-Assistenz'};
+const GR={kitchen:['chef','ass'],table:['tc','ta'],all:['chef','ass','tc','ta']};
+const rl=w=>Array.isArray(w)?w:(GR[w]||[w]);
+/* Rollenverteilung aus dem Plan: je Tag [Küchenchef, Küchenassistenz, Tischdeck-Chef, Tischdeck-Assistenz] */
+const ORIG={24:['Frauke','Arne','Björn','Maria'],25:['Arne','Maria','Frauke','Björn'],26:['Björn','Frauke','Maria','Arne'],27:['Maria','Björn','Arne','Frauke']};
+const ORIG_DINNER={24:'19:00',25:'19:00',26:'19:00',27:'19:00'};
+
+/* Aufgabe: o = Minuten nach Blockbeginn, r = zuständige Rollen, x = Text */
+const T=(o,w,x,e)=>Object.assign({o,r:rl(w),x},e||{});
+const B=(id,t,s,d,w,tasks,k,tn)=>({id,t,s,d,r:rl(w),tasks,k:k||'work',tn:tn||null});
+
+/* Tagesspezifische Teile. S = Minuten von Vorspeise bis Hauptgang */
+const SPEC={
+24:{S:20,
+  prep:{d:45,t:'Vorbereitung am Vormittag',tasks:[
+    T(0,'chef','Lachs-Garnelen-Tartar fein würfeln, mit Limettensaft und Öl mischen, abgedeckt kaltstellen'),
+    T(0,'ass','Crème fraîche mit Limettensaft glatt rühren und kaltstellen'),
+    T(20,'ass','Zitrus-Dressing und Walnüsse (für den 25.12.) anrühren bzw. rösten')]},
+  extra:[{id:'show',t:'Showtime: Beilagen, Sauce und Rehrücken',rel:-60,d:60,tasks:[
+    T(0,'chef','Warmhalteschublade auf 60 °C vorheizen, die 4 flachen Hauptgang-Teller hineinstellen'),
+    T(0,'chef','Backofen auf 180 °C Ober-/Unterhitze vorheizen (Fettpfanne mit Backpapier bereitstellen)'),
+    T(0,'ass','Rehrücken aus dem Kühlschrank nehmen'),
+    T(15,'ass','Vorgegarte Mini-Rote-Bete in 2 EL Butter schwenken, Orangensaft und 1 EL Preiselbeerkompott zugeben und kurz einkochen',{pl:'Platte 1'}),
+    T(15,'chef','Birnen Teil 2: 1 EL fein gewürfelten Bauchspeck auslassen, 1 EL Butter, 1 gewürfelte Schalotte und 1 EL gehackte Walnusskerne kurz anbraten',{pl:'Platte 2'}),
+    T(15,'chef','Die vorbereiteten Birnen samt Marmeladen-Sud erwärmen',{pl:'Platte 3'}),
+    T(15,'ass','Die fertige Rehrücken-Sauce vom Vortag langsam erhitzen',{pl:'Platte 4'}),
+    T(35,'ass','Rote Bete und Rehrücken-Sauce in hohe, ofenfeste Töpfe/Schüsseln mit Deckel (oder Alufolie) umfüllen und in den 180 °C heißen Backofen stellen'),
+    T(35,'chef','Birnen samt Speck-Marmeladen-Sud in eine flache Schale geben, mit Alufolie abdecken und zu den Tellern in die Warmhalteschublade stellen'),
+    T(35,'chef','Vorspeise (Tartar) auf kalten Tellern anrichten, garnieren und bis zum Servieren kühl stellen (Kühlschrank oder kühles Schlafzimmer)'),
+    T(35,'ass','Topf mit Wasser für die Klöße aufkochen'),
+    T(52,'chef','Rehrücken salzen, pfeffern und in Olivenöl rundherum kräftig anbraten (ca. 4–5 Min.)',{pl:'Platte 1'}),
+    T(52,'chef','Rehrücken auf die Fettpfanne zu den abgedeckten Beilagen in den 180 °C heißen Ofen schieben',{timer:20,imp:1}),
+    T(52,'ass','Klöße ins Wasser geben und gar ziehen lassen (ca. 20 Min.)',{pl:'Platte 2',timer:20})]}],
+  starter:'Vorspeise (Lachs-Garnelen-Tartar) servieren',
+  main:[
+    T(0,'chef','Timer klingelt: Rehrücken aus dem Ofen nehmen, fest in Alufolie wickeln und 5–10 Min. in die Warmhalteschublade legen. Backofen ausschalten, die Beilagen bleiben in der Restwärme heiß',{imp:1}),
+    T(8,'chef','Rehrücken in Medaillons schneiden und mit Roter Bete auf die Teller legen'),
+    T(8,'ass','Birnenhälften mit dem Speck-Sud anlegen, Schwarzbrotwürfel darüberstreuen, Wildsauce extra reichen')],
+  dessert:'Lebkuchen-Schicht-Dessert aus dem Kühlschrank holen und servieren',
+  night:[T(0,'kitchen','Rote-Bete-Suppe aus dem Gefrierfach in den Kühlschrank legen',{nx:1,imp:1})]},
+25:{S:25,
+  prep:{d:45,t:'Vorbereitung am Vormittag',tasks:[
+    T(0,'chef','Roastbeef mit Kräutern, Knoblauch, Pfeffer und Olivenöl im Beutel marinieren'),
+    T(0,'ass','Blutorangen-Carpaccio schneiden, marinieren und kaltstellen; Grand-Marnier-Creme aufschlagen und kaltstellen'),
+    T(25,'ass','Pastinaken schälen, hobeln und in kaltem Wasser im Kühlschrank lagern')]},
+  extra:[
+   {id:'roast',t:'Roastbeef in den Ofen',rel:-135,d:40,tasks:[
+    T(0,'ass','Roastbeef aus dem Kühlschrank nehmen'),
+    T(0,'chef','Backofen auf 100 °C (Umluft 80 °C) vorheizen'),
+    T(30,'chef','Roastbeef in Butterschmalz rundherum kräftig anbraten (6–8 Min.), mit Kräutern bedecken und auf ein Blech in den Ofen schieben. Garzeit ca. 90 Min. bis 56–58 °C Kerntemperatur',{pl:'Platte 1',timer:90,imp:1}),
+    T(30,'ass','Warmhalteschublade auf 65 °C vorheizen (inkl. 4 flacher Hauptgang-Teller)')]},
+   {id:'show',t:'Showtime: Beilagen und Feldsalat',rel:-60,d:60,tasks:[
+    T(0,'chef','Schalotten im Bratensatz anrösten, mit Balsamico, Rotwein, Brühe und Honig ablöschen und 35 Min. weich garen',{pl:'Platte 1',timer:35}),
+    T(0,'ass','Pastinaken trocken tupfen und in Butterschmalz ca. 8–10 Min. goldbraun braten, mit Butter und Petersilie schwenken',{pl:'Platte 2'}),
+    T(40,'chef','Schalotten mit Stärke binden, kalte Butter einrühren, in eine hohe Schüssel mit Deckel füllen und in den Backofen stellen'),
+    T(40,'ass','Pastinaken-Gröstl flach auf eine große Platte/Blech geben (nicht abdecken, damit es kross bleibt!) und in die Warmhalteschublade schieben',{imp:1}),
+    T(40,'chef','Feldsalat mit Bündner Fleisch, Trauben, Avocado, Walnüssen und Zitrus-Dressing anrichten'),
+    T(50,'chef','Roastbeef aus dem Ofen nehmen, in Alufolie wickeln und in die Warmhalteschublade legen. Ofen danach ausschalten')]}],
+  starter:'Vorspeise (Feldsalat) servieren',
+  main:[
+    T(0,'chef','Roastbeef aufschneiden'),
+    T(0,'ass','Heiße Teller aus der Warmhalteschublade holen'),
+    T(5,'ass','Schalotten und Gröstl auf den heißen Tellern anrichten'),
+    T(8,'chef','Roastbeef dazulegen und servieren')],
+  dessert:'Grand-Marnier-Creme auf das Carpaccio setzen, mit Pistazien, Spekulatiusbröseln und Minze dekorieren und servieren',
+  night:[]},
+26:{S:25,
+  prep:{d:35,t:'Vorbereitung am Vormittag',tasks:[
+    T(0,'chef','Himbeerdessert mit Spekulatius schichten und kaltstellen'),
+    T(0,'ass','Bio-Orange abreiben')]},
+  extra:[{id:'show',t:'Showtime: Suppe, Gulasch und Spätzle',rel:-60,d:60,tasks:[
+    T(0,'chef','Warmhalteschublade auf 65 °C vorheizen (für die 4 flachen Hauptgang-Teller und 2 Schüsseln)'),
+    T(25,'ass','Aufgetaute Rote-Bete-Suppe langsam erhitzen',{pl:'Platte 1'}),
+    T(25,'chef','Wildschweingulasch bei kleiner Hitze erwärmen',{pl:'Platte 2'}),
+    T(35,'ass','Rosenkohl zubereiten und abgedeckt in den warmen Backofen stellen',{gap:'Dieser Schritt fehlt im Plan. Rosenkohl steht in der Einkaufsliste (600 g) und in der Geräte-Strategie, aber nicht im Ablauf. Bitte mit Frauke klären.'}),
+    T(45,'chef','Rote-Bete-Suppe abschmecken, auf Teller verteilen, mit saurer Sahne und Gremolata toppen')]}],
+  starter:'Vorspeise (Rote-Bete-Suppe) servieren',
+  main:[
+    T(0,'chef','Haselnuss-Spätzle in einer großen Pfanne in Butter goldgelb schwenken (ca. 5 Min.)',{pl:'Platte 3',timer:5}),
+    T(0,'ass','Teller aus der Warmhalteschublade holen'),
+    T(8,'chef','Gulasch und Butter-Spätzle in die Schüsseln füllen und direkt servieren')],
+  dessert:'Himbeerdessert mit Puderzucker bestäuben und servieren',
+  night:[T(0,'kitchen','Pastinaken-Quitten-Suppe aus dem Gefrierfach in den Kühlschrank legen',{nx:1,imp:1})]},
+27:{S:25,
+  prep:{d:45,t:'Vorbereitung am Vormittag',tasks:[
+    T(0,'chef','Bratapfel-Dessert schichten und kaltstellen'),
+    T(0,'ass','Gewürzhonig ansetzen und ziehen lassen'),
+    T(20,'ass','Suppen-Topping (Speck oder Walnüsse/Kürbiskerne) jetzt schon in der Pfanne knusprig rösten und beiseitestellen')]},
+  extra:[{id:'show',t:'Showtime: Ente, Suppe und Rotkohl',rel:-75,d:75,tasks:[
+    T(0,'chef','Backofen auf 100 °C Ober-/Unterhitze vorheizen'),
+    T(0,'ass','Warmhalteschublade auf 65 °C vorheizen (inkl. 4 flacher Hauptgang-Teller)'),
+    T(15,'chef','Entenbrüste einritzen, salzen, mit der Hautseite nach unten in eine kalte Pfanne legen und langsam Fett auslassen (ca. 8 Min.), Fleischseite kurz anbraten (1 Min.)',{pl:'Platte 1',timer:8}),
+    T(25,'chef','Entenbrüste auf das Backgitter in den Ofen schieben. Garzeit ca. 25 Min. bis ca. 56 °C Kerntemperatur',{timer:25,imp:1}),
+    T(35,'ass','Aufgetaute Pastinaken-Quitten-Suppe mit 150 ml Sahne aufkochen, schaumig pürieren und abschmecken',{pl:'Platte 2'}),
+    T(35,'ass','Gewürzrotkohl langsam erhitzen',{pl:'Platte 3'}),
+    T(50,'ass','Halbfertige Kartoffelklöße nach Packungsanleitung zubereiten',{gap:'Dieser Schritt fehlt im Plan. Die Klöße (8 Stück) stehen in der Einkaufsliste, aber nicht im Ablauf. Der Zeitpunkt hier ist geschätzt. Bitte mit Frauke klären.'}),
+    T(55,'chef','Entenbrüste aus dem Ofen nehmen. Pfanne mit dem ausgelassenen Entenfett auf Platte 1 stark erhitzen, die Brüste auf der Hautseite 2–3 Min. richtig kross braten. Wenden, Butter und Zimtstange zugeben, aufschäumen lassen, kurz schwenken und mit dem erwärmten Gewürzhonig glasieren',{imp:1}),
+    T(55,'chef','Entenbrüste auf einen vorgewärmten Teller legen und unabgedeckt in die Warmhalteschublade (65 °C) stellen. Offen lassen, damit die Haut kross bleibt!'),
+    T(55,'ass','Heißen Rotkohl in eine hohe Schüssel mit Deckel füllen und in den Backofen stellen (Ofen auf 80 °C stellen oder ausschalten)'),
+    T(55,'ass','Suppe anrichten und mit dem vorbereiteten Topping garnieren')]}],
+  starter:'Vorspeise (Pastinaken-Quitten-Suppe) servieren',
+  main:[
+    T(0,'chef','Entenbrüste aus der Schublade holen und tranchieren'),
+    T(0,'ass','Heißen Rotkohl aus dem Ofen holen'),
+    T(8,'chef','Mit Rotkohl und Klößen anrichten und servieren')],
+  dessert:'Bratapfel-Dessert aus dem Kühlschrank holen und servieren',
+  night:[]}
+};
+
+/* Ein Tag = gemeinsame Blöcke + tagesspezifische Blöcke.
+   k:'together' = gemeinsame Zeit, für alle sichtbar (auch ohne Aufgabe).
+   k:'work' = Arbeitsblock, nur sichtbar, wenn man darin eine Aufgabe hat. */
+function ambiente(s,d,candles){
+  const t=[
+    T(0,'tc','Krümel vom Nachmittag saugen'),
+    T(10,'tc','Tischdecke/Läufer und Stoffservietten auflegen'),
+    T(20,'tc','Tisch mit passendem Besteck und den richtigen Weingläsern für alle 3 Gänge eindecken'),
+    T(25,'ta','Wasser und Wein bereitstellen, Brotkorb vorbereiten'),
+    T(35,'ta','Gläser bei Bedarf noch polieren')];
+  if(candles)t.push(T(d-15,'tc','Kerzen anzünden, Licht dimmen und passende Weihnachtsmusik starten'));
+  return B('ambiente','Ambiente und Eindecken',s,d,'table',t);
+}
+const GEN=(s,d)=>B('genuss','Hauptgang genießen',s,d,'all',[
+  T(5,'ta','Am Tisch nachschenken'),
+  T(d-10,'table','Hauptgang-Teller abräumen, frisches Dessertbesteck und Gläser hinstellen')],'together');
+const RESET=s=>B('reset','15-Minuten-Reset',s,15,'all',[
+  T(0,'table','Dessertgeschirr abräumen'),
+  T(0,'ass','Spülmaschine mit dem Essgeschirr bestücken und starten'),
+  T(0,'chef','Herd und Arbeitsflächen abwischen')],'work','together');
+const NACHT=(s,sp)=>B('nacht','Vor dem Zubettgehen',s,10,'all',
+  [T(0,'table','Letzte Gläser abräumen und zum Handspülen für den Morgen stehen lassen')].concat(sp.night),'work','together');
+
+function dayBlocks(day){
+  const sp=SPEC[day],S=sp.S,L=[],v=day===24?ST.v24:'basis';
+  L.push(B('morgen','Morgen-Start',{fix:'08:30'},60,'ta',[
+    T(0,'ta','Weingläser vom Vorabend von Hand spülen und trocknen'),
+    T(25,'ta','Frühstückstisch decken, Kaffee/Tee kochen und Brötchen aufbacken')]));
+  L.push(B('fruehstueck','Frühstück zu viert',{fix:'09:30'},60,'all',[
+    T(45,'all','Eigenes Geschirr direkt in die Spülmaschine räumen'),
+    T(50,'table','Lebensmittel in Kühlschrank und Schränke räumen')],'together'));
+  L.push(B('prep',sp.prep.t,{fix:'10:30'},sp.prep.d,'kitchen',sp.prep.tasks));
+  if(ST.tea[day]!==false)L.push(B('tee','Tee und Kekse',{fix:'15:30'},60,'all',[
+    T(0,'ta','Tee kochen und Teller mit Weihnachtskeksen anrichten (ca. 5 Min.)')],'together'));
+  if(v==='A'){
+    L.push(ambiente({rel:-60},60,true));
+    L.push(B('anrichten','Vorspeise fertigstellen',{rel:-10},10,'kitchen',[
+      T(0,'chef','Tartar mit Servierring auf Tellern anrichten, mit Crème fraîche und Lachskaviar garnieren')]));
+    L.push(B('vorspeise','Vorspeise mit Champagner',{rel:0},30,'all',[
+      T(0,'kitchen','Vorspeise servieren'),
+      T(25,'table','Vorspeisenteller abräumen')],'together'));
+    L.push(B('startklar','Für die Rückkehr startklar machen',{rel:30},10,'kitchen',[
+      T(0,'chef','Rehrücken aus dem Kühlschrank holen, leicht salzen und auf der Arbeitsplatte Zimmertemperatur annehmen lassen'),
+      T(0,'chef','Warmhalteschublade auf 80 °C vorheizen und die vorgekochten Mini-Rote-Bete, Birnen und die Rehsauce in ofenfesten Gefäßen hineinstellen'),
+      T(0,'ass','Backofen auf 120 °C Ober-/Unterhitze vorheizen (oder über Timer starten lassen)'),
+      T(0,'ass','Töpfe mit Wasser (für die Kartoffelklöße) und eine kleine Pfanne (für Speck und Schalotten) bereitstellen')]));
+    L.push(B('kirche','Gottesdienst',{fix:'18:30'},60,'all',[],'together'));
+    L.push(B('finale','Hauptgang finalisieren',{relH:-35},35,'kitchen',[
+      T(0,'ass','Wasser für die Kartoffelklöße aufsetzen'),
+      T(0,'chef','Rehrücken in der Pfanne mit Öl/Butter rundherum scharf anbraten (ca. 2 Min.), dann ca. 12–15 Min. in den 120 °C warmen Backofen schieben (Ziel-Kerntemperatur 56–58 °C)',{timer:15,imp:1}),
+      T(5,'ass','Klöße ins siedende Wasser geben (ca. 15–20 Min. ziehen lassen)',{timer:20}),
+      T(10,'ass','Gewürfelten Speck und Schalotten für die Birnen knusprig braten und zu den warmen Birnen in die Schublade geben'),
+      T(25,'chef','Rehrücken aus dem Ofen nehmen und 5 Min. ruhen lassen (kurz mit in die Warmhalteschublade legen)'),
+      T(25,'ass','Rehsauce auf dem Herd kurz aufkochen und abschmecken'),
+      T(30,'chef','Rehrücken tranchieren und mit Klößen, Mini-Rote-Bete, Birnen und Rehsauce auf vorgewärmten Tellern anrichten')]));
+    L.push(GEN({relH:0},45));
+    L.push(B('dessert','Dessert',{relH:45},45,'all',[T(0,'kitchen',sp.dessert)],'together'));
+    L.push(RESET({relH:90}));
+    L.push(NACHT({relH:105},sp));
+  }else if(v==='B'){
+    L.push(ambiente({fix:'17:15'},60,false));
+    L.push(B('vorbereiten','Küche vorbereiten',{fix:'17:45'},30,'kitchen',[
+      T(0,'chef','Rehrücken aus dem Kühlschrank holen und auf der Arbeitsplatte temperieren lassen'),
+      T(0,'ass','Warmhalteschublade auf 80 °C vorheizen und die vorgekochten Mini-Rote-Bete, Birnen und die Rehsauce in ofenfesten Gefäßen hineinstellen')]));
+    L.push(B('kirche','Gottesdienst',{fix:'18:30'},60,'all',[],'together'));
+    L.push(B('anrichten','Vorspeise anrichten und Ofen starten',{rel:-10},10,['chef','ass','tc'],[
+      T(0,'chef','Das vorbereitete Tartar in 3 Minuten mit Servierring auf Tellern anrichten und mit Crème fraîche und Lachskaviar garnieren'),
+      T(0,'ass','Backofen auf 120 °C Ober-/Unterhitze vorheizen und Wasser für die Kartoffelklöße aufsetzen'),
+      T(0,'tc','Kerzen anzünden, Licht dimmen und passende Weihnachtsmusik starten')]));
+    L.push(B('vorspeise','Vorspeise',{rel:0},20,'all',[
+      T(0,'kitchen','Vorspeise servieren'),
+      T(15,'table','Vorspeisenteller abräumen')],'together'));
+    L.push(B('finale','Hauptgang finalisieren',{rel:20},30,'kitchen',[
+      T(0,'ass','Kartoffelklöße ins siedende Wasser geben (ca. 15–20 Min. ziehen lassen)',{timer:20}),
+      T(0,'chef','Rehrücken in der Pfanne rundherum scharf anbraten (ca. 2 Min.), dann ca. 12–15 Min. in den 120 °C warmen Backofen schieben (Ziel-Kerntemperatur 56–58 °C)',{timer:15,imp:1}),
+      T(5,'ass','Speck und Schalotten für die Birnen knusprig braten und zu den warmen Birnen in die Schublade geben'),
+      T(20,'chef','Rehrücken aus dem Ofen nehmen und 5 Min. ruhen lassen (kurz in die Warmhalteschublade legen)'),
+      T(20,'ass','Rehsauce kurz aufkochen und abschmecken'),
+      T(25,'chef','Rehrücken tranchieren und mit allen Beilagen auf vorgewärmten Tellern anrichten')]));
+    L.push(GEN({rel:50},45));
+    L.push(B('dessert','Dessert',{rel:95},45,'all',[T(0,'kitchen',sp.dessert)],'together'));
+    L.push(RESET({rel:140}));
+    L.push(NACHT({rel:155},sp));
+  }else{
+    sp.extra.forEach(x=>L.push(B(x.id,x.t,{rel:x.rel},x.d,'kitchen',x.tasks)));
+    L.push(ambiente({rel:-70},70,true));
+    L.push(B('vorspeise','Vorspeise',{rel:0},S,'all',[
+      T(0,'kitchen',sp.starter),
+      T(S-5,'table','Vorspeisenteller zusammen abräumen')],'together'));
+    L.push(B('hauptgang','Hauptgang anrichten',{rel:S},10,'kitchen',sp.main));
+    L.push(GEN({rel:S+10},95-S));
+    L.push(B('dessert','Dessert',{rel:105},45,'all',[T(0,'kitchen',sp.dessert)],'together'));
+    L.push(RESET({rel:150}));
+    L.push(NACHT({rel:180},sp));
+  }
+  L.forEach(b=>b.tasks.sort((a,c)=>a.o-c.o));
+  return L;
+}
+
+/* ============================== Zustand ============================== */
+const KEY='weihnachts-team.v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const VDEF={basis:'19:00',A:'17:30',B:'19:50'};
+const VLAB={basis:'Basisplan: Essen um 19:00',A:'Variante A: Vorspeise mit Champagner 17:30, Hauptgang nach der Kirche 20:15',B:'Variante B: Komplettes Menü nach dem Gottesdienst ab 19:50'};
+const defState=()=>({stand:1,person:null,v24:'basis',h24:'20:15',dinner:clone(ORIG_DINNER),tea:{24:true,25:true,26:true,27:true},assign:clone(ORIG),done:{},mix:false,kmode:false,sc:false,timers:[],notice:null});
+let ST=defState();
+function loadState(){
+  try{
+    const j=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(j&&typeof j==='object'){
+      const d=defState();
+      ST=Object.assign(d,j);
+      DAYS.forEach(x=>{
+        if(!Array.isArray(ST.assign[x])||ST.assign[x].length!==4)ST.assign[x]=clone(ORIG[x]);
+        if(!/^\d\d:\d\d$/.test(ST.dinner[x]||''))ST.dinner[x]='19:00';
+      });
+      if(!VDEF[ST.v24])ST.v24='basis';
+      if(!/^\d\d:\d\d$/.test(ST.h24||''))ST.h24='20:15';
+    }
+  }catch(e){}
+}
+function saveState(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+loadState();
+
+/* ?now=2026-12-24T17:42 simuliert die Uhrzeit zum Ausprobieren */
+const SIMQ=new URLSearchParams(location.search).get('now'),SIM0=SIMQ?new Date(SIMQ).getTime():NaN,SIMT=Date.now();
+const nowDate=()=>isNaN(SIM0)?new Date():new Date(SIM0+(Date.now()-SIMT));
+const today=nowDate();
+const ui={tab:'day',day:(today.getFullYear()===2026&&today.getMonth()===11&&DAYS.includes(today.getDate()))?today.getDate():24,open:null,view:'mine',swapA:26,swapB:27,msg:'',warn:false};
+
+/* ============================== Hilfsfunktionen ============================== */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=s=>{const p=s.split(':');return (+p[0])*60+(+p[1]);};
+const hm=n=>{n=((n%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};
+const dur=n=>n>=60?(Math.floor(n/60)+' Std.'+(n%60?' '+n%60+' Min.':'')):(n+' Min.');
+const me=()=>PEOPLE.includes(ST.person)?ST.person:null;
+const holder=(day,role)=>{const r=ST.assign[day];return r?r[RK.indexOf(role)]:null;};
+const myRole=day=>{const m=me();return m?RK[ST.assign[day].indexOf(m)]:null;};
+const owners=(day,t)=>t.r.map(r=>holder(t.nx?day+1:day,r)).filter(Boolean);
+const tone=b=>b.tn?b.tn:b.k==='together'?'together':(b.r.includes('chef')||b.r.includes('ass'))?'kitchen':'table';
+const startOf=(day,b)=>b.s.fix?tm(b.s.fix):b.s.relH!==undefined?tm(ST.h24)+b.s.relH:tm(ST.dinner[day])+b.s.rel;
+function resolved(day){
+  return dayBlocks(day).map(b=>Object.assign({},b,{day:day,a:startOf(day,b),e:startOf(day,b)+b.d})).sort((x,y)=>x.a-y.a||x.e-y.e);
+}
+function myTasks(day,b){
+  const m=me();
+  return b.tasks.map((t,i)=>({t,i,own:owners(day,t)})).filter(x=>!m||x.own.includes(m));
+}
+const dkey=(day,b,i)=>day+(day===24?ST.v24:'')+'|'+b.id+'|'+i;
+function avatar(p,small){return '<span class="av'+(small?' s':'')+'" style="background:'+(PCOL[p]||'#666')+'">'+esc(p.charAt(0))+'</span>';}
+function items(day){
+  const m=me();
+  const bl=resolved(day).filter(b=>!m||b.k==='together'||myTasks(day,b).length>0);
+  const out=[];let maxE=null,prev=null;
+  bl.forEach(b=>{
+    if(m&&maxE!==null&&b.a-maxE>=30)out.push({type:'gap',a:maxE,e:b.a});
+    const clash=(m&&maxE!==null&&b.a<maxE)?prev.t:null;
+    out.push({type:'blk',b:b,clash:clash});
+    if(maxE===null||b.e>maxE){maxE=b.e;prev=b;}
+  });
+  return out;
+}
+function nowMin(day){const n=nowDate();return (n.getFullYear()===2026&&n.getMonth()===11&&n.getDate()===day)?n.getHours()*60+n.getMinutes():null;}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800);}
+
+/* Plan-Code (nur Einstellungen, ohne Haken und ohne Person) */
+function sharePayload(){return {s:ST.stand,v:ST.v24,h:ST.h24,d:ST.dinner,t:ST.tea,a:ST.assign};}
+function checksum(){
+  const str=JSON.stringify({v:ST.v24,h:ST.h24,d:ST.dinner,t:ST.tea,a:ST.assign});
+  let h=5381;for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}
+  return h.toString(16).toUpperCase().padStart(8,'0').slice(-4);
+}
+function makeCode(){return 'XMAS1.'+btoa(unescape(encodeURIComponent(JSON.stringify(sharePayload()))));}
+function parseCode(txt){
+  try{
+    txt=String(txt).trim();
+    if(txt.indexOf('XMAS1.')!==0)return null;
+    const j=JSON.parse(decodeURIComponent(escape(atob(txt.slice(6)))));
+    if(typeof j.s!=='number'||!j.d||!j.t||!j.a)return null;
+    for(const d of DAYS){
+      if(!/^\d\d:\d\d$/.test(j.d[d]||''))return null;
+      if(!Array.isArray(j.a[d])||j.a[d].length!==4||j.a[d].some(p=>!PEOPLE.includes(p)))return null;
+    }
+    return j;
+  }catch(e){return null;}
+}
+function validate(){
+  const bad=new Set(),msgs=[];
+  DAYS.forEach(d=>{
+    const seen={};ST.assign[d].forEach((p,i)=>{(seen[p]=seen[p]||[]).push(i);});
+    Object.keys(seen).forEach(p=>{if(seen[p].length>1){seen[p].forEach(i=>bad.add(d+'-'+i));msgs.push(d+'.12.: '+p+' hat mehrere Rollen am selben Tag');}});
+  });
+  for(let i=0;i<4;i++){
+    const seen={};DAYS.forEach(d=>{const p=ST.assign[d][i];(seen[p]=seen[p]||[]).push(d);});
+    Object.keys(seen).forEach(p=>{if(seen[p].length>1){seen[p].forEach(d=>bad.add(d+'-'+i));msgs.push(p+' ist '+seen[p].length+'× '+RN[RK[i]]+' ('+seen[p].map(x=>x+'.').join(', ')+')');}});
+  }
+  return {bad:bad,msgs:msgs};
+}
+function changed(){ST.stand++;saveState();render();}
+
+/* ============================== Kalender (.ics) ============================== */
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function fold(line){const out=[];let l=line;while(l.length>70){out.push(l.slice(0,70));l=' '+l.slice(70);}out.push(l);return out.join('\r\n');}
+function icsDt(day,min){const d=day+Math.floor(min/1440),m=((min%1440)+1440)%1440;return '202612'+String(d).padStart(2,'0')+'T'+String(Math.floor(m/60)).padStart(2,'0')+String(m%60).padStart(2,'0')+'00';}
+function exportable(day){
+  const m=me();if(!m)return [];
+  return items(day).filter(x=>x.type==='blk').map(x=>x.b).filter(b=>b.k!=='together'||ST.mix);
+}
+function buildIcs(list){
+  const m=me(),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weihnachts-Team//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Weihnachts-Team'];
+  list.forEach(b=>{
+    const tasks=myTasks(b.day,b).map(x=>hm(b.a+x.t.o)+'  '+x.t.x+(x.t.pl?' ('+x.t.pl+')':'')).join('\n');
+    const team=b.r.length===4?'Alle':[...new Set(b.r.map(r=>holder(b.day,r)))].filter(p=>p!==m).join(' & ');
+    const desc=(team?'Mit: '+team+'\n\n':'')+(tasks||'Keine Aufgaben');
+    L.push('BEGIN:VEVENT','UID:xmas26-'+b.day+'-'+b.id+'-'+m+'@weihnachtsteam','DTSTAMP:'+stamp,
+      'DTSTART:'+icsDt(b.day,b.a),'DTEND:'+icsDt(b.day,b.e),
+      fold('SUMMARY:'+icsEsc(b.t)),fold('DESCRIPTION:'+icsEsc(desc)),
+      'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(b.t),'END:VALARM','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.join('\r\n');
+}
+async function nativeSave(name,text){
+  const blob=new Blob([text],{type:'text/calendar'});
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;}catch(e){}
+  try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true;}}catch(e){if(e&&e.name==='AbortError')return true;}
+  return false;
+}
+async function exportIcs(list,name){
+  if(!me()){toast('Bitte zuerst in den Einstellungen wählen, wer du bist.');return;}
+  if(!list.length){toast('Keine Blöcke zum Exportieren.');return;}
+  const ok=await nativeSave(name,buildIcs(list));
+  toast(ok?'Kalenderdatei erstellt. Öffne sie und wähle „Alle hinzufügen“.':'Der Export ist in diesem Browser nicht möglich.');
+}
+
+/* ============================== Bewegung, Elf ============================== */
+const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ELF='<svg class="elf d{n}" viewBox="0 0 72 99" aria-hidden="true">'+
+ '<g class="leg legL"><rect x="26" y="71" width="8" height="16" rx="2" fill="#C8283E"/><rect x="26" y="75" width="8" height="3" fill="#fff"/><rect x="26" y="81" width="8" height="3" fill="#fff"/><path d="M23 86h12v7H20q-1-5 3-7z" fill="#6B4A1F"/></g>'+
+ '<g class="leg legR"><rect x="38" y="71" width="8" height="16" rx="2" fill="#C8283E"/><rect x="38" y="75" width="8" height="3" fill="#fff"/><rect x="38" y="81" width="8" height="3" fill="#fff"/><path d="M37 86h12q4 2 3 7H37z" fill="#6B4A1F"/></g>'+
+ '<path d="M25 46h22l5 27H20z" fill="#2B7658"/><rect x="22" y="58" width="28" height="4" fill="#6B4A1F"/><rect x="33" y="56.5" width="6" height="7" rx="1" fill="#D9AE52"/>'+
+ '<g class="arm armL"><rect x="21" y="47" width="6" height="17" rx="3" fill="#2B7658"/><circle cx="24" cy="66" r="3.5" fill="#F3C9A5"/></g>'+
+ '<g class="arm armR"><rect x="45" y="47" width="6" height="17" rx="3" fill="#2B7658"/><circle cx="48" cy="66" r="3.5" fill="#F3C9A5"/></g>'+
+ '<path d="M25 31L15 25l10 11z" fill="#F3C9A5"/><path d="M47 31l10-6-10 11z" fill="#F3C9A5"/>'+
+ '<circle cx="36" cy="33" r="12" fill="#F3C9A5"/>'+
+ '<circle cx="31.5" cy="33" r="1.5" fill="#14221C"/><circle cx="40.5" cy="33" r="1.5" fill="#14221C"/>'+
+ '<circle cx="28.5" cy="37.5" r="2.3" fill="#E58A8A" opacity=".6"/><circle cx="43.5" cy="37.5" r="2.3" fill="#E58A8A" opacity=".6"/>'+
+ '<path d="M31 38q5 5 10 0" fill="none" stroke="#14221C" stroke-width="1.6" stroke-linecap="round"/>'+
+ '<path d="M23 26C25 13 33 7 50 5c-6 6-4 14-1 21z" fill="#C8283E"/><rect x="22" y="23" width="28" height="6" rx="3" fill="#fff"/><circle cx="52" cy="6" r="4.5" fill="#fff"/>'+
+ '</svg>';
+let lastDance=0;
+function elf(rect){
+  if(reduceMotion())return;
+  let n;do{n=1+Math.floor(Math.random()*5);}while(n===lastDance);lastDance=n;
+  const w=document.createElement('div');w.className='elf-wrap';
+  w.style.left=Math.min(Math.max(rect.left+rect.width/2,40),window.innerWidth-40)+'px';
+  w.style.top=Math.max(rect.top-2,112)+'px';
+  w.innerHTML=ELF.replace('{n}',n);
+  document.body.appendChild(w);setTimeout(()=>w.remove(),1450);
+}
+function slide(dir){const m=document.getElementById('main');m.classList.remove('sn','sp');void m.offsetWidth;m.classList.add(dir>0?'sn':'sp');setTimeout(()=>m.classList.remove('sn','sp'),320);}
+function setDay(d,dir){
+  if(!DAYS.includes(d)||d===ui.day&&ui.open===null)return;
+  dir=dir||(d>ui.day?1:-1);
+  ui.day=d;ui.open=null;render();window.scrollTo(0,0);if(!reduceMotion())slide(dir);
+}
+function openBlock(id,fromEl){
+  const wide=window.matchMedia('(min-width:880px)').matches;
+  if(wide){ui.open=id;render();return;}
+  const from=fromEl?fromEl.getBoundingClientRect():null;
+  ui.sy=window.scrollY;ui.open=id;render();window.scrollTo(0,0);
+  const d=document.querySelector('.detail');
+  if(!d||!from||reduceMotion()||!d.animate)return;
+  const to=d.getBoundingClientRect(),th=Math.min(to.height,window.innerHeight-150);
+  d.animate([
+    {transformOrigin:'0 0',transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/th)+')',opacity:.3},
+    {transformOrigin:'0 0',transform:'none',opacity:1}],
+    {duration:620,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function closeBlock(){
+  const id=ui.open,d=document.querySelector('.detail');
+  const r=d?d.getBoundingClientRect():null,clone=d?d.cloneNode(true):null;
+  ui.open=null;render();window.scrollTo(0,ui.sy||0);
+  const card=document.querySelector('.blk[data-id="'+id+'"]');
+  if(!clone||!card||reduceMotion()||!clone.animate)return;
+  const to=card.getBoundingClientRect(),top=Math.max(r.top,74),h=Math.max(60,Math.min(r.height,window.innerHeight-top-70));
+  clone.classList.add('zoomclone');
+  clone.style.cssText='left:'+r.left+'px;top:'+top+'px;width:'+r.width+'px;height:'+h+'px';
+  document.body.appendChild(clone);
+  const a=clone.animate([
+    {transform:'none',opacity:1},
+    {transform:'translate('+(to.left-r.left)+'px,'+(to.top-top)+'px) scale('+(to.width/r.width)+','+(to.height/h)+')',opacity:0}],
+    {duration:560,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  a.onfinish=()=>clone.remove();setTimeout(()=>clone.remove(),800);
+}
+
+/* ============================== Timer ============================== */
+let AC=null,WL=null;
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+function beep(){
+  if(!AC)return;const t0=AC.currentTime;
+  for(let i=0;i<5;i++){const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*.3;o.frequency.value=i%2?988:784;o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.start(t);o.stop(t+.28);}
+}
+async function syncWake(){
+  const need=ST.kmode||ST.timers.length>0;
+  try{
+    if(need&&!WL&&'wakeLock' in navigator&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null;});}
+    else if(!need&&WL){await WL.release();WL=null;}
+  }catch(e){WL=null;}
+}
+const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function drawTimers(){
+  const el=document.getElementById('tbar');if(!el)return;
+  document.body.classList.toggle('hastimer',ST.timers.length>0);
+  el.innerHTML=ST.timers.map(t=>t.fired?
+    '<div class="tm-row fin" role="alert"><b>Abgelaufen</b><span>'+esc(t.label)+'</span><button data-act="tstop" data-id="'+t.id+'">OK</button></div>':
+    '<div class="tm-row"><b>'+fmtT(t.end-Date.now())+'</b><span>'+esc(t.label)+'</span><button data-act="tstop" data-id="'+t.id+'" aria-label="Timer abbrechen">✕</button></div>').join('');
+}
+function tick(){
+  let fire=false;const now=Date.now();
+  ST.timers.forEach(t=>{if(!t.fired&&now>=t.end){t.fired=1;fire=true;}});
+  if(fire){saveState();beep();try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}}
+  if(ST.timers.length)drawTimers();
+}
+function runShortcut(min){window.location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Küchentimer')+'&input=text&text='+encodeURIComponent(String(min));}
+function startTimer(min,label){
+  unlockAudio();
+  ST.timers.push({id:String(Date.now())+Math.floor(Math.random()*99),label:label,end:Date.now()+min*60000,min:min});
+  saveState();drawTimers();syncWake();
+  toast('Timer '+min+' Min. läuft.');
+  if(ST.sc)setTimeout(()=>runShortcut(min),250);
+}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncWake();tick();if(ui.tab==='day')render();}});
+
+/* ============================== Ansichten ============================== */
+const MENU={24:['Lachs-Garnelen-Tartar','Rehrücken mit Klößen, Roter Bete und Birnen','Lebkuchen-Schicht-Dessert'],25:['Feldsalat mit Bündner Fleisch','Roastbeef mit Schalotten und Pastinaken-Gröstl','Blutorangen-Carpaccio mit Grand-Marnier-Creme'],26:['Rote-Bete-Suppe','Wildschweingulasch mit Haselnuss-Spätzle und Rosenkohl','Himbeerdessert mit Spekulatius'],27:['Pastinaken-Quitten-Suppe','Entenbrust mit Rotkohl und Klößen','Bratapfel-Dessert']};
+const DEV={24:'Flache Teller, Birnen und ruhender Rehrücken in die flache Warmhalteschublade; hohe Töpfe (Klöße, Rote Bete, Sauce) abgedeckt in den Backofen.',25:'Flache Teller, das flach ausgebreitete Gröstl und das ruhende Roastbeef passen in die Schublade; die Schalotten-Sauce kommt abgedeckt in den warmen Ofen.',26:'Flache Teller in die Schublade; die drei hohen Töpfe/Schüsseln (Gulasch, Rosenkohl, Spätzle) wandern abgedeckt gemeinsam in den warmen Backofen.',27:'Flache Teller und die Entenbrüste (unabgedeckt für krosse Haut!) in die Schublade; der hohe Rotkohl-Topf kommt abgedeckt in den Ofen.'};
+/* Hervorhebung: Temperaturen, Dauern, Platten */
+function fmt(s){return esc(s).replace(/((?:ca\. )?\d+(?:[–-]\d+)?\s?(?:°C|Min\.|Std\.)|Platte \d)/g,'<b class="hl">$1</b>');}
+const CHECK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function teamLine(day,b){
+  if(b.r.length===4)return '<span class="tw">Alle vier</span>';
+  const m=me(),names=[...new Set(b.r.map(r=>holder(day,r)))];
+  const others=names.filter(p=>p!==m);
+  if(m&&!others.length)return '<span class="tw">Allein zuständig</span>';
+  return '<span class="tw">'+(m?'mit ':'')+others.map(p=>avatar(p,1)+esc(p)).join(' ')+'</span>';
+}
+function teamAll(day,b){
+  if(b.r.length===4)return '<span class="tw">Alle vier</span>';
+  return '<span class="tw">'+[...new Set(b.r.map(r=>holder(day,r)))].map(p=>avatar(p,1)+esc(p)).join(' ')+'</span>';
+}
+
+function viewBlockCard(day,x,now){
+  const b=x.b,m=me(),mt=myTasks(day,b);
+  const doneN=mt.filter(y=>ST.done[dkey(day,b,y.i)]).length;
+  const alldone=m&&mt.length>0&&doneN===mt.length;
+  const isNow=now!==null&&now>=b.a&&now<b.e;
+  const myr=m?b.r.filter(r=>holder(day,r)===m)[0]:null;
+  let h='<button class="blk '+tone(b)+(ui.open===b.id?' on':'')+(isNow?' cur':'')+(alldone?' done-blk':'')+'" data-act="open" data-id="'+b.id+'">';
+  h+='<div class="when"><b>'+hm(b.a)+'</b><span>bis '+hm(b.e)+'</span></div><div>';
+  h+='<div class="ttl">'+esc(b.t)+(isNow?' <span class="pill now">Jetzt</span>':'')+(x.clash?' <span class="pill warn">Überschneidung</span>':'')+'</div>';
+  h+='<div class="meta">'+(m?teamLine(day,b):teamAll(day,b))+(myr&&b.r.length<4?'<span>'+esc(RN[myr])+'</span>':'')+'</div>';
+  if(x.clash)h+='<div class="cnt">Überschneidet sich mit „'+esc(x.clash)+'“.</div>';
+  if(m&&mt.length){h+='<div class="pbar"><i style="width:'+Math.round(doneN/mt.length*100)+'%"></i></div><div class="cnt">'+doneN+' von '+mt.length+' Aufgaben erledigt</div>';}
+  else if(m){h+='<div class="cnt">Keine Aufgaben</div>';}
+  else h+='<div class="cnt">'+b.tasks.length+' Aufgaben</div>';
+  h+='</div></button>';
+  return h;
+}
+
+function nowCard(day,its){
+  const n=nowMin(day);if(n===null)return '';
+  const m=me(),blks=its.filter(x=>x.type==='blk').map(x=>x.b);
+  const cur=blks.find(b=>n>=b.a&&n<b.e),nxt=blks.find(b=>b.a>n&&b!==cur);
+  if(!cur&&!nxt)return '<div class="nowcard"><div class="nl">Gerade dran</div><div class="nt">Für heute ist alles geschafft.</div></div>';
+  let h='<div class="nowcard"><div class="nl">Gerade dran · '+hm(n)+' Uhr</div>';
+  if(cur){
+    h+='<div class="nt">'+esc(cur.t)+'</div><div class="ns">noch '+dur(cur.e-n)+' (bis '+hm(cur.e)+')</div>';
+    const open=m?myTasks(day,cur).filter(y=>!ST.done[dkey(day,cur,y.i)]).sort((p,q)=>p.t.o-q.t.o)[0]:null;
+    if(open){const t=open.t.x;h+='<div class="ns"><b>Als Nächstes:</b> '+hm(cur.a+open.t.o)+' · '+esc(t.length>90?t.slice(0,88)+'…':t)+'</div>';}
+    if(nxt)h+='<div class="ns">Danach: '+hm(nxt.a)+' '+esc(nxt.t)+'</div>';
+    h+='<button class="btn" data-act="open" data-id="'+cur.id+'">Block öffnen</button>';
+  }else{
+    h+='<div class="nt">Frei bis '+hm(nxt.a)+' Uhr</div><div class="ns">Danach: '+esc(nxt.t)+' (in '+dur(nxt.a-n)+')</div>';
+    h+='<button class="btn" data-act="open" data-id="'+nxt.id+'">Block ansehen</button>';
+  }
+  return h+'</div>';
+}
+function noticeHtml(){
+  const n=ST.notice;if(!n)return '';
+  return '<div class="notice"><div><b>Neuer Plan-Stand '+n.stand+'</b><ul>'+n.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div><button class="btn ghost" data-act="dismissNotice">Ausblenden</button></div>';
+}
+
+function viewOverview(day){
+  const m=me(),now=nowMin(day),its=items(day),td=nowDate();
+  let h=noticeHtml();
+  if(!ST.person){
+    h+='<div class="banner"><p>Wer bist du?</p><div class="pick">'+PEOPLE.map(p=>'<button data-act="who" data-p="'+p+'">'+avatar(p)+esc(p)+'</button>').join('')+'</div></div>';
+  }
+  h+='<div class="dtabs">'+DAYS.map(d=>{const isT=td.getFullYear()===2026&&td.getMonth()===11&&td.getDate()===d;return '<button class="dtab'+(d===day?' on':'')+'" data-act="day" data-day="'+d+'" aria-label="'+d+'. Dezember'+(isT?', heute':'')+'"><small>'+DAYINFO[d][0]+'</small><b>'+d+'.</b>'+(isT?'<i class="td"></i>':'')+'</button>';}).join('')+'</div>';
+  h+='<div class="dayhead"><h2>'+esc(DAYINFO[day][1])+'</h2><span>'+(day===24&&ST.v24==='A'?'Variante A · Vorspeise '+esc(ST.dinner[24])+' · Hauptgang '+esc(ST.h24):day===24&&ST.v24==='B'?'Variante B · Vorspeise '+esc(ST.dinner[24]):'Essen um '+esc(ST.dinner[day]))+' Uhr</span></div>';
+  h+='<div class="menu">'+MENU[day].map(x=>'<b>'+esc(x)+'</b>').join('<i>·</i>')+'</div>';
+  h+='<div class="roles">'+RK.map(r=>{const p=holder(day,r);return '<div class="role'+(p===m?' is-me':'')+'">'+avatar(p)+'<div><small>'+esc(RN[r])+'</small><b>'+esc(p)+'</b></div></div>';}).join('')+'</div>';
+  h+=nowCard(day,its);
+  const rl0=m?myRole(day):null;
+  if(!m||rl0==='chef'||rl0==='ass')h+='<details class="dev"><summary>Geräte-Strategie</summary><p>'+esc(DEV[day])+'</p></details>';
+  const cur=now!==null&&its.some(x=>x.type==='blk'&&now>=x.b.a&&now<x.b.e);
+  let placed=false;
+  h+='<div class="list">';
+  its.forEach(x=>{
+    if(now!==null&&!cur&&!placed){
+      if((x.type==='gap'&&now>=x.a&&now<x.e)||(x.type==='blk'&&x.b.a>now)){h+='<div class="nowline">Jetzt '+hm(now)+'</div>';placed=true;}
+    }
+    if(x.type==='gap')h+='<div class="gap"><span>Freie Zeit</span><span>'+hm(x.a)+' bis '+hm(x.e)+' · '+dur(x.e-x.a)+'</span></div>';
+    else h+=viewBlockCard(day,x,now);
+  });
+  if(now!==null&&!cur&&!placed)h+='<div class="nowline">Jetzt '+hm(now)+'</div>';
+  h+='</div>';
+  if(m){
+    const ex=exportable(day);
+    h+='<div class="actions" style="padding:14px 0 0"><button class="btn ghost" data-act="icsDay" '+(ex.length?'':'disabled')+'>Meine Blöcke dieses Tages in den Kalender ('+ex.length+')</button></div>';
+  }
+  return h;
+}
+
+function viewDetail(day,id){
+  const b=resolved(day).find(x=>x.id===id);
+  if(!b)return '<div class="detail"><div class="empty">Wähle links einen Block.</div></div>';
+  const m=me();
+  let rows=b.tasks.map((t,i)=>({t:t,i:i,own:owners(day,t)}));
+  const mineOnly=ui.view==='mine'&&m;
+  if(mineOnly)rows=rows.filter(x=>x.own.includes(m));
+  let h='<div class="detail"><div class="dh '+tone(b)+'">';
+  h+='<button class="back" data-act="back">‹ Tagesübersicht</button>';
+  h+='<h2>'+esc(b.t)+'</h2><div class="tm">'+hm(b.a)+' bis '+hm(b.e)+' Uhr · '+dur(b.d)+'</div>';
+  h+='<div class="team">';
+  if(b.r.length===4){
+    h+=PEOPLE.map(p=>'<span class="tm-chip'+(p===m?' is-me':'')+'">'+avatar(p,1)+esc(p)+'</span>').join('');
+  }else{
+    h+=b.r.map(r=>{const p=holder(day,r);return '<span class="tm-chip'+(p===m?' is-me':'')+'">'+avatar(p,1)+esc(p)+' · '+esc(RN[r])+'</span>';}).join('');
+  }
+  h+='</div></div>';
+  if(m){h+='<div class="seg" role="tablist"><button data-act="view" data-v="mine" class="'+(mineOnly?'on':'')+'">Meine Aufgaben</button><button data-act="view" data-v="all" class="'+(!mineOnly?'on':'')+'">Alle im Block</button></div>';}
+  if(!rows.length){
+    h+='<div class="empty">Keine Aufgaben</div>';
+  }else{
+    h+='<ul class="tasks">';
+    let last=null;
+    rows.forEach(x=>{
+      const t=x.t,isMine=!m||x.own.includes(m),key=dkey(day,b,x.i),done=!!ST.done[key];
+      const time=hm(b.a+t.o),showT=time!==last;last=time;
+      h+='<li class="task'+(done&&isMine&&m?' done':'')+(isMine?' mine':' other')+'">';
+      h+='<div class="tt">'+(showT?time:'')+'</div>';
+      if(m&&isMine)h+='<button class="chk" role="checkbox" aria-checked="'+done+'" aria-label="Erledigt" data-act="chk" data-key="'+esc(key)+'">'+CHECK+'</button>';
+      else h+='<span class="chk off" aria-hidden="true"></span>';
+      h+='<div class="tx"><p>'+fmt(t.x)+'</p><div class="chips">';
+      if(t.pl)h+='<span class="chip pl">'+esc(t.pl)+'</span>';
+      if(t.timer){
+        if(isMine)h+='<button class="chip tm" data-act="timer" data-min="'+t.timer+'" data-label="'+esc(t.x.length>34?t.x.slice(0,32)+'…':t.x)+'">▶ Timer '+t.timer+' Min.</button>';
+        else h+='<span class="chip">Timer '+t.timer+' Min.</span>';
+      }
+      if(t.imp)h+='<span class="chip imp">Wichtig</span>';
+      if(t.nx)t.r.forEach(r=>{const hp=holder(day+1,r);h+='<span class="chip own'+(hp===m?' mine-chip':'')+'">'+avatar(hp,1)+esc(RN[r])+' von morgen: '+esc(hp)+'</span>';});
+      if(!t.nx&&(!mineOnly||!isMine))x.own.forEach(p=>{h+='<span class="chip own">'+avatar(p,1)+esc(p)+'</span>';});
+      h+='</div>';
+      if(t.gap)h+='<div class="gapnote">'+esc(t.gap)+'</div>';
+      h+='</div></li>';
+    });
+    h+='</ul>';
+  }
+  if(m)h+='<div class="actions"><button class="btn ghost" data-act="icsBlock" data-id="'+b.id+'">Diesen Block in den Kalender</button></div>';
+  h+='</div>';
+  return h;
+}
+
+function viewDay(){
+  const day=ui.day,wide=window.matchMedia('(min-width:880px)').matches;
+  const its=items(day).filter(x=>x.type==='blk');
+  if(ui.open&&!its.some(x=>x.b.id===ui.open))ui.open=null;
+  if(wide&&!ui.open){
+    const nw=nowMin(day),curb=nw===null?null:its.find(x=>nw>=x.b.a&&nw<x.b.e);
+    const first=curb||its.find(x=>x.b.k!=='together'&&myTasks(day,x.b).length)||its[0];
+    ui.open=first?first.b.id:null;
+  }
+  if(wide)return '<div class="split"><section class="col-l">'+viewOverview(day)+'</section><section class="col-r">'+viewDetail(day,ui.open)+'</section></div>';
+  if(ui.open)return viewDetail(day,ui.open);
+  return viewOverview(day);
+}
+
+function viewSettings(){
+  const v=validate(),m=me();
+  let h='';
+  h+='<div class="card"><h3>Wer benutzt dieses Gerät?</h3><p class="sub">Danach siehst du nur deine Blöcke und Aufgaben.</p>';
+  h+='<label for="person">Person</label><select id="person" data-chg="person"><option value=""'+(ST.person?'':' selected')+'>Bitte wählen</option>'+PEOPLE.map(p=>'<option'+(ST.person===p?' selected':'')+'>'+p+'</option>').join('')+'<option value="*"'+(ST.person==='*'?' selected':'')+'>Alle anzeigen</option></select></div>';
+
+  h+='<div class="card"><h3>Plan-Stand teilen</h3><p class="sub">Einstellungen (Essenszeiten, Rollen, Ablauf am 24.) gleicht ihr über diesen Code ab. Abgehakte Aufgaben bleiben auf deinem Gerät.</p>';
+  h+='<div>Aktueller Stand <span class="stand">Nr. '+ST.stand+' · Prüfcode '+checksum()+'</span></div>';
+  h+='<label for="codeOut">Mein Plan-Code</label><textarea id="codeOut" readonly rows="3">'+esc(makeCode())+'</textarea>';
+  h+='<div class="actions" style="padding:8px 0 0"><button class="btn" data-act="share">Teilen</button><button class="btn ghost" data-act="copy">Code kopieren</button></div>';
+  h+='<label for="codeIn">Code von jemand anderem einfügen</label><textarea id="codeIn" rows="3" placeholder="XMAS1. …"></textarea>';
+  h+='<div class="actions" style="padding:8px 0 0"><button class="btn ghost" data-act="import">'+(ui.warn?'Trotzdem importieren':'Importieren')+'</button></div>';
+  if(ui.msg)h+='<div class="'+(ui.warn?'msgs':'okmsg')+'" style="margin-top:8px">'+esc(ui.msg)+'</div>';
+  h+='</div>';
+
+  h+='<div class="card"><h3>Ablauf am 24.12.</h3><p class="sub">Im Plan gibt es drei Abläufe für Heiligabend. Beim Wechsel werden die Zeiten auf die Vorgaben des Ablaufs gesetzt.</p><select id="variant" data-chg="variant" aria-label="Ablauf am 24. Dezember">'+Object.keys(VLAB).map(k=>'<option value="'+k+'"'+(ST.v24===k?' selected':'')+'>'+esc(VLAB[k])+'</option>').join('')+'</select></div>';
+
+  h+='<div class="card"><h3>Essenszeit je Tag</h3><p class="sub">Alle Zeiten rund ums Essen verschieben sich mit. Vormittags-Vorbereitung, Frühstück und Gottesdienst bleiben fest.</p>';
+  DAYS.forEach(d=>{
+    const lab=(d===24&&ST.v24!=='basis')?'Vorspeise':'Essen';
+    h+='<div class="row"><b>'+DAYINFO[d][0]+', '+d+'.12.</b><input type="time" id="dinner-'+d+'" data-chg="dinner" data-day="'+d+'" value="'+esc(ST.dinner[d])+'" aria-label="'+lab+' am '+d+'. Dezember"><label class="ck" style="margin:0"><input type="checkbox" id="tea-'+d+'" data-chg="tea" data-day="'+d+'"'+(ST.tea[d]!==false?' checked':'')+'>Tee</label></div>';
+    if(d===24&&ST.v24==='A')h+='<div class="row"><span class="note">Hauptgang</span><input type="time" id="main-24" data-chg="main24" value="'+esc(ST.h24)+'" aria-label="Hauptgang am 24. Dezember"><span></span></div>';
+  });
+  h+='</div>';
+
+  h+='<div class="card"><h3>Rollen je Tag</h3><p class="sub">Jede Person soll jede Rolle genau einmal haben. Zum Tauschen am besten ganze Tage tauschen.</p>';
+  h+='<div class="matrix"><span></span>'+RK.map(r=>'<span class="h">'+esc(RN[r])+'</span>').join('');
+  DAYS.forEach(d=>{
+    h+='<span class="d">'+d+'.12.</span>';
+    RK.forEach((r,i)=>{
+      h+='<select data-chg="assign" data-day="'+d+'" data-i="'+i+'" aria-label="'+esc(RN[r])+' am '+d+'. Dezember"'+(v.bad.has(d+'-'+i)?' class="bad"':'')+'>'+PEOPLE.map(p=>'<option'+(ST.assign[d][i]===p?' selected':'')+'>'+p+'</option>').join('')+'</select>';
+    });
+  });
+  h+='</div>';
+  h+=v.msgs.length?'<ul class="msgs">'+v.msgs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div class="okmsg">Verteilung gültig: jede Person hat jede Rolle einmal.</div>';
+  h+='<label style="margin-top:14px">Zwei ganze Tage tauschen</label><div class="two"><select id="swapA" data-chg="swapA" aria-label="Erster Tag">'+DAYS.map(d=>'<option value="'+d+'"'+(ui.swapA===d?' selected':'')+'>'+d+'.12.</option>').join('')+'</select><select id="swapB" data-chg="swapB" aria-label="Zweiter Tag">'+DAYS.map(d=>'<option value="'+d+'"'+(ui.swapB===d?' selected':'')+'>'+d+'.12.</option>').join('')+'</select><button class="btn" data-act="swap">Tauschen</button></div>';
+  h+='<div class="actions" style="padding:12px 0 0"><button class="btn ghost" data-act="resetplan">Auf Original-Plan zurücksetzen</button></div></div>';
+
+  h+='<div class="card"><h3>Küchenmodus</h3><p class="sub">Größere Schrift und Tippflächen, der Bildschirm bleibt an. Auch über das Mützen-Symbol oben erreichbar. Gilt nur für dieses Gerät.</p><label class="ck" style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="kmode" data-chg="kmode" style="width:22px;height:22px"'+(ST.kmode?' checked':'')+'>Küchenmodus an</label></div>';
+
+  h+='<div class="card"><h3>Timer</h3><p class="sub">Ein Tipp auf „Timer“ bei einer Aufgabe startet einen Timer in der App. Er läuft über die Endzeit weiter, auch wenn du kurz wegwechselst, hält den Bildschirm wach und piept am Ende. Auf dem iPhone sperrt der Stumm-Schalter den Ton. Zuverlässiger, auch bei gesperrtem Bildschirm, ist der Timer der Uhr-App über einen Kurzbefehl.</p>';
+  h+='<label class="ck" style="display:flex;align-items:center;gap:8px;margin:0 0 10px"><input type="checkbox" id="sc" data-chg="sc" style="width:22px;height:22px"'+(ST.sc?' checked':'')+'>Timer zusätzlich in der Uhr-App starten (Kurzbefehl)</label>';
+  h+='<details class="dev" style="margin:0"><summary>Kurzbefehl einrichten (einmal pro Gerät)</summary><ol class="steps"><li>Kurzbefehle-App öffnen, oben rechts + tippen.</li><li>Aktion „Timer starten“ hinzufügen.</li><li>Dauer antippen, die Variable „Kurzbefehl-Eingabe“ wählen und als Einheit „Minuten“ einstellen.</li><li>Den Kurzbefehl genau „Küchentimer“ nennen.</li><li>Hier den Haken setzen und mit „1 Minute testen“ prüfen. Beim ersten Mal fragt iOS, ob die Seite „Kurzbefehle“ öffnen darf.</li></ol><p class="note" style="margin:8px 0 12px">Die Bezeichnungen können je nach iOS-Version leicht abweichen.</p><button class="btn ghost" data-act="sctest" style="margin-bottom:12px">1 Minute testen</button></details></div>';
+
+  h+='<div class="card"><h3>Kalender</h3><p class="sub">Exportiert deine Blöcke als .ics-Datei für Apples Kalender, mit Erinnerung 15 Minuten vorher. Danach die Datei öffnen und „Alle hinzufügen“ wählen.</p>';
+  h+='<label class="ck" style="display:flex;align-items:center;gap:8px;margin:0 0 10px"><input type="checkbox" id="mix" data-chg="mix" style="width:22px;height:22px"'+(ST.mix?' checked':'')+'>Gemeinsame Zeiten wie Frühstück und Essen einschließen</label>';
+  const all=m?DAYS.reduce((a,d)=>a.concat(exportable(d)),[]):[];
+  h+='<button class="btn" data-act="icsAll" '+(all.length?'':'disabled')+'>Alle meine Blöcke 24.–27.12. exportieren ('+all.length+')</button>';
+  if(!m)h+='<p class="note" style="margin:8px 0 0">Wähle zuerst oben, wer du bist.</p>';
+  h+='</div>';
+
+  h+='<div class="card"><h3>Fortschritt</h3><button class="btn ghost" data-act="resetdone">Alle Haken auf diesem Gerät löschen</button></div>';
+
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am 26.12. der Rosenkohl und am 27.12. die Klöße (im Block markiert).</li><li>Für die Abläufe A und B ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen bei B nach der Kirche).</li></ul><p class="note" style="margin:10px 0 0">Weihnachts-Team 1.1</p></div>';
+  return h;
+}
+
+function render(){
+  const main=document.getElementById('main');
+  const y=window.scrollY;
+  main.innerHTML=ui.tab==='day'?viewDay():viewSettings();
+  document.getElementById('tabDay').classList.toggle('on',ui.tab==='day');
+  document.getElementById('tabSet').classList.toggle('on',ui.tab==='set');
+  document.getElementById('h1').textContent=ui.tab==='day'?(ui.open&&!window.matchMedia('(min-width:880px)').matches?DAYINFO[ui.day][1]:'Tagesplan'):'Einstellungen';
+  const btn=document.getElementById('meBtn'),m=me();
+  btn.textContent=m?m.charAt(0):'?';
+  btn.style.background=m?PCOL[m]:'#5A6A62';
+  document.body.classList.toggle("kmode",!!ST.kmode);
+  document.getElementById('kmBtn').classList.toggle('on',!!ST.kmode);
+  document.getElementById('kmBtn').setAttribute('aria-pressed',ST.kmode?'true':'false');
+  window.scrollTo(0,y);
+}
+
+/* ============================== Import: Änderungen sichtbar machen ============================== */
+function diffLines(o,n){
+  const L=[],nv=VDEF[n.v]?n.v:'basis',VS={basis:'Basisplan',A:'Variante A',B:'Variante B'};
+  if(nv!==o.v24)L.push('24.12.: Ablauf '+VS[o.v24]+' → '+VS[nv]);
+  if(nv==='A'&&n.h!==o.h24)L.push('24.12.: Hauptgang '+o.h24+' → '+n.h);
+  const swapped=new Set();
+  for(let i=0;i<DAYS.length;i++)for(let k=i+1;k<DAYS.length;k++){
+    const a=DAYS[i],b=DAYS[k];
+    if(!swapped.has(a)&&!swapped.has(b)&&JSON.stringify(n.a[a])!==JSON.stringify(o.assign[a])&&JSON.stringify(n.a[a])===JSON.stringify(o.assign[b])&&JSON.stringify(n.a[b])===JSON.stringify(o.assign[a])){
+      swapped.add(a);swapped.add(b);L.push('Rollen von '+a+'.12. und '+b+'.12. getauscht');
+    }
+  }
+  DAYS.forEach(d=>{
+    if(n.d[d]!==o.dinner[d])L.push(d+'.12.: '+(d===24&&nv!=='basis'?'Vorspeise':'Essen')+' '+o.dinner[d]+' → '+n.d[d]);
+    if((n.t[d]!==false)!==(o.tea[d]!==false))L.push(d+'.12.: Tee '+(n.t[d]!==false?'an':'aus'));
+    if(!swapped.has(d))RK.forEach((r,i)=>{if(n.a[d][i]!==o.assign[d][i])L.push(d+'.12.: '+RN[r]+' '+o.assign[d][i]+' → '+n.a[d][i]);});
+  });
+  return L;
+}
+
+/* ============================== Ereignisse ============================== */
+async function shareCode(){
+  const code=makeCode();
+  try{if(navigator.share){await navigator.share({title:'Weihnachts-Team Plan-Code',text:code});return;}}catch(err){if(err&&err.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(code);toast('Code kopiert.');}catch(e){toast('Bitte den Code im Feld markieren und kopieren.');}
+}
+function drawPMenu(){
+  const pm=document.getElementById('pmenu');
+  pm.innerHTML='<div class="pm-h">Wer benutzt dieses Gerät?</div>'+PEOPLE.map(p=>'<button role="menuitem" data-act="setp" data-p="'+p+'">'+avatar(p,1)+esc(p)+(ST.person===p?'<i>✓</i>':'')+'</button>').join('')+'<button role="menuitem" data-act="setp" data-p="*"><span class="av s" style="background:#5A6A62">∗</span>Alle anzeigen'+(ST.person==='*'?'<i>✓</i>':'')+'</button>';
+}
+document.addEventListener('click',async e=>{
+  const pm=document.getElementById('pmenu');
+  if(!pm.hidden&&!e.target.closest('#pmenu')&&!e.target.closest('#meBtn'))pm.hidden=true;
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act;
+  if(a==='tab'){ui.tab=el.dataset.tab;ui.msg='';ui.warn=false;render();window.scrollTo(0,0);}
+  else if(a==='day'){setDay(+el.dataset.day);}
+  else if(a==='open'){openBlock(el.dataset.id,el.classList.contains('blk')?el:document.querySelector('.blk[data-id="'+el.dataset.id+'"]'));}
+  else if(a==='back'){closeBlock();}
+  else if(a==='view'){ui.view=el.dataset.v;render();}
+  else if(a==='pmenu'){if(pm.hidden){drawPMenu();pm.hidden=false;}else pm.hidden=true;}
+  else if(a==='setp'){ST.person=el.dataset.p;pm.hidden=true;saveState();render();}
+  else if(a==='who'){ST.person=el.dataset.p;saveState();render();}
+  else if(a==='km'){ST.kmode=!ST.kmode;saveState();render();syncWake();toast(ST.kmode?'Küchenmodus an':'Küchenmodus aus');}
+  else if(a==='chk'){
+    const k=el.dataset.key,rect=el.getBoundingClientRect(),becomes=!ST.done[k];
+    if(becomes)ST.done[k]=1;else delete ST.done[k];
+    saveState();render();if(becomes)elf(rect);
+  }
+  else if(a==='timer'){startTimer(+el.dataset.min,el.dataset.label);}
+  else if(a==='tstop'){ST.timers=ST.timers.filter(t=>t.id!==el.dataset.id);saveState();drawTimers();syncWake();}
+  else if(a==='sctest'){runShortcut(1);}
+  else if(a==='dismissNotice'){ST.notice=null;saveState();render();}
+  else if(a==='share'){shareCode();}
+  else if(a==='copy'){
+    const ta=document.getElementById('codeOut');
+    try{await navigator.clipboard.writeText(ta.value);toast('Code kopiert.');}
+    catch(err){ta.focus();ta.select();toast('Text markiert. Bitte per Hand kopieren.');}
+  }
+  else if(a==='import'){
+    const j=parseCode(document.getElementById('codeIn').value);
+    if(!j){ui.msg='Dieser Code ist ungültig. Er beginnt mit XMAS1. und muss vollständig sein.';ui.warn=true;render();return;}
+    if(j.s<ST.stand&&!ui.warn){ui.msg='Der Code hat Stand '+j.s+', dein Gerät hat Stand '+ST.stand+'. Er ist älter. Nochmal tippen, um trotzdem zu importieren.';ui.warn=true;ui.pending=document.getElementById('codeIn').value;render();document.getElementById('codeIn').value=ui.pending;return;}
+    const old={v24:ST.v24,h24:ST.h24,dinner:clone(ST.dinner),tea:clone(ST.tea),assign:clone(ST.assign)};
+    const nh=/^\d\d:\d\d$/.test(j.h||'')?j.h:'20:15';
+    const lines=diffLines(old,{v:j.v,h:nh,d:j.d,t:j.t,a:j.a});
+    ST.dinner=j.d;ST.tea=j.t;ST.assign=j.a;ST.stand=j.s;ST.v24=VDEF[j.v]?j.v:'basis';ST.h24=nh;
+    ST.notice=lines.length?{stand:j.s,lines:lines}:null;
+    saveState();ui.msg=lines.length?'Importiert: Stand '+j.s+'. Die Änderungen siehst du oben im Tagesplan.':'Importiert: Stand '+j.s+'. Keine Änderungen gegenüber deinem bisherigen Plan.';ui.warn=false;render();
+  }
+  else if(a==='swap'){
+    if(ui.swapA===ui.swapB){toast('Bitte zwei verschiedene Tage wählen.');return;}
+    const t=ST.assign[ui.swapA];ST.assign[ui.swapA]=ST.assign[ui.swapB];ST.assign[ui.swapB]=t;changed();toast('Tage '+ui.swapA+'. und '+ui.swapB+'. getauscht.');
+  }
+  else if(a==='resetplan'){ST.assign=clone(ORIG);ST.dinner=clone(ORIG_DINNER);ST.v24='basis';ST.h24='20:15';ST.tea={24:true,25:true,26:true,27:true};changed();toast('Original-Plan wiederhergestellt.');}
+  else if(a==='resetdone'){ST.done={};saveState();render();toast('Haken gelöscht.');}
+  else if(a==='icsBlock'){const b=resolved(ui.day).find(x=>x.id===el.dataset.id);if(b)exportIcs([b],'Weihnachten-'+ui.day+'-'+b.id+'.ics');}
+  else if(a==='icsDay'){exportIcs(exportable(ui.day),'Weihnachten-'+ui.day+'-Dezember.ics');}
+  else if(a==='icsAll'){exportIcs(DAYS.reduce((x,d)=>x.concat(exportable(d)),[]),'Weihnachten-Alle-Tage.ics');}
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('[data-chg]');if(!el)return;
+  const c=el.dataset.chg;
+  if(c==='person'){ST.person=el.value||null;saveState();render();}
+  else if(c==='dinner'){if(/^\d\d:\d\d$/.test(el.value)){ST.dinner[+el.dataset.day]=el.value;changed();}}
+  else if(c==='variant'){ST.v24=el.value;ST.dinner[24]=VDEF[el.value];if(el.value==='A')ST.h24='20:15';ui.open=null;changed();}
+  else if(c==='main24'){if(/^\d\d:\d\d$/.test(el.value)){ST.h24=el.value;changed();}}
+  else if(c==='tea'){ST.tea[+el.dataset.day]=el.checked;changed();}
+  else if(c==='assign'){ST.assign[+el.dataset.day][+el.dataset.i]=el.value;changed();}
+  else if(c==='swapA'){ui.swapA=+el.value;}
+  else if(c==='swapB'){ui.swapB=+el.value;}
+  else if(c==='mix'){ST.mix=el.checked;saveState();render();}
+  else if(c==='kmode'){ST.kmode=el.checked;saveState();render();syncWake();}
+  else if(c==='sc'){ST.sc=el.checked;saveState();}
+});
+/* Wischen zwischen den Tagen (nicht am Bildschirmrand, dort gilt die iOS-Zurück-Geste) */
+let sw=null;
+document.addEventListener('touchstart',e=>{
+  sw=null;
+  if(e.touches.length!==1||ui.tab!=='day')return;
+  if(!window.matchMedia('(min-width:880px)').matches&&ui.open)return;
+  if(e.target.closest&&e.target.closest('input,textarea,select,details[open],#tbar'))return;
+  const t=e.touches[0];
+  if(t.clientX<28||t.clientX>window.innerWidth-28)return;
+  sw={x:t.clientX,y:t.clientY,t:Date.now()};
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!sw)return;
+  const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&dt<700){
+    const i=DAYS.indexOf(ui.day),n=dx<0?i+1:i-1;
+    if(n>=0&&n<DAYS.length)setDay(DAYS[n],dx<0?1:-1);
+  }
+},{passive:true});
+window.addEventListener('resize',()=>{if(ui.tab==='day')render();});
+/* Anzeige alle 30 Sekunden auffrischen, damit „Gerade dran“ stimmt */
+setInterval(()=>{if(document.visibilityState==='visible'&&ui.tab==='day'&&(!ui.open||window.matchMedia('(min-width:880px)').matches)&&nowMin(ui.day)!==null)render();},30000);
+
+ST.timers=(ST.timers||[]).filter(t=>t&&t.end&&Date.now()-t.end<12*3600*1000);
+render();drawTimers();syncWake();tick();
+</script>
+</body>
+</html>
