@@ -38,6 +38,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="top-in">
       <h1 id="h1">Tagesplan</h1>
       <div class="hbtns">
+        <button class="hb" id="calBtn" data-act="icsAll" aria-label="Alle meine Blöcke aller Tage im Kalender speichern"></button>
         <button class="hb" id="kmBtn" data-act="km" aria-label="Küchenmodus" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.5a3.5 3.5 0 0 1 .6-6.9A4.5 4.5 0 0 1 16.4 7.6 3.5 3.5 0 0 1 17 14.5V19H7z"/><path d="M7 16.5h10"/></svg></button>
         <button class="hb" id="setBtn" data-act="settings" aria-label="Einstellungen"></button>
         <button class="hb me" id="meBtn" data-act="pmenu" aria-label="Person wechseln" aria-haspopup="true"></button>
@@ -173,6 +174,7 @@ textarea{font:13px/1.35 ui-monospace,Menlo,monospace;min-height:84px;resize:vert
 
 /* ===== Version 1.0 ===== */
 .hbtns{display:flex;align-items:center;gap:10px}
+body.set #calBtn{display:none}
 .kmb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.45);color:#fff}
 .kmb.on{background:var(--brass);border-color:var(--brass);color:#14221C}
 .dtab{position:relative}
@@ -862,16 +864,18 @@ function exportable(day){
   const m=me();if(!m)return [];
   return items(day).filter(x=>x.type==='blk').map(x=>x.b).filter(b=>b.k!=='together'||ST.mix);
 }
+const appBase=()=>/^https?:$/.test(location.protocol)?location.href.split('#')[0].split('?')[0]:'';
 function buildIcs(list){
-  const m=me(),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const m=me(),base=appBase(),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weihnachts-Team//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Weihnachts-Team'];
   list.forEach(b=>{
     const tasks=myTasks(b.day,b).map(x=>hm(b.a+x.t.o)+'  '+x.t.x+(x.t.pl?' ('+x.t.pl+')':'')).join('\n');
     const team=b.r.length===4?'Alle':[...new Set(b.r.map(r=>holder(b.day,r)))].filter(p=>p!==m).join(' & ');
-    const desc=(team?'Mit: '+team+'\n\n':'')+(tasks||'Keine Aufgaben');
+    const link=base?base+'#t='+b.day+':'+b.id:'';
+    const desc=(team?'Mit: '+team+'\n\n':'')+(tasks||'Keine Aufgaben')+(link?'\n\nZur App: '+link:'');
     L.push('BEGIN:VEVENT','UID:xmas26-'+b.day+'-'+b.id+'-'+m+'@weihnachtsteam','DTSTAMP:'+stamp,
       'DTSTART:'+icsDt(b.day,b.a),'DTEND:'+icsDt(b.day,b.e),
-      fold('SUMMARY:'+icsEsc(b.t)),fold('DESCRIPTION:'+icsEsc(desc)),
+      fold('SUMMARY:'+icsEsc(b.t)),fold('DESCRIPTION:'+icsEsc(desc)),...(link?[fold('URL:'+link)]:[]),
       'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(b.t),'END:VALARM','END:VEVENT');
   });
   L.push('END:VCALENDAR');
@@ -1491,13 +1495,14 @@ function viewSettings(){
 
   h+='<div class="card"><h3>Fortschritt</h3><button class="btn ghost" data-act="resetdone">Alle Haken auf diesem Gerät löschen</button></div>';
 
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am 26.12. der Rosenkohl und am 27.12. die Klöße (im Block markiert).</li><li>Für die Abläufe A und B ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen bei B nach der Kirche).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 1.5 (Weihnachts-Team)</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am 26.12. der Rosenkohl und am 27.12. die Klöße (im Block markiert).</li><li>Für die Abläufe A und B ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen bei B nach der Kirche).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 1.6 (Weihnachts-Team)</p></div>';
   return h;
 }
 
 const GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
 function updateHeader(){
   const set=ui.tab==='set',m=me();
+  const cb=$('calBtn');if(cb&&!cb.firstChild)cb.innerHTML=CALPLUS;
   $('h1').textContent=set?'Einstellungen':(ui.open&&!isWide()?DAYINFO[ui.day][1]:'Tagesplan');
   const sb=$('setBtn');
   sb.innerHTML=set?'Fertig':GEAR;sb.classList.toggle('pill',set);
@@ -1695,10 +1700,12 @@ function tourPlan(){
   for(const d of cands){const b=blocksOf(d).find(b=>myTasks(d,b).length);if(b)return {day:d,blk:b.id,timer:false,b:b};}
   return {day:DAYS[0],blk:null,timer:false,b:null};
 }
+let TBUSY=false;
 function tShow(day,open){
   const pm=$('pmenu');if(pm)pm.hidden=true;
   const same=ui.tab==='day'&&ui.day===day&&(open?(ui.open===open&&ui.oday===day):(isWide()||ui.open==null));
   if(same)return;
+  if(SH.busy||PGB||PGS){TBUSY=true;return;}
   ui.tab='day';ui.day=day;ui.open=open||null;ui.oday=open?day:null;
   render();
   if(isWide()){const l=qs('.col-l'),r=qs('.col-r');if(l)l.scrollTop=0;if(r)r.scrollTop=0;}
@@ -1741,12 +1748,17 @@ function tourSteps(P){
     {id:'now',t:'Gerade dran',x:()=>'Diese Karte zeigt den Block, der jetzt läuft, und was danach kommt. '+(TFAKE?'Hier siehst du sie mit einer Beispielzeit, weil gerade keiner der Weihnachtstage ist. ':'')+'„Öffnen“ springt direkt zum Block, auch von einem anderen Tag aus. Beim Scrollen wird die Karte klein und bleibt oben stehen.',sel:'.nowcard',fake:1,go:'team',prep(){tShow(TOUR.realLive?liveDay():P.day);}},
     {id:'open',t:'Einen Block öffnen',x:'Ein Block ist ein Zeitabschnitt, zum Beispiel „Vorbereitung“. Tippe darauf, um deine Aufgaben darin zu sehen. Darunter steht, wie viele du schon erledigt hast.',sel:()=>'#pager .blk[data-id="'+P.blk+'"]',skip:noBlk,go:'team',prep(){tShow(P.day);}},
     {id:'team',t:'Wer arbeitet mit dir?',x:'Oben im Block siehst du Titel, Zeit und deine Teampartner. Der Kopf bleibt beim Scrollen stehen. Mit „Alle im Block“ siehst du auch die Aufgaben der anderen.',sel:'.dstick',skip:noBlk,prep(){tShow(P.day,P.blk);}},
-    {id:'chk',t:'Aufgaben abhaken',x:'Tippe auf den Kreis, wenn eine Aufgabe erledigt ist. Probier es ruhig aus: Im Rundgang nehme ich den Haken gleich wieder zurück. Sonst bleibt er auf diesem Gerät gespeichert.',sel:'.detail .task.mine .chk',skip:noBlk,undo:1,prep(){tShow(P.day,P.blk);}},
-    {id:'tstart',t:'Timer starten',x:'Aufgaben mit Zeitangabe haben einen Timer-Knopf. Tippe darauf, um einen Timer zu starten. Wenn du lieber weiterklickst, starte ich einen für dich.',sel:'.detail .chip.tm',skip:noTm,tm:1,prep(){tShow(P.day,P.blk);}},
+    {id:'chk',t:'Aufgaben abhaken',x:'Tippe auf den Kreis, wenn eine Aufgabe erledigt ist. Probier es ruhig aus: Im Rundgang nehme ich den Haken gleich wieder zurück. Sonst bleibt er auf diesem Gerät gespeichert.',sel:()=>{
+      if(!P.b||ui.open!==P.blk)return null;
+      const mine=new Set(myTasks(P.day,P.b).map(y=>dkey(P.day,P.b,y.i)));
+      const l=[...document.querySelectorAll('.detail li.task.mine button.chk[data-act="chk"]')].filter(e=>mine.has(e.dataset.key));
+      return l.find(e=>e.getAttribute('aria-checked')==='false')||l[0]||null;},skip:noBlk,undo:1,prep(){ui.view='mine';ui.mview='all';tShow(P.day,P.blk);if(ui.open!==P.blk||ui.oday!==P.day){ui.open=P.blk;ui.oday=P.day;}render();}},
+    {id:'tstart',t:'Timer starten',x:'Aufgaben mit Zeitangabe haben einen Timer-Knopf. Tippe darauf, um einen Timer zu starten. Wenn du lieber weiterklickst, starte ich einen für dich.',sel:'.detail .chip.tm',skip:noTm,tm:1,go:'tadj',prep(){tShow(P.day,P.blk);}},
     {id:'tadj',t:'Timer anpassen',x:'Der Timer läuft oben weiter, auch wenn du den Tag wechselst. Mit +1 Min und −1 Min stellst du ihn nach, ohne ihn zurückzusetzen. Probier es aus. Das ✕ beendet ihn.',sel:tRow,skip:noTm,tm:1,prep(){tShow(P.day,P.blk);tEnsureTimer();}},
     {id:'tend',t:'Timer beenden',x:'Ist die Zeit um, klingelt der Timer, bis du auf „OK“ tippst. Ich habe ihn jetzt ablaufen lassen. Tippe auf „OK“, um ihn zu beenden.',sel:tRow,skip:noTm,tm:1,gone:'next',prep(){tShow(P.day,P.blk);const t=tEnsureTimer();t.end=Date.now()-1;tick();}},
     {id:'km',t:'Küchenmodus',x:'Dieser Knopf schaltet den Küchenmodus ein: Alles wird deutlich größer, und der Bildschirm bleibt an. Probier ihn aus, ich schalte ihn danach wieder aus.',sel:'#kmBtn',noscroll:1,prep(){tShow(P.day);}},
     {id:'cal',t:'Kalender',x:'Mit diesem Knopf speicherst du alle deine Blöcke des Tages im Kalender, mit Erinnerung 15 Minuten vorher. Das kleine Kalender-Symbol an jedem Block speichert nur diesen einen.',sel:()=>qs('#pager [data-act="icsDay"]')?'#pager [data-act="icsDay"]':'#pager .calc',prep(){tShow(P.day);}},
+    {id:'calall',t:'Alles auf einmal',x:'Dieser Knopf oben speichert alle deine Blöcke aller vier Tage auf einmal im Kalender. In jedem Termin steckt ein Link zur App. So führt dich die Erinnerung 15 Minuten vorher direkt zu den Aufgaben des Blocks.',sel:'#calBtn',noscroll:1,prep(){tShow(P.day);}},
     {id:'menu',t:'Menü heute',x:'Wenn du Küchenchef oder Küchenassistenz bist, wird dir für die Tagesplanung die Karte „Menü heute“ angezeigt. Tippe darauf, um alle Aufgaben nach Gericht zu sehen. Für das Beispiel zeige ich einen Tag, an dem du in der Küche bist.',sel:'#pager .menucard',skip:()=>kd===undefined,go:'menupage',prep(){tShow(kd);}},
     {id:'menupage',t:'Die Menü-Seite',x:'Oben wählst du das Gericht: Vorspeise, Hauptgang, Dessert oder Alles. Aufgaben vom Vortag sind als „Vom Vortag“ markiert, und die Geräte-Strategie klappst du hier auf. Mit dem Pfeil gehst du zurück.',sel:'.dstick',skip:()=>kd===undefined,prep(){tShow(kd,'@menu');}},
     {id:'gear',t:'Einstellungen öffnen',x:'Mit diesem Knopf öffnest du die Einstellungen. Tippe darauf. Ich zeige dir dort, wie du Änderungen machst und an die anderen weitergibst.',sel:'#setBtn',noscroll:1,go:'variant',prep(){tShow(P.day);}},
@@ -1794,20 +1806,22 @@ async function tGo(i,dir){
   if(wasFake!==!!TFAKE&&ui.tab==='day')render();
   root.querySelector('.tr-n').textContent='Schritt '+(i+1)+' von '+TOUR.steps.length;
   root.querySelector('h3').textContent=s.t;
-  s.prep&&s.prep();
+  TBUSY=false;s.prep&&s.prep();
+  if(TBUSY){for(let k=0;k<30&&(SH.busy||PGB||PGS);k++)await wait(50);if(!TOUR||tok!==TOUR.tok)return;TBUSY=false;s.prep&&s.prep();}
   root.querySelector('p').textContent=typeof s.x==='function'?s.x():s.x;
   root.querySelector('.tr-bar i').style.width=Math.round((i+1)/TOUR.steps.length*100)+'%';
   root.querySelector('[data-tr="back"]').style.visibility=i===0?'hidden':'';
   root.querySelector('[data-tr="next"]').textContent=i===TOUR.steps.length-1?'Fertig':'Weiter';
-  await raf2();await wait(60);if(!TOUR||tok!==TOUR.tok)return;
-  const el=tFind(s);
-  if(s.sel&&!el){tGo(i+(TOUR.dir||1),TOUR.dir);return;}
+  await raf2();if(!TOUR||tok!==TOUR.tok)return;
+  let el=tFind(s);
+  if(s.sel&&!el){await wait(150);if(!TOUR||tok!==TOUR.tok)return;el=tFind(s);if(!el){tGo(i+(TOUR.dir||1),TOUR.dir);return;}}
   if(el&&!s.noscroll)el.scrollIntoView({block:'center',inline:'nearest'});
-  await wait(220);if(!TOUR||tok!==TOUR.tok)return;
+  tPlace();
+  const nb=root.querySelector('[data-tr="next"]');if(nb)nb.focus({preventScroll:true});
+  await wait(260);if(!TOUR||tok!==TOUR.tok)return;
   tPlace();
   await wait(450);if(!TOUR||tok!==TOUR.tok)return;
   tPlace();
-  const nb=root.querySelector('[data-tr="next"]');if(nb)nb.focus({preventScroll:true});
 }
 function tFind(s){
   if(!s||!s.sel)return null;
@@ -1841,14 +1855,19 @@ document.addEventListener('click',e=>{
   if(!TOUR||e.target.closest('#tour'))return;
   unlockAudio();
   const i=TOUR.i,s=TOUR.steps[i],tok=TOUR.tok;if(!s)return;
-  setTimeout(()=>{
+  const check=final=>{
     if(!TOUR||tok!==TOUR.tok)return;
     tAdopt();
     if(s.go){const j=TOUR.steps.findIndex(x=>x.id===s.go);if(j>=0)tGo(j,1);else endTour();return;}
     const el=tFind(s);
-    if(!(el&&el.isConnected&&el.getClientRects().length)){if(s.gone==='next')tGo(i+1,1);else tGo(i,TOUR.dir);return;}
-    tPlace();
-  },750);
+    if(!(el&&el.isConnected&&el.getClientRects().length)){
+      if(s.gone==='next')tGo(i+1,1);else if(final)tGo(i,TOUR.dir);
+      return;
+    }
+    if(final)tPlace();
+  };
+  setTimeout(()=>check(false),s.go?60:150);
+  setTimeout(()=>check(true),800);
   if(s.undo)setTimeout(()=>{if(!TOUR||tok!==TOUR.tok)return;tRestore();setTimeout(tPlace,60);},1800);
 },true);
 window.addEventListener('scroll',()=>{if(TOUR)requestAnimationFrame(tPlace);},true);
@@ -1873,7 +1892,17 @@ function maybeTour(){
   if(TOUR||!ST.person||ST.tourDone)return;
   setTimeout(()=>{if(!TOUR&&ST.person&&!ST.tourDone&&ui.tab==='day'&&document.visibilityState==='visible')startTour();},700);
 }
-render();drawTimers();syncWake();tick();maybeTour();
+/* Link aus dem Kalender: …#t=24:blockId öffnet den Tag und den Block */
+function applyHash(){
+  const m=/^#t=(\d\d)(?::([\w-]+))?$/.exec(location.hash);if(!m)return false;
+  const day=+m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(!DAYS.includes(day)||TOUR)return true;
+  const id=m[2],ok=id&&resolved(day).some(x=>x.id===id);
+  tShow(day,ok?id:null);
+  return true;
+}
+window.addEventListener('hashchange',applyHash);
+render();drawTimers();syncWake();tick();applyHash();maybeTour();
 </script>
 </body>
 </html>
