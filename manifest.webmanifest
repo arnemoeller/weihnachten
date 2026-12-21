@@ -1,0 +1,14 @@
+{
+  "name": "Wichtel – Weihnachts-Team",
+  "short_name": "Wichtel",
+  "description": "Companion-App für das Familien-Weihnachtsessen vom 24. bis 27. Dezember",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#123A2E",
+  "theme_color": "#123A2E",
+  "lang": "de",
+  "icons": [
+    {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
+  ]
+}
