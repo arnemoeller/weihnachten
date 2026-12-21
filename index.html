@@ -50,6 +50,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </div>
   </header>
   <main id="main"><div id="dayView"></div><div id="setView" hidden></div></main>
+  <div id="scrim"></div>
   <div id="sheet" hidden></div>
   <div id="pmenu" role="menu" hidden></div>
   <div id="tbar"></div>
@@ -112,11 +113,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-b
 .done-blk .ttl{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.65}
 
 .detail{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.dh{padding:14px 16px;border-left:6px solid var(--c);background:var(--t)}
-.dh.kitchen{--c:var(--berry);--t:var(--tk)}.dh.table{--c:var(--sage);--t:var(--tt)}.dh.together{--c:var(--brass);--t:var(--tg)}
 .back{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-size:14px;min-height:36px;margin:-6px 0 4px}
-.dh h2{font:600 22px/1.2 var(--serif);margin:0}
-.dh .tm{font-variant-numeric:tabular-nums;color:var(--mut);margin-top:2px}
 .team{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .tm-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px}
 .tm-chip.is-me{border-color:var(--sage)}
@@ -264,7 +261,7 @@ details.dev summary{list-style:none;justify-content:space-between;gap:10px}
 details.dev summary::-webkit-details-marker{display:none}
 details.dev summary::after{content:"";flex:none;width:10px;height:10px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
 details.dev[open] summary::after{transform:rotate(-135deg);margin-top:4px}
-#pmenu{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 62px);z-index:20;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:210px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#pmenu{position:fixed;right:16px;top:calc(var(--sat) + 62px);z-index:20;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:210px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 #pmenu[hidden]{display:none}
 #pmenu .pm-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 10px 4px}
 #pmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border-radius:10px;font-weight:600}
@@ -292,9 +289,7 @@ body.kmode .meta,body.kmode .cnt,body.kmode .gap{font-size:19px}
 body.kmode .chip{font-size:20px;padding:6px 14px}
 body.kmode .chip.tm{min-height:58px;font-size:22px;padding:8px 18px}
 body.kmode .btn{min-height:62px;font-size:21px;padding:12px 18px}
-body.kmode .dh{padding:20px 18px}
-body.kmode .dh h2,body.kmode .dayhead h2{font-size:32px}
-body.kmode .dh .tm{font-size:21px}
+body.kmode .dayhead h2{font-size:32px}
 body.kmode .tm-chip{font-size:19px;padding:6px 14px 6px 6px}
 body.kmode .seg button{min-height:58px;font-size:21px}
 body.kmode .role{padding:14px 12px}
@@ -324,11 +319,11 @@ body.kmode select,body.kmode input[type=time],body.kmode textarea{font-size:20px
 
 /* ===== Version 1.2 ===== */
 [hidden]{display:none!important}
-:root{--hh:calc(env(safe-area-inset-top) + 56px);--tb:56px;--tc:36px;--k:0}
+:root{--sat:env(safe-area-inset-top);--hh:calc(var(--sat) + 56px);--tb:56px;--tc:36px;--k:0}
 html,body{overflow-x:clip}
 body{padding-top:var(--hh)}
 body.kmode{--tb:78px;--tc:50px}
-.top{position:fixed;top:0;left:0;right:0;height:var(--hh);padding:env(safe-area-inset-top) 16px 0;z-index:10;display:flex;align-items:center}
+.top{position:fixed;top:0;left:0;right:0;height:var(--hh);padding:var(--sat) 16px 0;z-index:10;display:flex;align-items:center}
 .top-in{width:100%;max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top h1{margin:0;font:600 22px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.kmode .top h1{font-size:28px}
@@ -383,51 +378,31 @@ body.kmode .dtab b{font-size:calc(28px - 6px*var(--k))}
 
 /* ===== Version 1.3 ===== */
 #sheet,.col-r{overflow-anchor:none}
-:root{--r:14px;--kd:0}
+:root{--r:14px}
 body{--st:calc(var(--tb) - (var(--tb) - var(--tc))*var(--k) + 14px);--nh:60px}
 body.kmode{--nh:92px}
 .ico{display:block}
 
 /* Block-Kopf bleibt stehen und schrumpft beim Scrollen */
 .detail{overflow:visible}
-.dstick{position:sticky;top:0;z-index:3;background:var(--card);border-radius:var(--r) var(--r) 0 0;box-shadow:0 10px 10px -10px rgba(0,0,0,calc(.5*var(--kd)))}
-.dh{padding:calc(14px - 6px*var(--kd)) 14px calc(14px - 6px*var(--kd)) 16px;border-radius:inherit}
-.dtop{display:flex;align-items:center;gap:8px}
-.dh h2{flex:1;min-width:0;font-size:calc(22px - 5px*var(--kd));overflow-wrap:anywhere}
-.dh .tm{font-size:calc(16px - 2px*var(--kd));margin-top:calc(3px - 3px*var(--kd))}
-.team{margin-top:calc(10px - 6px*var(--kd));gap:calc(6px - 2px*var(--kd))}
-.tm-chip{font-size:calc(13px - 1px*var(--kd));padding-top:calc(3px - 2px*var(--kd));padding-bottom:calc(3px - 2px*var(--kd))}
-.seg{margin:calc(12px - 6px*var(--kd)) 16px calc(6px - 2px*var(--kd))}
-.seg button{min-height:calc(36px - 8px*var(--kd));padding:calc(7px - 3px*var(--kd)) 4px;font-size:calc(14px - 1px*var(--kd))}
 .seg.seg2{margin-top:0}
 .back{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;margin:-4px 0 -4px -10px;border-radius:10px;color:var(--ink);min-height:0}
 .ib{display:inline-grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .ib:active{background:var(--bg)}
 .ib.pillb{display:inline-flex;gap:6px;width:auto;padding:0 12px;font-size:14px;font-weight:600}
 .ib[disabled]{opacity:.4;pointer-events:none}
-#sheet .dstick,#sheet .dh{border-radius:0}
 @media (min-width:880px){
   .back{display:none}
   .split{padding-top:0}
   .split .col-r{position:static;top:auto;padding:0 0 28px}
   .col-r .detail{border-top:0;border-radius:0 0 var(--r) var(--r)}
-  .col-r .dstick,.col-r .dh{border-radius:0}
   .col-l .nowwrap{top:var(--st);margin:0 0 12px;padding:0 0 10px}
 }
-body.kmode .dh h2{font-size:calc(32px - 8px*var(--kd))}
-body.kmode .dh .tm{font-size:calc(21px - 3px*var(--kd))}
 body.kmode .ib{width:56px;height:56px}
 body.kmode .ib.pillb{width:auto;font-size:19px}
 body.kmode .back{width:52px;height:52px}
 body.kmode .dtab{min-height:0}
-.dstick.c .rl{display:none}
-.dstick.c .team{flex-wrap:nowrap;overflow:hidden}
-.dstick.c h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.kmode .dstick.c .ib{width:42px;height:42px}
-body.kmode .dstick.c .back{width:42px;height:42px}
 .mblk.carry .pill{background:var(--brass);color:#fff}
-body.kmode .seg button{min-height:calc(58px - 14px*var(--kd));font-size:calc(21px - 3px*var(--kd))}
-body.kmode .tm-chip{font-size:calc(19px - 3px*var(--kd))}
 
 /* Tageskopf mit Kalender-Button, Karten mit Kalender-Plus */
 .dayhead{flex-wrap:nowrap;align-items:center;gap:10px}
@@ -542,7 +517,6 @@ body{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
   #sheet .detail:has(.snav),.sheet2 .detail{display:flex;flex-direction:column}
   .sheet2{position:fixed;left:0;right:0;bottom:0;top:var(--hh);z-index:8;background:var(--card);overflow:hidden;pointer-events:none}
   .sheet2 .detail{border:0;border-radius:0;min-height:100%;box-shadow:none;overflow:visible}
-  .sheet2 .dstick,.sheet2 .dh{border-radius:0}
   .sheet2 .snav{position:absolute;left:0;right:0;bottom:0;margin:0}
   .nxcard{display:grid;grid-template-columns:1fr auto;grid-template-areas:"s c" "t c";align-items:center;column-gap:10px;margin:18px 14px 16px;padding:14px 14px 14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);text-align:left;width:auto}
   .nxcard small{grid-area:s;color:var(--mut);font-size:13px}
@@ -563,6 +537,48 @@ body{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
   body.kmode .nxcard small{font-size:18px}
   body.kmode .nxcard{padding:20px 18px}
 }
+
+/* In der Home-Bildschirm-App sitzt die Statusleiste über dem Kopf: etwas mehr Abstand nach oben */
+html.sa{--sat:calc(env(safe-area-inset-top) + 10px)}
+/* 1.8: Block-Kopf wie iOS-Großtitel (nur opacity/transform, kein Reflow) */
+.detail{--p:0;--dbh:52px}
+body.kmode .detail{--dbh:68px}
+.detail.kitchen{--c:var(--berry);--t:var(--tk)}
+.detail.table{--c:var(--sage);--t:var(--tt)}
+.detail.together{--c:var(--brass);--t:var(--tg)}
+.dbar{position:sticky;top:0;z-index:4;height:var(--dbh);display:flex;align-items:center;gap:8px;padding:0 8px 0 6px;background:var(--t);border-left:6px solid var(--c);box-shadow:0 1px 0 rgba(0,0,0,calc(.14*var(--p)))}
+.dbar .back{margin:0}
+.dbar .st{flex:1;min-width:0;font:600 17px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:clamp(0,calc((var(--p) - .5)*2.5),1);transform:translateY(calc((1 - var(--p))*8px));will-change:opacity,transform}
+body.kmode .dbar .st{font-size:22px}
+.dbig{padding:2px 16px 14px;background:var(--t);border-left:6px solid var(--c)}
+.dbig h2{font:600 22px/1.2 var(--serif);margin:0;overflow-wrap:anywhere;opacity:calc(1 - .7*var(--p))}
+.dbig .tm{font-variant-numeric:tabular-nums;color:var(--mut);margin-top:3px}
+.dbig .team{margin-top:10px}
+body.kmode .dbig h2{font-size:32px}
+body.kmode .dbig .tm{font-size:21px}
+.dsegs{position:sticky;top:var(--dbh);z-index:3;background:var(--card);padding:10px 0 4px}
+.dsegs .seg{margin:0 16px 6px}
+#sheet .dbar,#sheet .dbig,.sheet2 .dbar,.sheet2 .dbig{border-radius:0}
+@media (min-width:880px){.dbar{padding-left:16px}.col-r .dbar,.col-r .dbig{border-radius:0}}
+/* 1.9: App-Store-Übergang, Kopf wie die Karte, runder Schließen-Button */
+#scrim{position:fixed;left:0;right:0;bottom:0;top:var(--hh);background:#000;opacity:0;pointer-events:none;z-index:7}
+.detail{position:relative}
+.detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c);z-index:5;pointer-events:none}
+.dbar,.dbig{background:var(--card);border-left:0}
+.dbar{padding:0 10px 0 22px;box-shadow:0 1px 0 rgba(0,0,0,calc(.1*var(--p)))}
+.dbig{padding:2px 16px 14px 22px}
+.dbig .eb{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:2px}
+body.kmode .dbig .eb{font-size:15px}
+.dbar .ib,.xb{position:relative;flex:none;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(20,34,28,.08);color:var(--ink)}
+@media (prefers-color-scheme:dark){.dbar .ib,.xb{background:rgba(255,255,255,.12)}}
+.dbar .ib::after,.xb::after{content:"";position:absolute;inset:-5px}
+.dbar .ib svg{width:18px;height:18px}
+body.kmode .dbar .ib,body.kmode .xb{width:46px;height:46px}
+body.kmode .xb svg{width:20px;height:20px}
+@media (min-width:880px){.xb{display:none}}
+.blk,.menucard{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.press{transform:scale(.97)}
+.dbig h2:focus{outline:none}
 </style>
 
 <script>
@@ -1059,22 +1075,76 @@ const clampRect=r=>{
 };
 const insetFor=(r,s,rad)=>'inset('+(r.top-s.top)+'px '+(s.right-r.right)+'px '+(s.bottom-r.bottom)+'px '+(r.left-s.left)+'px round '+rad+'px)';
 const ZERO='inset(0px 0px 0px 0px round 0px)';
-function dvOrigin(r){const dv=$('dayView'),b=dv.getBoundingClientRect();dv.style.transformOrigin=(r.left+r.width/2-b.left)+'px '+(r.top+r.height/2-b.top)+'px';}
-function hideSheet(){const sh=$('sheet');sh.hidden=true;sh.style.cssText='';sh.innerHTML='';}
+function hideSheet(){const sh=$('sheet');if(sh.getAnimations)sh.getAnimations().forEach(a=>a.cancel());sh.hidden=true;sh.style.cssText='';sh.innerHTML='';}
+const LIN=!!(window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0, 1)'));
+function spring(stiff,damp){
+  let x=0,v=0,t=0;const dt=1/240,p=[0];
+  while(t<1.5){const a=-stiff*(x-1)-damp*v;v+=a*dt;x+=v*dt;t+=dt;p.push(x);if(Math.abs(x-1)<5e-4&&Math.abs(v)<5e-3)break;}
+  const n=48,sm=[];for(let i=0;i<=n;i++)sm.push(p[Math.round(i*(p.length-1)/n)].toFixed(4));sm[n]='1';
+  return LIN?{easing:'linear('+sm.join(',')+')',duration:Math.round(t*1000)}:{easing:EASE,duration:480};
+}
+const SP_OPEN=spring(230,26),SP_CLOSE=spring(260,33);
+/* Druck-Feedback auf Karten */
+(function(){
+  let pe=null,px=0,py=0;
+  document.addEventListener('touchstart',e=>{
+    if(isWide()||e.touches.length!==1)return;
+    const c=e.target.closest&&e.target.closest('.blk,.menucard');
+    if(!c||e.target.closest('.calc'))return;
+    pe=c;px=e.touches[0].clientX;py=e.touches[0].clientY;c.classList.add('press');
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(pe&&Math.hypot(e.touches[0].clientX-px,e.touches[0].clientY-py)>8){pe.classList.remove('press');pe=null;}
+  },{passive:true});
+  const up=()=>{if(!pe)return;const c=pe;pe=null;setTimeout(()=>c.classList.remove('press'),150);};
+  document.addEventListener('touchend',up,{passive:true});
+  document.addEventListener('touchcancel',up,{passive:true});
+})();
+/* App-Store-Übergang: Übersicht bleibt stehen, Karte wächst zur Seite, Kopie der Karte blendet in den Seitenkopf über */
+function zoomAnim(opening,card,fromTransform){
+  const sh=$('sheet'),content=sh.firstElementChild,sp=opening?SP_OPEN:SP_CLOSE,scrim=$('scrim');
+  const s=sh.getBoundingClientRect();
+  const rP=clampRect(card&&card.getBoundingClientRect());
+  const wasPressed=!!(card&&card.classList.contains('press'));
+  if(card){card.style.transition='none';card.classList.remove('press');}
+  const rU=clampRect(card&&card.getBoundingClientRect());
+  const r=opening?rP:rU,dx=r.left-s.left,dy=r.top-s.top;
+  const cdx=s.left-rU.left,cdy=s.top-rU.top;
+  const dir=(a,b)=>opening?[a,b]:[b,a];
+  const o={duration:sp.duration,easing:sp.easing,fill:'both'},lin={duration:sp.duration,easing:'linear',fill:'both'};
+  let cl=null;
+  if(card){
+    cl=card.cloneNode(true);cl.removeAttribute('data-act');cl.setAttribute('aria-hidden','true');
+    Object.assign(cl.style,{position:'fixed',left:rU.left+'px',top:rU.top+'px',width:rU.width+'px',height:rU.height+'px',margin:'0',zIndex:'9',pointerEvents:'none',transformOrigin:'50% 50%',transition:'none',visibility:'visible'});
+    document.body.appendChild(cl);card.style.visibility='hidden';
+  }
+  const s0=opening?0:(parseFloat(scrim.style.opacity)||.28);
+  const fade=opening?[{opacity:0},{opacity:0,offset:.15},{opacity:1,offset:.5},{opacity:1}]:[{opacity:1},{opacity:0,offset:.3},{opacity:0}];
+  const A=[
+    sh.animate(dir({clipPath:insetFor(r,s,14)},{clipPath:ZERO}),o),
+    content.animate(dir({transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}),o),
+    scrim.animate(opening?[{opacity:0},{opacity:.28}]:[{opacity:s0},{opacity:0}],{duration:sp.duration,easing:'ease-out',fill:'both'})
+  ];
+  [...content.children].forEach(k=>A.push(k.animate(fade,lin)));
+  if(fromTransform)A.push(sh.animate([{transform:fromTransform},{transform:'none'}],o));
+  if(cl){
+    A.push(cl.animate(dir({transform:opening&&wasPressed?'scale(.97)':'none'},{transform:'translate('+cdx+'px,'+cdy+'px)'}),o));
+    A.push(cl.animate(opening?[{opacity:1},{opacity:0,offset:.4},{opacity:0}]:[{opacity:0},{opacity:0,offset:.3},{opacity:1,offset:.75},{opacity:1}],lin));
+  }
+  return Promise.all(A.map(a=>a.finished)).then(()=>({A,cl,card}));
+}
 function openBlock(id,fromEl){
   if(isWide()){ui.open=id;ui.oday=ui.day;renderDay();const r=qs('.col-r');if(r)r.scrollTop=0;updateK();return;}
-  const sh=$('sheet'),dv=$('dayView');
-  const from=clampRect((fromEl||cardFor(id)).getBoundingClientRect());
+  const sh=$('sheet'),dv=$('dayView'),card=fromEl||cardFor(id);
   ui.open=id;ui.oday=ui.day;
-  sh.innerHTML=viewDetail(ui.day,id);sh.hidden=false;sh.scrollTop=0;updateHeader();updateK();
-  if(reduceMotion()||!sh.animate){dv.style.visibility='hidden';return;}
-  const s=sh.getBoundingClientRect(),content=sh.firstElementChild;
-  dvOrigin(from);SH.busy=true;
-  sh.style.clipPath=insetFor(from,s,14);
-  sh.animate([{clipPath:insetFor(from,s,14)},{clipPath:ZERO}],{duration:600,easing:EASE});
-  content.animate([{opacity:0},{opacity:0,offset:.28},{opacity:1}],{duration:600,easing:'linear'});
-  const an=dv.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.14)',opacity:0}],{duration:520,easing:EASE,fill:'forwards'});
-  setTimeout(()=>{sh.style.clipPath='';an.cancel();dv.style.visibility='hidden';SH.busy=false;},620);
+  sh.innerHTML=viewDetail(ui.day,id);sh.hidden=false;sh.scrollTop=0;updateHeader();
+  if(reduceMotion()||!sh.animate){dv.style.visibility='hidden';updateK();return;}
+  SH.busy=true;
+  zoomAnim(true,card).then(({A,cl,card})=>{
+    if(cl)cl.remove();if(card){card.style.visibility='';card.style.transition='';}
+    dv.style.visibility='hidden';A.forEach(a=>a.cancel());SH.busy=false;updateK();
+    const h2=sh.querySelector('h2');if(h2)h2.focus({preventScroll:true});
+  });
 }
 /* Blöcke wie nebeneinander: der Nachbar liegt neben dem Block und folgt dem Finger */
 let BS=null;
@@ -1085,7 +1155,6 @@ function bsBegin(dir){
   if(tg){
     const ov=document.createElement('div');ov.className='sheet2';
     ov.innerHTML=viewDetail(ui.day,tg.id);
-    ov.style.setProperty('--kd','0');
     ov.style.transform='translateX('+dir*r.width+'px)';
     document.body.appendChild(ov);BS.ov=ov;
   }
@@ -1111,7 +1180,7 @@ function bsEnd(vx,force){
     sh.style.transition='';sh.style.transform='';sh.style.willChange='';
     if(commit){
       ui.open=st.tg.id;ui.oday=ui.day;
-      sh.innerHTML=viewDetail(ui.day,st.tg.id);sh.scrollTop=0;updateHeader();KD=0;kdSet(0,0);updateK();const h2=sh.querySelector('h2');if(h2)h2.focus({preventScroll:true});
+      sh.innerHTML=viewDetail(ui.day,st.tg.id);sh.scrollTop=0;updateHeader();updateK();const h2=sh.querySelector('h2');if(h2)h2.focus({preventScroll:true});
     }
     if(st.ov)st.ov.remove();
     SH.busy=false;
@@ -1121,7 +1190,7 @@ function goBlock(id,dir){
   if(isWide()||SH.busy||PGB||PGS||BS||!ui.open||ui.open==='@menu'||id===ui.open)return;
   if(reduceMotion()||!$('sheet').animate){
     const sh=$('sheet');ui.open=id;ui.oday=ui.day;
-    sh.innerHTML=viewDetail(ui.day,id);sh.scrollTop=0;updateHeader();KD=0;kdSet(0,0);updateK();const h2=sh.querySelector('h2');if(h2)h2.focus({preventScroll:true});return;
+    sh.innerHTML=viewDetail(ui.day,id);sh.scrollTop=0;updateHeader();updateK();const h2=sh.querySelector('h2');if(h2)h2.focus({preventScroll:true});return;
   }
   bsBegin(dir);bsEnd(0,true);
 }
@@ -1136,47 +1205,72 @@ function closeBlock(){
   const id=ui.open;if(!id||SH.busy)return;
   const sh=$('sheet'),dv=$('dayView');
   ui.open=null;renderDay();dv.style.visibility='';updateHeader();
-  revealCard(cardFor(id));
-  const card=cardFor(id);
+  const card=cardFor(id);revealCard(card);
   if(reduceMotion()||!sh.animate){hideSheet();return;}
-  const to=clampRect(card&&card.getBoundingClientRect()),s=sh.getBoundingClientRect(),content=sh.firstElementChild;
-  dvOrigin(to);SH.busy=true;
-  sh.style.clipPath=insetFor(to,s,14);
-  sh.animate([{clipPath:ZERO},{clipPath:insetFor(to,s,14)}],{duration:520,easing:EASE});
-  if(content)content.animate([{opacity:1},{opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'});
-  const an=dv.animate([{transform:'scale(1.14)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:520,easing:EASE});
-  setTimeout(()=>{an.cancel();hideSheet();SH.busy=false;},540);
+  SH.busy=true;
+  zoomAnim(false,card).then(({A,cl,card})=>{
+    hideSheet();if(cl)cl.remove();
+    if(card){card.style.visibility='';card.style.transition='';card.focus({preventScroll:true});}
+    A.forEach(a=>a.cancel());SH.busy=false;updateK();
+  });
+}
+/* Wischen vom linken Rand = Zurück (nur in der Home-Bildschirm-App, wo Safari die Geste nicht belegt) */
+let ES=null;
+function esBegin(kind){
+  const el=$('setView');
+  ES={kind:kind,el:el,W:window.innerWidth,m:0};
+  el.style.willChange='transform';el.style.boxShadow='-10px 0 30px rgba(0,0,0,.18)';
+}
+function esMove(dx){
+  const st=ES;st.m=Math.max(0,Math.min(st.W,dx));
+  st.el.style.transform='translateX('+st.m+'px)';
+}
+function esEnd(vx){
+  const st=ES;if(!st)return;ES=null;
+  const commit=st.m>st.W*.35||(vx>.5&&st.m>12);
+  const tr='transform .34s '+EASE;
+  SH.busy=true;void st.el.offsetWidth;
+  st.el.style.transition=tr;
+  st.el.style.transform='translateX('+(commit?st.W:0)+'px)';
+  setTimeout(()=>{
+    st.el.style.transition='';st.el.style.transform='';st.el.style.boxShadow='';st.el.style.willChange='';
+    if(commit){ui.tab='day';ui.msg='';render();window.scrollTo(0,0);}
+    SH.busy=false;
+  },360);
 }
 /* Wisch nach unten schließt den Block, die Seite folgt dem Finger */
 let SD=null;
 function sdApply(p,dx,dy){
-  const sh=$('sheet'),dv=$('dayView');
+  const sh=$('sheet');
   sh.style.transform='translate('+dx*.5+'px,'+dy+'px) scale('+(1-.12*p)+')';
   sh.style.borderRadius=(26*p)+'px';sh.style.clipPath='';
-  dv.style.opacity=String(p);dv.style.transform='scale('+(1.14-.14*p)+')';
+  $('scrim').style.opacity=String(.28*(1-.6*p));
 }
 function sdBegin(){
   const sh=$('sheet'),dv=$('dayView'),card=cardFor(ui.open);
-  SD.rect=sh.getBoundingClientRect();SD.to=clampRect(card&&card.getBoundingClientRect());
-  dv.style.visibility='';dvOrigin(SD.to);sh.style.transformOrigin='50% 35%';sh.style.overflow='hidden';
+  SD.rect=sh.getBoundingClientRect();
+  dv.style.visibility='';if(card)card.style.visibility='hidden';$('scrim').style.opacity='.28';
+  sh.style.transformOrigin='50% 35%';sh.style.overflow='hidden';
 }
 function sdEnd(){
   const sh=$('sheet'),dv=$('dayView'),st=SD;SD=null;if(!st||!st.on)return;
   const dt=Math.max(1,Date.now()-st.t0),vy=st.dy/dt,H=window.innerHeight;
   if(st.dy>130||(vy>.7&&st.dy>40)){
-    const id=ui.open,p=Math.min(1,st.dy/(H*.5)),cur=sh.style.transform;
+    const id=ui.open,cur=sh.style.transform;
     ui.open=null;renderDay();updateHeader();
-    const card=cardFor(id),to=clampRect(card&&card.getBoundingClientRect());
-    const s={left:0,right:window.innerWidth,top:st.rect.top,bottom:st.rect.bottom};
-    SH.busy=true;sh.style.transition='';sh.style.overflow='hidden';dvOrigin(to);
-    const a=sh.animate([{transform:cur,clipPath:'inset(0px 0px 0px 0px round '+(26*p)+'px)'},{transform:'none',clipPath:insetFor(to,s,14)}],{duration:420,easing:EASE,fill:'forwards'});
-    const b=dv.animate([{opacity:p,transform:'scale('+(1.14-.14*p)+')'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:EASE,fill:'forwards'});
-    setTimeout(()=>{a.cancel();b.cancel();dv.style.opacity='';dv.style.transform='';hideSheet();SH.busy=false;},440);
-  }else{
-    sh.style.transition='transform .36s '+EASE+',border-radius .36s';dv.style.transition='opacity .36s,transform .36s';
-    sh.style.transform='none';sh.style.borderRadius='0px';dv.style.opacity='0';dv.style.transform='scale(1.14)';
+    const card=cardFor(id);revealCard(card);
+    sh.style.transform='';sh.style.borderRadius='';sh.style.overflow='hidden';
     SH.busy=true;
-    setTimeout(()=>{sh.style.transition='';sh.style.transform='';sh.style.borderRadius='';sh.style.overflow='';dv.style.transition='';dv.style.opacity='';dv.style.transform='';dv.style.visibility='hidden';SH.busy=false;},380);
+    zoomAnim(false,card,cur).then(({A,cl,card})=>{
+      hideSheet();if(cl)cl.remove();if(card){card.style.visibility='';card.style.transition='';}
+      $('scrim').style.opacity='';A.forEach(a=>a.cancel());SH.busy=false;updateK();
+    });
+  }else{
+    const sc=$('scrim');
+    sh.style.transition='transform .36s '+EASE+',border-radius .36s';sc.style.transition='opacity .36s';
+    sh.style.transform='none';sh.style.borderRadius='0px';sc.style.opacity='.28';
+    SH.busy=true;
+    setTimeout(()=>{sh.style.transition='';sh.style.transform='';sh.style.borderRadius='';sh.style.overflow='';sc.style.transition='';sc.style.opacity='';const c=cardFor(ui.open);if(c)c.style.visibility='';dv.style.visibility='hidden';SH.busy=false;},380);
   }
 }
 (function(){
@@ -1320,6 +1414,8 @@ function teamAll(day,b){
 
 const CALPLUS='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
 const SHARE='<svg class="ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4"/><path d="M7 10.5H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1"/></svg>';
+const XICON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const TONE_LABEL={kitchen:'Küche',table:'Tisch',together:'Gemeinsam'};
 const CHEVL='<svg class="ico" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 
 function viewBlockCard(day,x,now,canExp){
@@ -1365,6 +1461,8 @@ function nowCard(vday,vits){
 }
 
 const isStandalone=()=>(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
+document.documentElement.classList.toggle('sa',edgeOK()&&(navigator.standalone===true||isStandalone()||/[?&]sa=1/.test(location.search)));
 function homeHintHtml(){
   if(!('standalone' in navigator)||isStandalone()||ST.hintHome||!me()||!/^https?:$/.test(location.protocol))return '';
   return '<div class="notice"><div><b>Tipp vor dem Start: Auf den Home-Bildschirm legen</b><ul><li>Teilen-Symbol in Safari tippen, dann „Zum Home-Bildschirm“.</li><li>Safari und die App vom Home-Bildschirm speichern getrennt. Hake erst in der App ab, die du später benutzt.</li><li>Safari löscht Daten nach 7 Tagen ohne Nutzung, die App auf dem Home-Bildschirm nicht.</li></ul></div><button class="btn ghost" data-act="dismissHome">Ausblenden</button></div>';
@@ -1463,19 +1561,18 @@ function viewDetail(day,id){
   let rows=b.tasks.map((t,i)=>({t:t,i:i,own:owners(day,t)}));
   const mineOnly=ui.view==='mine'&&m;
   if(mineOnly)rows=rows.filter(x=>x.own.includes(m));
-  let h='<div class="detail"><div class="dstick"><div class="dh '+tone(b)+'">';
-  h+='<div class="dtop"><button class="back" data-act="back" aria-label="Zurück zur Tagesübersicht">'+CHEVL+'</button><h2 tabindex="-1">'+esc(b.t)+'</h2>';
-  if(m)h+='<button class="ib" data-act="icsBlock" data-day="'+day+'" data-id="'+b.id+'" aria-label="Diesen Block in den Kalender speichern oder teilen">'+SHARE+'</button>';
-  h+='</div><div class="tm">'+dlabel(day)+' · '+hm(b.a)+' bis '+hm(b.e)+' Uhr · '+dur(b.d)+'</div>';
-  h+='<div class="team">';
+  let h='<div class="detail '+tone(b)+'">';
+  h+='<div class="dbar"><div class="st" aria-hidden="true">'+esc(b.t)+'</div>'
+    +(m?'<button class="ib" data-act="icsBlock" data-day="'+day+'" data-id="'+b.id+'" aria-label="Diesen Block im Kalender speichern">'+CALPLUS+'</button>':'')
+    +'<button class="xb" data-act="back" aria-label="Schließen">'+XICON+'</button></div>';
+  h+='<div class="dbig"><div class="eb">'+TONE_LABEL[tone(b)]+'</div><h2 tabindex="-1">'+esc(b.t)+'</h2><div class="tm">'+dlabel(day)+' · '+hm(b.a)+' bis '+hm(b.e)+' Uhr · '+dur(b.d)+'</div><div class="team">';
   if(b.r.length===4){
     h+=PEOPLE.map(p=>'<span class="tm-chip'+(p===m?' is-me':'')+'">'+avatar(p,1)+esc(p)+'</span>').join('');
   }else{
     h+=b.r.map(r=>{const p=holder(day,r);return '<span class="tm-chip'+(p===m?' is-me':'')+'">'+avatar(p,1)+esc(p)+'<span class="rl"> · '+esc(RN[r])+'</span></span>';}).join('');
   }
   h+='</div></div>';
-  if(m){h+='<div class="seg" role="tablist"><button data-act="view" data-v="mine" class="'+(mineOnly?'on':'')+'">Meine Aufgaben</button><button data-act="view" data-v="all" class="'+(!mineOnly?'on':'')+'">Alle im Block</button></div>';}
-  h+='</div>';
+  if(m){h+='<div class="dsegs"><div class="seg" role="tablist"><button data-act="view" data-v="mine" class="'+(mineOnly?'on':'')+'">Meine Aufgaben</button><button data-act="view" data-v="all" class="'+(!mineOnly?'on':'')+'">Alle im Block</button></div></div>';}
   if(!rows.length)h+='<div class="empty">Keine Aufgaben</div>';
   else h+=taskList(day,b,rows,{mineOnly:mineOnly});
   if(!m)h+='<div class="note" style="padding:4px 16px 14px">Wähle oben rechts, wer du bist, dann kannst du Aufgaben abhaken.</div>';
@@ -1507,9 +1604,9 @@ function menuBlocks(day,dish,mineOnly){
 function viewMenu(day){
   const m=me(),dish=ui.dish||'all',mineOnly=!!m&&ui.mview==='mine';
   const dn={v:MENU[day][0],h:MENU[day][1],d:MENU[day][2]};
-  let h='<div class="detail"><div class="dstick"><div class="dh kitchen"><div class="dtop"><button class="back" data-act="back" aria-label="Zurück zur Tagesübersicht">'+CHEVL+'</button><h2>Menü</h2></div>';
-  h+='<div class="tm">'+dlabel(day)+' · '+(dish==='all'?'Ganzes Menü':esc(dn[dish]))+'</div></div>';
-  h+='<div class="seg" role="tablist" aria-label="Gericht">'+DISHES.map(x=>'<button data-act="dish" data-g="'+x[0]+'" class="'+(dish===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
+  let h='<div class="detail kitchen"><div class="dbar"><div class="st" aria-hidden="true">Menü</div><button class="xb" data-act="back" aria-label="Schließen">'+XICON+'</button></div>';
+  h+='<div class="dbig"><div class="eb">Küche</div><h2 tabindex="-1">Menü</h2><div class="tm">'+dlabel(day)+' · '+(dish==='all'?'Ganzes Menü':esc(dn[dish]))+'</div></div>';
+  h+='<div class="dsegs"><div class="seg" role="tablist" aria-label="Gericht">'+DISHES.map(x=>'<button data-act="dish" data-g="'+x[0]+'" class="'+(dish===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
   if(m)h+='<div class="seg seg2" role="tablist" aria-label="Aufgaben"><button data-act="mview" data-v="all" class="'+(!mineOnly?'on':'')+'">Alle Aufgaben</button><button data-act="mview" data-v="mine" class="'+(mineOnly?'on':'')+'">Nur meine</button></div>';
   h+='</div><div class="mbody">';
   h+='<details class="dev"><summary>Geräte-Strategie</summary><p>'+esc(DEV[day])+'</p></details>';
@@ -1552,44 +1649,28 @@ function renderDay(){
   restoreDetails();
 }
 /* Leisten schrumpfen mit dem Scrollen (0 = groß, 1 = kompakt): Tagesleiste, Gerade-dran-Karte, Block-Kopf */
-let kQ=false,KD=0,KDT=0,KDV=0,KDA=0;
-function kdSet(v,ds){
-  const dst=qs('.dstick'),h0=dst?dst.offsetHeight:0;
-  KDV=v;document.documentElement.style.setProperty('--kd',v.toFixed(3));
-  if(dst){dst.classList.toggle('c',v>.6);if(ds){const d=dst.offsetHeight-h0;if(d)ds.scrollTop+=d;}}
-}
-function kdGo(ds,snap){
-  cancelAnimationFrame(KDA);KDA=0;
-  if(snap||!ds){kdSet(KD,0);return;}
-  const from=KDV,to=KD,t0=performance.now(),D=240;
-  const step=n=>{
-    const p=Math.min(1,(n-t0)/D),e=p*p*(3-2*p);
-    kdSet(from+(to-from)*e,ds);
-    if(p<1)KDA=requestAnimationFrame(step);else{KDA=0;kdSet(to,ds);}
-  };
-  KDA=requestAnimationFrame(step);
-}
+let kQ=false;
 const clamp01=v=>Math.max(0,Math.min(1,v));
 function updateK(){
   if(kQ)return;kQ=true;
   requestAnimationFrame(()=>{kQ=false;applyK();});
 }
+/* Block-Kopf wie iOS-Großtitel: --p (0..1) folgt direkt der Scroll-Position, nur opacity/transform hängen daran */
+const PH=new WeakMap();
+function applyP(){
+  const ds=isWide()?qs('.col-r'):$('sheet');
+  if(!ds||ds.hidden)return;
+  const det=ds.querySelector('.detail'),big=det&&det.querySelector('.dbig');
+  if(!big)return;
+  let H=PH.get(big);
+  if(!H){H=Math.max(1,big.offsetHeight-12);PH.set(big,H);}
+  det.style.setProperty('--p',clamp01(ds.scrollTop/H).toFixed(3));
+}
 function applyK(){
   {
     const root=document.documentElement.style;
     root.setProperty('--k',String(clamp01(scTop()/70)));
-    const ds=isWide()?qs('.col-r'):$('sheet');
-    /* Block-Kopf: zwei Zustände mit Hysterese; der Übergang läuft per Skript und hält den Inhalt dabei optisch an Ort und Stelle */
-    const st=ds&&!ds.hidden?ds.scrollTop:0,now=Date.now(),hasD=!!qs('.dstick');
-    let t=KD;
-    const room=ds?ds.scrollHeight-ds.clientHeight:0;
-    if(!hasD)t=0;
-    else if(document.body.classList.contains('kmode'))t=1;
-    else if(st<1)t=0;
-    else if(now-KDT>300){if(st>Math.max(110,(qs('.dstick')?qs('.dstick').offsetHeight:0)*.68)&&room>st+30)t=1;else if(st<10)t=0;}
-    if(t!==KD){KD=t;KDT=now;kdGo(ds,st<1||document.body.classList.contains('kmode')||!hasD);}
-    else if(!KDA&&KDV!==KD)kdGo(ds,true);
-    const dst=qs('.dstick');if(dst)dst.classList.toggle('c',KDV>.6);
+    applyP();
   }
   {
     const w=qs('.nowwrap');document.body.classList.toggle('hasnow',!!w);
@@ -1601,7 +1682,7 @@ function applyK(){
   }
 }
 window.addEventListener('scroll',updateK,{passive:true});
-document.addEventListener('scroll',e=>{const c=e.target&&e.target.classList;if(c&&(c.contains('col-l')||c.contains('col-r'))||(e.target&&e.target.id==='sheet'))updateK();},true);
+document.addEventListener('scroll',e=>{const c=e.target&&e.target.classList;if(c&&(c.contains('col-l')||c.contains('col-r'))||(e.target&&e.target.id==='sheet')){applyP();updateK();}},true);
 
 /* Sanftes Scrollen mit Ease-in-out (wie Apple: langsam, schneller, bremsend), höchstens 1 Sekunde */
 function bez(x1,y1,x2,y2){
@@ -1943,7 +2024,7 @@ function tourSteps(P){
     {id:'days',t:'Die vier Tage',x:'Oben wählst du den Tag, oder du wischst einfach nach links und rechts. Jeder Tag hat andere Rollen: Küche, Tischdecken und ihre Assistenz wechseln durch.',sel:'.dtabs',prep(){tShow(P.day);}},
     {id:'now',t:'Gerade dran',x:()=>'Diese Karte zeigt den Block, der jetzt läuft, und was danach kommt. '+(TFAKE?'Hier siehst du sie mit einer Beispielzeit, weil gerade keiner der Weihnachtstage ist. ':'')+'„Öffnen“ springt direkt zum Block, auch von einem anderen Tag aus. Beim Scrollen wird die Karte klein und bleibt oben stehen.',sel:'.nowcard',fake:1,go:'team',prep(){tShow(TOUR.realLive?liveDay():P.day);}},
     {id:'open',t:'Einen Block öffnen',x:'Ein Block ist ein Zeitabschnitt, zum Beispiel „Vorbereitung“. Tippe darauf, um deine Aufgaben darin zu sehen. Darunter steht, wie viele du schon erledigt hast.',sel:()=>'#pager .blk[data-id="'+P.blk+'"]',skip:noBlk,go:'team',prep(){tShow(P.day);}},
-    {id:'team',t:'Wer arbeitet mit dir?',x:'Oben im Block siehst du Titel, Zeit und deine Teampartner. Der Kopf bleibt beim Scrollen stehen. Mit „Alle im Block“ siehst du auch die Aufgaben der anderen.',sel:'.dstick',skip:noBlk,prep(){tShow(P.day,P.blk);}},
+    {id:'team',t:'Wer arbeitet mit dir?',x:'Oben siehst du Titel, Zeit und deine Teampartner. Beim Scrollen wandert der Titel in die Leiste. Mit dem X oben rechts oder einem Wisch nach unten kommst du zurück zur Tagesübersicht. Mit „Alle im Block“ siehst du auch die Aufgaben der anderen.',sel:'.dbig',skip:noBlk,prep(){tShow(P.day,P.blk);}},
     {id:'bnav',t:'Zwischen Blöcken wechseln',x:'Unten springst du direkt zum vorherigen oder nächsten Block, ohne zurück zur Tagesübersicht zu müssen. Du kannst auch nach links und rechts wischen.',sel:'.snav',skip:()=>isWide()||!P.blk||navList(P.day).length<2,noscroll:1,go:'chk',prep(){tShow(P.day,P.blk);}},
     {id:'chk',t:'Aufgaben abhaken',x:'Tippe auf den Kreis, wenn eine Aufgabe erledigt ist. Probier es ruhig aus: Im Rundgang nehme ich den Haken gleich wieder zurück. Sonst bleibt er auf diesem Gerät gespeichert.',sel:()=>{
       if(!P.b||ui.open!==P.blk)return null;
@@ -1957,7 +2038,7 @@ function tourSteps(P){
     {id:'cal',t:'Kalender',x:'Mit diesem Knopf speicherst du alle deine Blöcke des Tages im Kalender, mit Erinnerung 15 Minuten vorher. Das kleine Kalender-Symbol an jedem Block speichert nur diesen einen.',sel:()=>qs('#pager [data-act="icsDay"]')?'#pager [data-act="icsDay"]':'#pager .calc',prep(){tShow(P.day);}},
     {id:'calall',t:'Alles auf einmal',x:'Dieser Knopf oben speichert alle deine Blöcke aller vier Tage auf einmal im Kalender. Jeder Termin enthält deine Aufgaben des Blocks und erinnert dich 15 Minuten vorher. Hat sich der Plan geändert, zeigt der Knopf einen roten Punkt: Dann einfach neu exportieren.',sel:'#calBtn',noscroll:1,prep(){tShow(P.day);}},
     {id:'menu',t:'Menü heute',x:'Wenn du Küchenchef oder Küchenassistenz bist, wird dir für die Tagesplanung die Karte „Menü heute“ angezeigt. Tippe darauf, um alle Aufgaben nach Gericht zu sehen. Für das Beispiel zeige ich einen Tag, an dem du in der Küche bist.',sel:'#pager .menucard',skip:()=>kd===undefined,go:'menupage',prep(){tShow(kd);}},
-    {id:'menupage',t:'Die Menü-Seite',x:'Oben wählst du das Gericht: Vorspeise, Hauptgang, Dessert oder Alles. Aufgaben vom Vortag sind als „Vom Vortag“ markiert, und die Geräte-Strategie klappst du hier auf. Mit dem Pfeil gehst du zurück.',sel:'.dstick',skip:()=>kd===undefined,prep(){tShow(kd,'@menu');}},
+    {id:'menupage',t:'Die Menü-Seite',x:'Oben wählst du das Gericht: Vorspeise, Hauptgang, Dessert oder Alles. Aufgaben vom Vortag sind als „Vom Vortag“ markiert, und die Geräte-Strategie klappst du hier auf. Mit dem X schließt du die Seite wieder.',sel:'.dsegs',skip:()=>kd===undefined,prep(){tShow(kd,'@menu');}},
     {id:'gear',t:'Einstellungen öffnen',x:'Mit diesem Knopf öffnest du die Einstellungen. Tippe darauf. Ich zeige dir dort, wie du Änderungen machst und an die anderen weitergibst.',sel:'#setBtn',noscroll:1,go:'variant',prep(){tShow(P.day);}},
     {id:'variant',t:'Ablauf am 24.12.',x:'Für Heiligabend gibt es drei Abläufe: Basisplan, Variante A und Variante B. Wähle hier den passenden. Die Zeiten setzen sich dann auf die Vorgaben des Ablaufs.',sel:cardOf('variant'),prep:tSet},
     {id:'dinner',t:'Essenszeit und Tee',x:'Tippe auf die Uhrzeit, um das Essen eines Tages zu verschieben. Alle Zeiten rund ums Essen rücken mit. Mit dem Haken schaltest du Tee und Kekse für den Tag an oder aus.',sel:()=>{const e=$('dinner-24');return e?e.closest('.row'):null;},prep:tSet},
@@ -2013,6 +2094,7 @@ async function tGo(i,dir){
   let el=tFind(s);
   if(s.sel&&!el){await wait(150);if(!TOUR||tok!==TOUR.tok)return;el=tFind(s);if(!el){tGo(i+(TOUR.dir||1),TOUR.dir);return;}}
   if(el&&!s.noscroll)el.scrollIntoView({block:'center',inline:'nearest'});
+  {const sn=qs('.snav');if(el&&sn&&!s.noscroll&&el!==sn&&!sn.contains(el)&&!el.contains(sn)){const ra=el.getBoundingClientRect(),rb=sn.getBoundingClientRect();if(ra.bottom>rb.top-8&&ra.top<rb.bottom){const ds=$('sheet');ds.scrollTop+=ra.bottom-rb.top+16;}}}
   tPlace();
   const nb=root.querySelector('[data-tr="next"]');if(nb)nb.focus({preventScroll:true});
   await wait(260);if(!TOUR||tok!==TOUR.tok)return;
@@ -2084,6 +2166,7 @@ function endTour(){
   updateHeader();updateK();ringCheck();
 }
 window.addEventListener('resize',()=>{if(TOUR)setTimeout(tPlace,150);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!TOUR&&ui.open&&!isWide())closeBlock();});
 document.addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape')endTour();});
 function maybeTour(){
   if(TOUR||!ST.person||ST.tourDone)return;
@@ -2099,6 +2182,21 @@ function applyHash(){
   return true;
 }
 window.addEventListener('hashchange',applyHash);
+(function(){
+  let T=null;
+  document.addEventListener('touchstart',e=>{
+    T=null;if(ui.tab!=='set'||e.touches.length!==1||SH.busy||TOUR||!edgeOK())return;
+    const t=e.touches[0];if(t.clientX<24)T={x:t.clientX,y:t.clientY,pts:[[t.clientX,Date.now()]],on:false};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!T)return;const t=e.touches[0],dx=t.clientX-T.x,dy=t.clientY-T.y;
+    if(!T.on){if(dx>12&&dx>Math.abs(dy)*1.2){T.on=true;esBegin('set');}else if(Math.abs(dy)>12){T=null;return;}else return;}
+    if(e.cancelable)e.preventDefault();T.pts.push([t.clientX,Date.now()]);if(T.pts.length>6)T.pts.shift();esMove(dx);
+  },{passive:false});
+  const fin=c=>{if(!T)return;const p=T.pts,a=p[0],b=p[p.length-1],on=T.on;T=null;if(on)esEnd(c?0:(b[0]-a[0])/Math.max(1,b[1]-a[1]));};
+  document.addEventListener('touchend',()=>fin(false),{passive:true});
+  document.addEventListener('touchcancel',()=>fin(true),{passive:true});
+})();
 render();drawTimers();syncWake();tick();applyHash();maybeTour();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
