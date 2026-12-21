@@ -1742,10 +1742,12 @@ function tourSteps(P){
 }
 function startTour(){
   if(TOUR||!ST.person)return;
+  const km0=!!ST.kmode;
+  if(km0){ST.kmode=false;saveState();render();syncWake();}
   const P=tourPlan(),rl=liveDay()!==null;
   let fd=null;
   if(!rl&&P.b){const m=P.b.a+Math.min(5,Math.max(0,P.b.e-P.b.a-1));fd=new Date(2026,11,P.day,Math.floor(m/60),m%60);}
-  TOUR={i:-1,tok:0,dir:1,tids:[],base:ST.timers.map(t=>t.id),realLive:rl,fakeDate:fd,P:P,plan:tSnap(),steps:tourSteps(P),snap:{day:ui.day,open:ui.open,oday:ui.oday,wy:window.scrollY,l:(qs('.col-l')||{}).scrollTop||0,r:(qs('.col-r')||{}).scrollTop||0}};
+  TOUR={km0:km0,i:-1,tok:0,dir:1,tids:[],base:ST.timers.map(t=>t.id),realLive:rl,fakeDate:fd,P:P,plan:tSnap(),steps:tourSteps(P),snap:{day:ui.day,open:ui.open,oday:ui.oday,wy:window.scrollY,l:(qs('.col-l')||{}).scrollTop||0,r:(qs('.col-r')||{}).scrollTop||0}};
   TOUR.steps=TOUR.steps.filter(s=>!(s.skip&&s.skip()));
   const d=document.createElement('div');d.id='tour';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Rundgang');
   d.innerHTML='<div class="tr-b"></div><div class="tr-b"></div><div class="tr-b"></div><div class="tr-b"></div><div class="tr-hole none"></div><div class="tr-card"><div class="tr-n"></div><h3></h3><p></p><div class="tr-bar"><i></i></div><div class="tr-btns"><button class="skip" data-tr="skip">Überspringen</button><span style="flex:1"></span><button class="btn ghost" data-tr="back">Zurück</button><button class="btn" data-tr="next">Weiter</button></div></div>';
@@ -1835,6 +1837,7 @@ function endTour(){
   const snap=TOUR.snap;
   tKillTimer();TFAKE=null;
   tRestore();
+  if(!!ST.kmode!==TOUR.km0){ST.kmode=TOUR.km0;saveState();syncWake();}
   const root=$('tour');if(root)root.remove();document.body.classList.remove('touring');
   TOUR=null;ST.tourDone=true;saveState();
   ui.tab='day';ui.day=snap.day;
