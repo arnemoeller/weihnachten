@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,7 +21,9 @@
   --acc:#17694A;--onacc:#FFFFFF;--kit:#B3263F;--onkit:#FFFFFF;--tab:#3559A8;--tog:#8A5A00;
   --inset:#F2F2F7;--gl:rgba(255,255,255,.45);--gl2:rgba(255,255,255,.8);--gls:#FCFCFE;--gli:rgba(255,255,255,.8);--glo:rgba(0,0,0,.09);--shd:rgba(0,0,0,.14);--dim:.28;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;--serif:ui-serif,"New York",Georgia,serif;
-  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);
+  /* Querformat: Block-Inhalt rückt neben die Notch, die Fläche selbst bleibt randlos. Mitte der Einstellungen: höchstens 720 px breit */
+  --il:max(0px,calc(var(--sal) - 10px));--ir:max(0px,calc(var(--sar) - 16px));--sx:max(16px,var(--sal),var(--sar),calc(50vw - 344px));
   --r:24px;--R:28px;--Rs:28px;--row:54px;--dh:62px;--db:max(14px,calc(var(--sab) - 12px));
   --sp:cubic-bezier(.32,.72,0,1);--spd:.42s;
 }
@@ -34,7 +36,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 var(--sans);-webkit-text-size-adjust:100%;overflow-x:clip;overscroll-behavior-x:none}
-body{touch-action:pan-y;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+html,body{touch-action:pan-y;}
+body{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
 h1,h2,h3,p{margin:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
@@ -51,15 +54,19 @@ button:active,.press{transform:scale(.97)}
 .av.grp{background:var(--fill);color:var(--sec)}
 
 html.flush{--Rs:0px}
+/* iPhone mit Notch, quer: Mindestabstand auch dann, wenn iOS der Home-Bildschirm-App keinen Rand meldet */
+@media (orientation:landscape){html.notch{--sal:max(env(safe-area-inset-left),59px);--sar:max(env(safe-area-inset-right),59px)}}
 /* ============================== Glas (nur Bedienschicht) ============================== */
 .glass{background:var(--gl);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);
   box-shadow:inset 0 0 0 1px var(--gli),0 0 0 .5px var(--glo),0 6px 22px var(--shd)}
+/* Oben fällt der Schatten nur nach unten: er darf die Statusleiste nicht erreichen, sonst entsteht dort eine Kante */
+.top .glass,.dbar .glass{box-shadow:inset 0 0 0 1px var(--gli),0 0 0 .5px var(--glo),0 9px 16px -7px var(--shd)}
 .pop.glass{background:var(--gl2)}
 /* Während zwei Seiten zugleich sichtbar sind, sind die Knöpfe der zweiten deckend: nie mehr als drei Glasflächen gleichzeitig */
 .sheet2 .glass,body.zoom #sheet .glass,body.zoom #setView .glass{background:var(--gls);-webkit-backdrop-filter:none;backdrop-filter:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.pop.glass{background:var(--gls)}}
 @media (prefers-reduced-transparency:reduce){.glass,.pop.glass{background:var(--gls);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-contrast:more){.glass,.pop.glass{background:var(--gls);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1.5px var(--ink)}}
+@media (prefers-contrast:more){.glass,.pop.glass,.top .glass,.dbar .glass{background:var(--gls);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1.5px var(--ink)}}
 
 /* ============================== Statusleiste und Kopf ============================== */
 /* Wie Apples weicher Scroll-Rand: der Inhalt läuft sichtbar unter den Glasflächen durch und verblasst nur zum Rand hin */
@@ -69,8 +76,8 @@ html.flush{--Rs:0px}
    oben ein festes, volles Element mit Farbe liegt; dessen Farbe bekommt dann die Statusleiste. Dieser Streifen nennt die Farbe,
    zeichnet selbst nichts (background-clip:text) und liegt immer zuoberst, damit nie eine andere Seite die Farbe vorgibt. */
 .tint{position:fixed;left:0;right:0;top:0;height:12px;z-index:4000;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
-#edge{position:fixed;left:0;right:0;top:0;height:calc(var(--sat) + 60px);z-index:5;pointer-events:none;opacity:0;--pg:var(--bg);background:linear-gradient(var(--pg) var(--sat),color-mix(in srgb,var(--pg) 74%,transparent) calc(var(--sat) + 14px),color-mix(in srgb,var(--pg) 34%,transparent) calc(var(--sat) + 34px),transparent)}
-.top{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:calc(var(--sat) + 6px);height:44px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
+#edge{position:fixed;left:0;right:0;top:0;height:calc(var(--sat) + 64px);z-index:5;pointer-events:none;opacity:0;--pg:var(--bg);background:linear-gradient(var(--pg) calc(var(--sat) + 4px),color-mix(in srgb,var(--pg) 91%,transparent) calc(var(--sat) + 10px),color-mix(in srgb,var(--pg) 74%,transparent) calc(var(--sat) + 17px),color-mix(in srgb,var(--pg) 52%,transparent) calc(var(--sat) + 25px),color-mix(in srgb,var(--pg) 31%,transparent) calc(var(--sat) + 34px),color-mix(in srgb,var(--pg) 13%,transparent) calc(var(--sat) + 44px),color-mix(in srgb,var(--pg) 4%,transparent) calc(var(--sat) + 54px),transparent calc(var(--sat) + 64px))}
+.top{position:fixed;z-index:6;left:max(16px,var(--sal));right:max(16px,var(--sar));top:calc(var(--sat) + 6px);height:44px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
 body.covered .top,body.covered #edge{visibility:hidden}
 body.covered #mini{display:none}
 .top button{pointer-events:auto}
@@ -88,7 +95,7 @@ body.covered #mini{display:none}
 #mini small{font-size:12px;font-weight:500}
 #mini b{font-size:15px;font-weight:600}
 #app:has(>.pop:not([hidden])) #mini{opacity:0;visibility:hidden}
-.pop{position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right));top:calc(var(--sat) + 58px);min-width:260px;max-width:calc(100vw - 32px);border-radius:26px;padding:6px;transform-origin:88% 0;animation:pop var(--spd) var(--sp)}
+.pop{position:fixed;z-index:20;right:max(16px,var(--sar));top:calc(var(--sat) + 58px);min-width:260px;max-width:calc(100vw - 32px);border-radius:26px;padding:6px;transform-origin:88% 0;animation:pop var(--spd) var(--sp)}
 @keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 .pop .pm-h{font-size:13px;font-weight:600;padding:8px 12px 4px}
 .pop button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 12px;border-radius:20px;font-weight:500}
@@ -146,7 +153,7 @@ body.covered #mini{display:none}
 /* ============================== Tagesübersicht ============================== */
 #main{max-width:1100px;margin:0 auto}
 #pager{position:relative;overflow-x:clip}
-.panel{padding:calc(var(--sat) + 60px) max(16px,env(safe-area-inset-right)) calc(var(--dh) + var(--db) + 28px) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+.panel{padding:calc(var(--sat) + 60px) max(16px,var(--sar)) calc(var(--dh) + var(--db) + 28px) max(16px,var(--sal));display:flex;flex-direction:column;gap:14px}
 .panel.nb{position:absolute;left:0;right:0}
 .moving .panel{will-change:transform}
 .shade{position:absolute;top:0;height:100vh;width:40%;pointer-events:none;opacity:0}
@@ -217,14 +224,19 @@ body.covered #mini{display:none}
 .top{transition:opacity .22s}
 body.back .top{opacity:0;transition:none}
 body.back #edge{opacity:0!important}
+html.lock{overflow:hidden}
+html.lock body{padding-right:var(--sbw,0px)}
 #sheet,.sheet2{position:fixed;left:0;right:0;bottom:0;top:var(--sat);z-index:8;background:var(--card);border-radius:var(--Rs) var(--Rs) 0 0}
 #sheet{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;overflow-anchor:none}
 .sheet2{overflow:hidden;pointer-events:none}
 .detail{position:relative;min-height:100%;padding-bottom:calc(var(--dh) + var(--db) + 32px)}
 .detail::before{top:22px;bottom:0;z-index:3}
-.dbar{position:sticky;top:0;z-index:4;height:64px;display:flex;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right)) 0 26px}
+#sheet .detail,.sheet2 .detail{padding-left:var(--il);padding-right:var(--ir)}
+#sheet .detail::before,.sheet2 .detail::before{left:calc(10px + var(--il))}
+#sheet .dbe,.sheet2 .dbe{left:calc(-1*var(--il));right:calc(-1*var(--ir))}
+.dbar{position:sticky;top:0;z-index:4;height:64px;display:flex;align-items:center;gap:10px;padding:0 16px 0 26px}
 .dbar{--pg:var(--card)}
-.dbar .dbe{position:absolute;left:0;right:0;top:0;height:66px;border-radius:var(--Rs) var(--Rs) 0 0;background:linear-gradient(var(--pg),color-mix(in srgb,var(--pg) 74%,transparent) 14px,color-mix(in srgb,var(--pg) 34%,transparent) 36px,transparent);opacity:0;pointer-events:none}
+.dbar .dbe{position:absolute;left:0;right:0;top:0;height:66px;border-radius:var(--Rs) var(--Rs) 0 0;background:linear-gradient(var(--pg) 4px,color-mix(in srgb,var(--pg) 91%,transparent) 10px,color-mix(in srgb,var(--pg) 74%,transparent) 17px,color-mix(in srgb,var(--pg) 52%,transparent) 25px,color-mix(in srgb,var(--pg) 31%,transparent) 34px,color-mix(in srgb,var(--pg) 13%,transparent) 44px,color-mix(in srgb,var(--pg) 4%,transparent) 54px,transparent 64px);opacity:0;pointer-events:none}
 .dbar .dbt{position:relative;flex:1;min-width:0;height:44px;display:grid;align-items:center}
 .dbar .dbt>*{grid-area:1/1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dbar .eb{font-size:15px;font-weight:600;color:var(--c)}
@@ -295,13 +307,13 @@ details.dev p{padding:0 0 14px;font-size:15px}
 /* ============================== Einstellungen ============================== */
 #setView{position:fixed;left:0;right:0;bottom:0;top:var(--sat);z-index:10;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;background:var(--bg);font-size:16px}
 body.moving #setView{box-shadow:0 0 40px rgba(0,0,0,.22)}
-#setView .dbar{--pg:var(--bg);height:60px;padding-left:20px}
+#setView .dbar{--pg:var(--bg);height:60px;padding:0 var(--sx) 0 calc(var(--sx) + 4px)}
 #setView .dbar .dbe{border-radius:0}
 #setView .dbar .st{margin-left:-4px;max-width:calc(100% + 4px)}
 .finb{position:relative;flex:none;height:44px;padding:0 18px;border-radius:22px;font-weight:600}
-#setView .dbig{padding:0 20px 12px}
+#setView .dbig{padding:0 calc(var(--sx) + 4px) 12px}
 #setView .dbig h2{font-size:34px;line-height:41px}
-#setBody{padding:0 max(16px,env(safe-area-inset-right)) calc(var(--dh) + var(--db) + 28px) max(16px,env(safe-area-inset-left));max-width:720px;margin:0 auto}
+#setBody{padding:0 var(--sx) calc(var(--dh) + var(--db) + 28px)}
 #setView .card h3+.btn{margin-top:8px}
 #setView .btn{height:auto;min-height:44px;line-height:1.25;padding-block:9px;border-radius:22px;font-size:16px;padding-inline:20px}
 #setView details.dev summary{min-height:50px;font-size:16px}
@@ -314,7 +326,7 @@ body.moving #setView{box-shadow:0 0 40px rgba(0,0,0,.22)}
 .card label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 0}
 select,input[type=time],textarea{font:inherit;color:var(--ink);background:var(--fill);border:0;border-radius:14px;padding:9px 12px;min-height:44px;width:100%;max-width:100%;-webkit-appearance:none;appearance:none}
-textarea{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:84px;resize:vertical;overflow-wrap:anywhere}
+textarea{font:16px/1.4 ui-monospace,Menlo,monospace;min-height:84px;resize:vertical;overflow-wrap:anywhere}
 /* Zeiten: Zeilen wie in Apples Listen, dazwischen die freie Zeit, darunter der Tag als Leiste */
 .seg button.dot::before{content:"";position:absolute;right:6px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--kit)}
 .trow{display:flex;align-items:center;gap:12px;min-height:60px}
@@ -373,7 +385,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 .matrix{display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:12px}
 .matrix .h{color:var(--sec);font-weight:600;text-align:center;line-height:1.15;overflow:hidden}
 .matrix .d{font-weight:600;font-size:14px}
-.matrix select{padding:8px 2px;font-size:14px;text-align:center;text-align-last:center}
+.matrix select{padding:8px 0;font-size:16px;text-align:center;text-align-last:center}
 .matrix select.bad{box-shadow:inset 0 0 0 2px var(--kit)}
 .msgs{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--kit)}
 .okmsg{margin-top:10px;font-size:14px;color:var(--acc);font-weight:600}
@@ -387,7 +399,7 @@ ol.steps li{margin:6px 0}
 
 /* ============================== iPad: Übersicht links, Block rechts ============================== */
 @media (min-width:880px){
-  :root{--cw:calc(min(100vw,1100px) - 32px);--cl:max(340px,calc((var(--cw) - 20px)*5/11));--ox:calc((100vw - var(--cw))/2)}
+  :root{--sx:16px;--cw:min(100vw - 2*max(16px,var(--sal),var(--sar)),1068px);--cl:max(340px,calc((var(--cw) - 20px)*5/11));--ox:calc((100vw - var(--cw))/2)}
   #main{position:fixed;inset:0;max-width:none}
   #dayView,.split{height:100%}
   .split{display:grid;grid-template-columns:var(--cl) minmax(0,1fr);gap:20px;width:var(--cw);margin:0 auto}
@@ -487,7 +499,7 @@ body.kmode{--row:64px;font-size:20px}
 .kmode #toast{font-size:19px}
 
 /* ============================== Rundgang ============================== */
-#tour{position:fixed;inset:0;z-index:3000;pointer-events:none}
+#tour{padding:0 var(--sar) 0 var(--sal);position:fixed;inset:0;z-index:3000;pointer-events:none}
 .tr-b{position:fixed;pointer-events:auto;touch-action:none;background:transparent}
 .tr-hole{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:26px;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.6);outline:2px solid rgba(255,255,255,.9);transition:top .35s ease-in-out,left .35s ease-in-out,width .35s ease-in-out,height .35s ease-in-out,opacity .25s}
 .tr-hole.none{outline-color:transparent}
@@ -1190,6 +1202,9 @@ const RC=24,RS=28;
 const FLUSH=/iPhone/.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
 const RT=FLUSH?0:RS;
 document.documentElement.classList.toggle('flush',FLUSH);
+document.documentElement.classList.toggle('notch',FLUSH&&Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height)>2);
+/* Kein Zoom mit zwei Fingern und kein Heranzoomen an Textfelder. Die Zoom-Bedienungshilfe von iOS liegt außerhalb der App und bleibt nutzbar. */
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>{if(!GATE)e.preventDefault();},{passive:false}));
 let ATTOP=false;
 const atTop=on=>{ATTOP=on;syncTint();};
 const insetFor=(r,s)=>'inset('+(r.top-s.top)+'px '+(s.right-r.right)+'px '+(s.bottom-r.bottom)+'px '+(r.left-s.left)+'px round '+RC+'px '+RC+'px '+RC+'px '+RC+'px)';
@@ -1242,7 +1257,7 @@ function zoomAnim(card){
   if(card){
     cl=card.cloneNode(true);cl.removeAttribute('data-act');cl.setAttribute('aria-hidden','true');cl.classList.remove('on');
     Object.assign(cl.style,{position:'absolute',left:(rU.left-s.left)+'px',top:(rU.top-s.top+sh.scrollTop)+'px',width:rU.width+'px',height:rU.height+'px',margin:'0',zIndex:'9',pointerEvents:'none',transformOrigin:'50% 50%',transition:'none',visibility:'visible',background:'none'});
-    sh.style.overflow='hidden';sh.appendChild(cl);card.style.visibility='hidden';/* in der Seite, damit derselbe clip-path sie beschneidet */
+    sh.appendChild(cl);card.style.visibility='hidden';/* in der Seite, damit derselbe clip-path sie beschneidet */
   }
   const dm=dimMax();
   const fade=[{opacity:0},{opacity:0,offset:.16},{opacity:1,offset:.46},{opacity:1}];
@@ -1263,11 +1278,11 @@ function openBlock(id,fromEl){
   if(isWide()){ui.open=id;ui.oday=ui.day;renderDay();const r=qs('.col-r');if(r)r.scrollTop=0;updateK();return;}
   const sh=$('sheet'),src=fromEl||cardFor(id),card=onScreen(src)?src:null;
   ui.open=id;ui.oday=ui.day;
-  sh.innerHTML=viewDetail(ui.day,id);sh.hidden=false;sh.scrollTop=0;updateHeader();restoreDetails();pageOpen(true);
+  syncLock();sh.innerHTML=viewDetail(ui.day,id);sh.hidden=false;sh.scrollTop=0;updateHeader();restoreDetails();pageOpen(true);
   if(reduceMotion()||!sh.animate){cover(true);atTop(true);updateK();return;}
   SH.busy=true;setTimeout(()=>{if(ui.open===id)atTop(true);},230);/* jetzt hat die wachsende Fläche den oberen Rand erreicht */
   zoomAnim(card).then(({A,cl,card})=>{
-    if(cl)cl.remove();sh.style.overflow='';if(card){card.style.visibility='';card.style.transition='';}
+    if(cl)cl.remove();if(card){card.style.visibility='';card.style.transition='';}
     cover(true);A.forEach(a=>a.cancel());SH.busy=false;moving(false);updateK();holdTop();
     focusTitle();
   });
@@ -1295,10 +1310,11 @@ function bsMove(dx){
   else{const raw=st.dir>0?Math.min(0,dx):Math.max(0,dx);m=Math.sign(raw)*Math.min(Math.abs(raw)*.3,st.W*.25);}
   sh.style.transform='translateX('+m+'px)';st.m=m;navMove(m/st.W,st.dir);
 }
-function bsEnd(vx,force){
+/* easy: auf der Glasleiste ist der Daumenweg kürzer, dort genügt weniger */
+function bsEnd(vx,force,easy){
   const st=BS;if(!st)return;BS=null;
   const sh=$('sheet'),frac=Math.abs(st.m)/st.W;
-  const commit=!!st.tg&&(force||frac>.28||(frac>.03&&Math.abs(vx)>.45&&Math.sign(vx)===-st.dir));
+  const commit=!!st.tg&&(force||frac>(easy?.18:.28)||(frac>.03&&Math.abs(vx)>(easy?.25:.45)&&Math.sign(vx)===-st.dir));
   SH.busy=true;
   void sh.offsetWidth;sh.style.transition=TR_PAGE;if(st.ov)st.ov.style.transition=TR_PAGE;
   if(commit){sh.style.transform='translateX('+(-st.dir*st.W)+'px)';st.ov.style.transform='translateX(0px)';void $('dock').offsetWidth;navMove(-st.dir,st.dir,true);navStops(navAt(ui.day,st.tg.id));}
@@ -1369,7 +1385,26 @@ function closeSheet(from,v){
   requestAnimationFrame(function f(now){if(!t0)t0=now-12;const t=(now-t0)/1000;if(draw(t)||t>.7)done();else requestAnimationFrame(f);});
 }
 /* Während des kurzen Schließens bleibt die Übersicht stehen */
-document.addEventListener('touchmove',e=>{if(e.cancelable&&document.body.classList.contains('closing'))e.preventDefault();},{passive:false});
+['touchmove','wheel'].forEach(n=>document.addEventListener(n,e=>{if(e.cancelable&&document.body.classList.contains('closing'))e.preventDefault();},{passive:false}));
+/* Liegt ein Block oder liegen die Einstellungen über der Übersicht, scrollt nur diese Seite, nie die Übersicht dahinter: schon ab dem Antippen.
+   Landet der Finger noch neben der wachsenden Fläche, bewegt er trotzdem den Block. */
+let FY=null;
+document.addEventListener('touchstart',()=>{FY=null;},{passive:true});
+document.addEventListener('touchmove',e=>{
+  const set=ui.tab==='set',tg=e.target;
+  if(GATE||isWide()||!(ui.open||set)||!tg.closest||!e.cancelable)return;
+  const sc=tg.closest(set?'#setView,#tbar,.tr-card':'#sheet,#tbar,.tr-card');
+  if(sc&&sc.scrollHeight>sc.clientHeight+1)return;
+  e.preventDefault();
+  if(!set&&tg.closest('#main')){const y=e.touches[0].clientY;if(FY!==null)$('sheet').scrollTop-=y-FY;FY=y;}
+},{passive:false});
+/* Am Computer dasselbe für Mausrad und Scrollleiste: es gibt nur die der obersten Seite. Auf iOS bleibt die Hauptseite scrollbar, sonst fiele der Tipp auf die Statusleiste aus. */
+function syncLock(){
+  const r=document.documentElement,on=!IOS&&!isWide()&&(!!ui.open||ui.tab==='set');
+  if(on===r.classList.contains('lock'))return;
+  if(on)r.style.setProperty('--sbw',(window.innerWidth-r.clientWidth)+'px');
+  r.classList.toggle('lock',on);
+}
 function closeBlock(){if(ui.open&&!SH.busy)closeSheet(null);}
 /* ---------- Einstellungen: iPhone von rechts (Übersicht weicht ein Stück nach links), iPad als Fenster von unten ---------- */
 const BACK=.28,behind=()=>[$('main'),qs('.top'),$('edge')];
@@ -1391,7 +1426,7 @@ const canSlide=()=>!reduceMotion()&&!!$('setView').animate;
 function openSettings(){
   if(SH.busy||PGB||PGS||BS||ui.tab==='set')return;
   if(ui.open&&!isWide())ui.open=null;
-  ui.tab='set';ui.msg='';ui.warn=false;ui.okOld=null;$('setView').scrollTop=0;render();$('setView').scrollTop=0;
+  ui.tab='set';ui.msg='';ui.warn=false;ui.okOld=null;$('setView').scrollTop=0;render();$('setView').scrollTop=0;syncLock();
   if(canSlide())slideSet(true);
 }
 function closeSettings(){
@@ -1482,6 +1517,23 @@ function sdEnd(cancel){
   };
   sh.addEventListener('touchend',()=>{if(BS){bsFinish(false);return;}if(!SH.busy)sdEnd();},{passive:true});
   sh.addEventListener('touchcancel',()=>{if(BS){bsFinish(true);return;}if(!SH.busy)sdEnd(true);},{passive:true});
+})();
+
+/* Dasselbe Wischen auf der Glasleiste mit den Blocknamen: Tippen links oder rechts wechselt weiterhin */
+(function(){
+  const d=$('dock');let D=null;
+  d.addEventListener('touchstart',e=>{
+    D=null;if(e.touches.length!==1||SH.busy||PGB||PGS||BS||isWide()||!ui.open||ui.open==='@menu'||!e.target.closest('.bnav')||navList(ui.day).length<2)return;
+    D={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,pts:[]};
+  },{passive:true});
+  d.addEventListener('touchmove',e=>{
+    if(!D)return;const x=e.touches[0].clientX,dx=x-D.x,dy=e.touches[0].clientY-D.y;
+    if(!D.on){if(Math.abs(dx)<=8||Math.abs(dx)<Math.abs(dy)*1.2)return;D.on=true;D.x=x;bsBegin(dx<0?1:-1);}
+    D.pts.push([x,Date.now()]);if(D.pts.length>6)D.pts.shift();bsMove(x-D.x);
+  },{passive:true});
+  const fin=c=>{if(!D)return;const p=D.pts,a=p[0],b=p[p.length-1],on=D.on;D=null;if(on&&BS)bsEnd(c?0:(b[0]-a[0])/Math.max(1,b[1]-a[1]),false,true);};
+  d.addEventListener('touchend',()=>fin(false),{passive:true});
+  d.addEventListener('touchcancel',()=>fin(true),{passive:true});
 })();
 
 /* ============================== Timer ============================== */
@@ -1664,12 +1716,21 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const GATE=IOS&&!isStandalone()&&/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
 const SHAREI=ICO('<path d="M12 15V3.500M8 7l4-4 4 4"/><path d="M7 10.500H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.500a2 2 0 0 0-2-2h-1"/>',26),PLUSI=ICO('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',26),DOTI='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>';
+/* Der Weg zum Teilen-Menü hängt an der Safari-Version: ab 27 drei Linien links in der Adressleiste, 26 drei Punkte rechts daneben,
+   davor und auf dem iPad direkt das Teilen-Symbol. Die iOS-Nummer in der Kennung ist eingefroren, deshalb zählt „Version/…“. */
+const LINEI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',MOREI=ICO('<circle cx="12" cy="12" r="9"/><path d="M8 10.500l4 4 4-4"/>',26);
 function showGate(){
   const ua=navigator.userAgent,saf=/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\//.test(ua),g=$('gate'),li=(i,t,s)=>'<li>'+i+'<div>'+t+(s?'<small>'+s+'</small>':'')+'</div></li>',app='<img src="apple-touch-icon.png" alt="">';
+  const v=+((/Version\/(\d+)/.exec(ua)||[])[1]||27),pad=!/iPhone|iPod/.test(ua)&&Math.min(screen.width,screen.height)>=500,direct='Siehst du schon das Teilen-Symbol? Dann überspringe diesen Schritt.';
+  const first=pad?li(SHAREI,'Tippe oben rechts auf <b>Teilen</b>')
+    :v>=27?li(LINEI,'Tippe links in der Adressleiste auf die <b>drei Linien</b>',direct)+li(SHAREI,'Tippe im Menü auf <b>Teilen</b>')
+    :v===26?li(DOTI,'Tippe rechts neben der Adresse auf die <b>drei Punkte</b>',direct)+li(SHAREI,'Tippe im Menü auf <b>Teilen</b>')
+    :li(SHAREI,'Tippe unten in der Mitte auf <b>Teilen</b>');
   document.body.classList.add('gate');g.hidden=false;
   g.innerHTML=app+'<h2>Wichtel auf den Home-Bildschirm legen</h2><p>Wichtel läuft als App. Im Browser könnte dein Fortschritt mit allen abgehakten Aufgaben verloren gehen.</p>'
-    +(saf?'':'<div class="warnbox"><b>Öffne diese Seite zuerst in Safari.</b><br>Kopiere den Link und füge ihn dort in die Adresszeile ein.<br><button class="btn" data-act="gatecopy">Link kopieren</button></div>')
-    +'<ol>'+li(DOTI,'Tippe neben der Adresse auf <b>•••</b>','Siehst du gleich das Teilen-Symbol, geht es damit weiter.')+li(SHAREI,'Wähle <b>Teilen</b>')+li(PLUSI,'Tippe auf <b>Zum Home-Bildschirm</b>','Eventuell nach unten scrollen oder „Mehr“ antippen.')+li(CHECK.replace(/"17"/g,'"26"'),'Lass <b>Als Web-App öffnen</b> an und tippe auf <b>Hinzufügen</b>')+li(app,'Öffne <b>Wichtel</b> vom Home-Bildschirm')+'</ol>'
+    +(!saf?'<div class="warnbox"><b>Öffne diese Seite zuerst in Safari.</b><br>Kopiere den Link und füge ihn dort in die Adresszeile ein. Dort siehst du dann die Anleitung.<br><button class="btn" data-act="gatecopy">Link kopieren</button></div>'
+    :'<ol>'+first+(v>=26?li(MOREI,'Tippe auf <b>Mehr anzeigen</b>'):'')+li(PLUSI,'Tippe auf <b>Zum Home-Bildschirm</b>','Nicht zu sehen? Dann scrolle weiter nach unten.')+li(CHECK.replace(/"17"/g,'"26"'),v>=26?'Lass <b>Als Web-App öffnen</b> an und tippe auf <b>Hinzufügen</b>':'Tippe auf <b>Hinzufügen</b>')+li(app,'Öffne <b>Wichtel</b> vom Home-Bildschirm')+'</ol>'
+    +(pad?'':'<p class="fine">Ist die Adressleiste beim Scrollen klein geworden? Tippe sie einmal an.</p>'))
     +'<p class="fine">Schon hinzugefügt? Dann schließe den Browser und tippe auf das Wichtel-Symbol.</p>';
 }
 function noticeHtml(){
@@ -1950,7 +2011,7 @@ function ask(title,text,yes){
 /* ---------- Farbe der Statusleiste ---------- */
 /* iOS liest die Farbe nur neu ein, wenn ein festes Element dazukommt oder wegfällt: deshalb wird der Streifen bei jeder Änderung ersetzt */
 let TINT='';
-function syncTint(){
+function syncTint(){syncLock();
   const t=$('tour'),dim=t&&!t.classList.contains('peek')?.6:!$('ask').hidden?.34:ui.tab==='set'&&isWide()?dimMax():0;
   const p=document.createElement('i');p.style.color=FLUSH&&ATTOP&&ui.open&&!isWide()?'var(--card)':'var(--bg)';document.body.appendChild(p);const rgb=getComputedStyle(p).color.match(/[\d.]+/g).slice(0,3).map(v=>Math.round(v*(1-dim)));p.remove();
   const c='rgb('+rgb.join(',')+')';if(c===TINT)return;TINT=c;
@@ -2029,7 +2090,7 @@ function viewSettings(){
 
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße (im Block markiert).</li><li>Für die Abläufe A und B ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen bei B nach der Kirche).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 22.12., 12:15 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße (im Block markiert).</li><li>Für die Abläufe A und B ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen bei B nach der Kirche).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 22.12., 14:15 Uhr</p></div>';
   return h;
 }
 
@@ -2431,7 +2492,7 @@ function tPlace(still){
     tBlock(root,x0,y0,x1,y1);
     const below=vh-y1-14,above=y0-14;
     if(below>=ch+10)top=y1+14;else if(above>=ch+10)top=y0-ch-14;else top=below>above?vh-ch-12:12;
-    left=Math.max(12,Math.min(vw-cw-12,(x0+x1)/2-cw/2));
+    const cs=getComputedStyle(root);left=Math.max(12,parseFloat(cs.paddingLeft)||0,Math.min(vw-cw-Math.max(12,parseFloat(cs.paddingRight)||0),(x0+x1)/2-cw/2));
   }else{
     hole.classList.add('none');hole.style.left='50%';hole.style.top='50%';hole.style.width='0px';hole.style.height='0px';
     tBlock(root,vw/2,vh/2,vw/2,vh/2);
