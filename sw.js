@@ -1,7 +1,7 @@
 /* Wichtel: Zwischenspeicher für den Offline-Betrieb.
    Seiten und Dateien werden zuerst aus dem Netz geholt (so kommen neue Versionen an)
    und bei fehlendem Netz aus dem Zwischenspeicher geliefert. */
-const CACHE = 'wichtel-v1.7';
+const CACHE = 'wichtel-v2.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
