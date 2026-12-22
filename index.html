@@ -64,7 +64,11 @@ button:active,.press{transform:scale(.97)}
 /* Wie Apples weicher Scroll-Rand: der Inhalt läuft sichtbar unter den Glasflächen durch und verblasst nur zum Rand hin */
 /* Nur bei Symbolen aus Version 1.x reicht die Seite unter die Statusleiste (Schrift immer weiß): dort dunkel hinterlegen. Sonst ist die Höhe 0. */
 #sbar{position:fixed;left:0;right:0;top:0;height:var(--sat);background:#111114;z-index:30;pointer-events:none}
-#edge{position:fixed;left:0;right:0;top:0;height:calc(var(--sat) + 58px);z-index:5;pointer-events:none;opacity:0;background:linear-gradient(var(--bg) var(--sat),color-mix(in srgb,var(--bg) 78%,transparent) calc(var(--sat) + 4px),transparent)}
+/* iOS 26 legt über den oberen Rand jeder Home-Bildschirm-App einen eigenen Blur, auch über schwebende Elemente. Er entfällt nur, wenn
+   oben ein festes, volles Element mit Farbe liegt; dessen Farbe bekommt dann die Statusleiste. Dieser Streifen nennt die Farbe,
+   zeichnet selbst nichts (background-clip:text) und liegt immer zuoberst, damit nie eine andere Seite die Farbe vorgibt. */
+.tint{position:fixed;left:0;right:0;top:0;height:12px;z-index:4000;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
+#edge{position:fixed;left:0;right:0;top:0;height:calc(var(--sat) + 60px);z-index:5;pointer-events:none;opacity:0;--pg:var(--bg);background:linear-gradient(var(--pg) var(--sat),color-mix(in srgb,var(--pg) 74%,transparent) calc(var(--sat) + 14px),color-mix(in srgb,var(--pg) 34%,transparent) calc(var(--sat) + 34px),transparent)}
 .top{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:calc(var(--sat) + 6px);height:44px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
 body.covered .top,body.covered #edge{visibility:hidden}
 body.covered #mini{display:none}
@@ -139,7 +143,7 @@ body.covered #mini{display:none}
 @media (prefers-color-scheme:dark){#toast{background:#F5F5F7;color:#111114}}
 
 /* ============================== Tagesübersicht ============================== */
-main{max-width:1100px;margin:0 auto}
+#main{max-width:1100px;margin:0 auto}
 #pager{position:relative;overflow-x:clip}
 .panel{padding:calc(var(--sat) + 60px) max(16px,env(safe-area-inset-right)) calc(var(--dh) + var(--db) + 28px) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
 .panel.nb{position:absolute;left:0;right:0}
@@ -209,10 +213,10 @@ main{max-width:1100px;margin:0 auto}
 #sheet{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;overflow-anchor:none}
 .sheet2{overflow:hidden;pointer-events:none}
 .detail{position:relative;min-height:100%;padding-bottom:calc(var(--dh) + var(--db) + 32px)}
-.detail::before{top:22px;bottom:0;z-index:5}
+.detail::before{top:22px;bottom:0;z-index:3}
 .dbar{position:sticky;top:0;z-index:4;height:64px;display:flex;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right)) 0 26px}
 .dbar{--pg:var(--card)}
-.dbar .dbe{position:absolute;left:0;right:0;top:0;height:66px;border-radius:var(--R) var(--R) 0 0;background:linear-gradient(color-mix(in srgb,var(--pg) 82%,transparent),transparent);opacity:0;pointer-events:none}
+.dbar .dbe{position:absolute;left:0;right:0;top:0;height:66px;border-radius:var(--R) var(--R) 0 0;background:linear-gradient(var(--pg),color-mix(in srgb,var(--pg) 74%,transparent) 14px,color-mix(in srgb,var(--pg) 34%,transparent) 36px,transparent);opacity:0;pointer-events:none}
 .dbar .dbt{position:relative;flex:1;min-width:0;height:44px;display:grid;align-items:center}
 .dbar .dbt>*{grid-area:1/1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dbar .eb{font-size:15px;font-weight:600;color:var(--c)}
@@ -376,7 +380,7 @@ ol.steps li{margin:6px 0}
 /* ============================== iPad: Übersicht links, Block rechts ============================== */
 @media (min-width:880px){
   :root{--cw:calc(min(100vw,1100px) - 32px);--cl:max(340px,calc((var(--cw) - 20px)*5/11));--ox:calc((100vw - var(--cw))/2)}
-  main{position:fixed;inset:0;max-width:none}
+  #main{position:fixed;inset:0;max-width:none}
   #dayView,.split{height:100%}
   .split{display:grid;grid-template-columns:var(--cl) minmax(0,1fr);gap:20px;width:var(--cw);margin:0 auto}
   .col-l,.col-r{overflow-y:auto;min-height:0;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none}
@@ -499,6 +503,22 @@ body.touring #sheet .detail,body.touring .col-r,body.touring .col-l{padding-bott
 .kmode .tr-btns>span{display:none}
 .kmode .tr-btns .skip{min-height:52px;text-align:center}
 
+/* ============================== Safari auf iPhone und iPad: nur die Anleitung ============================== */
+#gate{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(var(--sat) + 40px) 24px 40px;max-width:460px;margin:0 auto}
+body.gate #app>:not(#gate){display:none!important}
+#gate img{width:92px;height:92px;border-radius:21px;background:var(--card);box-shadow:0 8px 26px var(--shd)}
+#gate h2{margin-top:20px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;text-align:center;hyphens:manual;-webkit-hyphens:manual}
+#gate>p{margin-top:8px;text-align:center;color:var(--sec)}
+#gate ol{list-style:none;margin:26px 0 0;padding:4px 18px;width:100%;background:var(--card);border-radius:var(--r)}
+#gate li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;hyphens:manual;-webkit-hyphens:manual}
+#gate li+li{border-top:1px solid var(--sep)}
+#gate li svg,#gate li img{justify-self:center;color:var(--acc)}
+#gate li img{width:30px;height:30px;border-radius:7px;box-shadow:none}
+#gate li small{display:block;margin-top:1px;font-size:14px;color:var(--sec)}
+#gate .warnbox{width:100%;margin:22px 0 0;background:var(--card)}
+#gate .warnbox .btn{margin-top:10px}
+#gate .fine{font-size:14px}
+
 /* ============================== Elf ============================== */
 .elf-wrap{position:fixed;z-index:60;pointer-events:none;width:72px;height:99px;margin:-99px 0 0 -36px;animation:elfio 1.4s ease-in-out forwards}
 body.touring .elf-wrap{z-index:3500}
@@ -526,7 +546,9 @@ body.touring #toast{z-index:3600}
 </style>
 </head>
 <body>
+<div class="tint" aria-hidden="true"></div>
 <div id="app">
+  <section id="gate" hidden></section>
   <h1 id="h1" class="sr">Wichtel, Tagesplan</h1>
   <main id="main"><div id="dayView"></div></main>
   <div id="sbar" aria-hidden="true"></div>
@@ -1162,15 +1184,15 @@ const cover=on=>{$('dayView').style.visibility=on?'hidden':'';document.body.clas
 const pageOpen=on=>{const t=qs('.top');if(t)t.inert=on;};
 function hideSheet(){const sh=$('sheet');if(sh.getAnimations)sh.getAnimations().forEach(a=>a.cancel());sh.hidden=true;sh.style.cssText='';sh.innerHTML='';pageOpen(false);}
 const dimMax=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dim'))||.28;
-/* Tippen auf die Statusleiste: iOS scrollt dabei nur die Hauptseite, nie Bereiche darin. Liegt eine Seite darüber (Block, Einstellungen)
-   oder ist es die iPad-Ansicht, steht die Hauptseite deshalb mindestens 1 px tief; rutscht sie ohne Berührung nach oben, war es dieser Tipp. */
+/* Tippen auf die Statusleiste: iOS scrollt dabei nur die Hauptseite, nie Bereiche darin. Liegt ein Block darüber
+   oder ist es die iPad-Ansicht, steht die Hauptseite deshalb mindestens 1 px tief; rutscht sie ohne Berührung nach oben, war es dieser Tipp. In den Einstellungen klappt das nicht verlässlich, dort passiert nichts. */
 let LT=0,HY=0,TTH=null;
 ['touchstart','touchmove','touchend','wheel','keydown'].forEach(n=>document.addEventListener(n,()=>{LT=Date.now();},{passive:true,capture:true}));
 const covered=()=>isWide()||!!ui.open||ui.tab==='set';
 function holdTop(){if(!covered())return;HY=Math.max(1,Math.round(window.scrollY));if(window.scrollY<1)window.scrollTo(0,HY);}
 window.addEventListener('scroll',()=>{
   if(!covered()||SH.busy||PGB||PGS||window.scrollY>=HY-.5)return;
-  if(!TTH&&Date.now()-LT>350)(ui.tab==='set'?[$('setView')]:isWide()?[qs('.col-l'),qs('.col-r')]:[$('sheet')]).forEach(e=>{if(e&&e.scrollTop>0)animScroll(e,0);});
+  if(!TTH&&Date.now()-LT>350)(ui.tab==='set'?[]:isWide()?[qs('.col-l'),qs('.col-r')]:[$('sheet')]).forEach(e=>{if(e&&e.scrollTop>0)animScroll(e,0);});
   clearTimeout(TTH);TTH=setTimeout(()=>{TTH=null;if(covered())window.scrollTo(0,HY);},160);
 },{passive:true});
 /* Druck-Feedback auf Karten (bricht ab, sobald gescrollt wird) */
@@ -1312,7 +1334,7 @@ const BACK=.28,behind=()=>[$('main'),qs('.top'),$('edge')];
 function settle(on){
   const w=isWide(),m=$('main');
   $('setView').hidden=!on;m.inert=on;qs('.top').inert=on||(!w&&!!ui.open);
-  m.style.visibility=on&&!w?'hidden':'';if(on)document.body.classList.toggle('covered',!w);else if(w||!ui.open)document.body.classList.remove('covered');$('scrim').style.opacity=on&&w?String(dimMax()):'';holdTop();
+  m.style.visibility=on&&!w?'hidden':'';if(on)document.body.classList.toggle('covered',!w);else if(w||!ui.open)document.body.classList.remove('covered');$('scrim').style.opacity=on&&w?String(dimMax()):'';holdTop();syncTint();
 }
 function slideSet(on){
   const sv=$('setView'),w=isWide(),sc=$('scrim'),sp=on?SP_PAGE:SP_PAGE,o={duration:sp.duration,easing:sp.easing,fill:'both'};
@@ -1387,7 +1409,7 @@ function sdEnd(){
   const sh=$('sheet');
   sh.addEventListener('touchstart',e=>{
     if(e.touches.length!==1||SH.busy||isWide()){SD=null;return;}
-    const t=e.touches[0];SD={x:t.clientX,y:t.clientY,t0:Date.now(),on:false,dy:0,edge:t.clientX<24||t.clientX>window.innerWidth-24,pts:[[t.clientX,Date.now()]]};
+    const t=e.touches[0];SD={x:t.clientX,y:t.clientY,t0:Date.now(),on:false,dy:0,edge:!edgeOK()&&(t.clientX<24||t.clientX>window.innerWidth-24),pts:[[t.clientX,Date.now()]]};
   },{passive:true});
   sh.addEventListener('touchmove',e=>{
     if(!SD)return;
@@ -1496,6 +1518,7 @@ function ringCheck(){
   else if(ringH){clearInterval(ringH);ringH=null;}
 }
 function tick(){
+  if(GATE)return;
   const now=Date.now();let fire=false;
   ST.timers.forEach(t=>{if(!t.fired&&now>=t.end){t.fired=1;fire=true;}});
   if(fire)saveState();
@@ -1587,13 +1610,22 @@ function drawMini(){
 
 const isStandalone=()=>(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
-function homeHintHtml(){
-  if(!('standalone' in navigator)||isStandalone()||ST.hintHome||!me()||!/^https?:$/.test(location.protocol))return '';
-  return '<div class="notice"><b>Tipp vor dem Start: Auf den Home-Bildschirm legen</b><ul><li>Teilen-Symbol in Safari tippen, dann „Zum Home-Bildschirm“.</li><li>Safari und die App vom Home-Bildschirm speichern getrennt. Hake erst in der App ab, die du später benutzt.</li><li>Safari löscht Daten nach 7 Tagen ohne Nutzung, die App auf dem Home-Bildschirm nicht.</li></ul><button class="btn ghost" data-act="dismissHome">Ausblenden</button></div>';
+/* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
+   Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const GATE=IOS&&!isStandalone()&&/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const SHAREI=ICO('<path d="M12 15V3.500M8 7l4-4 4 4"/><path d="M7 10.500H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.500a2 2 0 0 0-2-2h-1"/>',26),PLUSI=ICO('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',26),DOTI='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>';
+function showGate(){
+  const ua=navigator.userAgent,saf=/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\//.test(ua),g=$('gate'),li=(i,t,s)=>'<li>'+i+'<div>'+t+(s?'<small>'+s+'</small>':'')+'</div></li>',app='<img src="apple-touch-icon.png" alt="">';
+  document.body.classList.add('gate');g.hidden=false;
+  g.innerHTML=app+'<h2>Wichtel auf den Home-Bildschirm legen</h2><p>Wichtel läuft als App. Im Browser könnten deine Haken verloren gehen.</p>'
+    +(saf?'':'<div class="warnbox"><b>Öffne diese Seite zuerst in Safari.</b><br>Kopiere den Link und füge ihn dort in die Adresszeile ein.<br><button class="btn" data-act="gatecopy">Link kopieren</button></div>')
+    +'<ol>'+li(DOTI,'Tippe neben der Adresse auf <b>•••</b>','Siehst du gleich das Teilen-Symbol, geht es damit weiter.')+li(SHAREI,'Wähle <b>Teilen</b>')+li(PLUSI,'Tippe auf <b>Zum Home-Bildschirm</b>','Eventuell nach unten scrollen oder „Mehr“ antippen.')+li(CHECK.replace(/"17"/g,'"26"'),'Lass <b>Als Web-App öffnen</b> an und tippe auf <b>Hinzufügen</b>')+li(app,'Öffne <b>Wichtel</b> vom Home-Bildschirm')+'</ol>'
+    +'<p class="fine">Schon hinzugefügt? Dann schließe den Browser und tippe auf das Wichtel-Symbol.</p>';
 }
 function noticeHtml(){
-  const n=ST.notice;if(!n)return homeHintHtml();
-  return homeHintHtml()+'<div class="notice"><b>Neuer Plan-Stand '+n.stand+'</b><ul>'+n.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul><button class="btn ghost" data-act="dismissNotice">Ausblenden</button></div>';
+  const n=ST.notice;if(!n)return '';
+  return '<div class="notice"><b>Neuer Plan-Stand '+n.stand+'</b><ul>'+n.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul><button class="btn ghost" data-act="dismissNotice">Ausblenden</button></div>';
 }
 
 function menuCard(day){
@@ -1861,10 +1893,23 @@ function ask(title,text,yes){
   return new Promise(res=>{
     const a=$('ask'),back=document.activeElement;
     a.innerHTML='<div class="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askP"><h3 id="askT">'+esc(title)+'</h3><p id="askP">'+esc(text)+'</p><div><button data-ask="0">Abbrechen</button><button class="yes" data-ask="1">'+esc(yes)+'</button></div></div>';
-    ASK=v=>{ASK=null;a.hidden=true;a.innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});res(v);};
-    a.hidden=false;a.querySelector('button').focus({preventScroll:true});
+    ASK=v=>{ASK=null;a.hidden=true;syncTint();a.innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});res(v);};
+    a.hidden=false;syncTint();a.querySelector('button').focus({preventScroll:true});
   });
 }
+
+/* ---------- Farbe der Statusleiste ---------- */
+/* iOS liest die Farbe nur neu ein, wenn ein festes Element dazukommt oder wegfällt: deshalb wird der Streifen bei jeder Änderung ersetzt */
+let TINT='';
+function syncTint(){
+  const t=$('tour'),dim=t&&!t.classList.contains('peek')?.6:!$('ask').hidden?.34:ui.tab==='set'&&isWide()?dimMax():0;
+  const p=document.createElement('i');p.style.color='var(--bg)';document.body.appendChild(p);const rgb=getComputedStyle(p).color.match(/[\d.]+/g).slice(0,3).map(v=>Math.round(v*(1-dim)));p.remove();
+  const c='rgb('+rgb.join(',')+')';if(c===TINT)return;TINT=c;
+  const old=document.querySelectorAll('.tint'),n=document.createElement('div');n.className='tint';n.setAttribute('aria-hidden','true');n.style.backgroundColor=c;
+  document.body.appendChild(n);old.forEach(e=>e.remove());
+}
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>syncTint());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncTint();});
 
 /* Sanftes Scrollen mit Ease-in-out (wie Apple: langsam, schneller, bremsend), höchstens 1 Sekunde */
 function bez(x1,y1,x2,y2){
@@ -1935,7 +1980,7 @@ function viewSettings(){
 
   h+='<div class="card"><h3>Fortschritt</h3><button class="btn ghost" data-act="resetdone">Alle Haken auf diesem Gerät löschen</button></div>';
 
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße (im Block markiert).</li><li>Für die Abläufe A und B ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen bei B nach der Kirche).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team)</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße (im Block markiert).</li><li>Für die Abläufe A und B ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen bei B nach der Kirche).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 22.12. mittags</p></div>';
   return h;
 }
 
@@ -1950,6 +1995,7 @@ const DOPEN={};
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details.dev')){const k=(d.querySelector('summary')||{}).textContent;if(k)DOPEN[k]=d.open;}},true);
 function restoreDetails(){document.querySelectorAll('details.dev').forEach(d=>{const k=(d.querySelector('summary')||{}).textContent;if(k&&DOPEN[k]&&!d.open)d.open=true;});}
 function render(){
+  if(GATE)return;
   const set=ui.tab==='set';
   document.body.classList.toggle('kmode',!!ST.kmode);
   document.body.classList.toggle('set',set);
@@ -2048,7 +2094,7 @@ document.addEventListener('click',async e=>{
   else if(a==='tday'){ui.tday=+el.dataset.day;render();}
   else if(a==='swk'){ui.swk=el.dataset.v;if(ui.swk!=='roles'){if(ui.swapA===24)ui.swapA=ui.swapB===25?26:25;if(ui.swapB===24)ui.swapB=ui.swapA===27?26:27;}render();}
   else if(a==='sctest'){runShortcut(1);}
-  else if(a==='dismissHome'){ST.hintHome=true;saveState();render();}
+  else if(a==='gatecopy'){try{await navigator.clipboard.writeText(location.href);el.textContent='Kopiert';}catch(e){el.textContent=location.href;}}
   else if(a==='dismissNotice'){ST.notice=null;saveState();render();}
   else if(a==='share'){shareCode();}
   else if(a==='copy'){
@@ -2123,7 +2169,7 @@ document.addEventListener('touchstart',e=>{
   if(!isWide()&&ui.open)return;
   const tg=e.target;if(!tg.closest||tg.closest('input,textarea,select,#dock,#sheet,.pop,.top'))return;
   const host=isWide()?tg.closest('.col-l'):tg.closest('#dayView');if(!host)return;
-  const t=e.touches[0];if(t.clientX<28||t.clientX>window.innerWidth-28)return;
+  const t=e.touches[0];if(!edgeOK()&&(t.clientX<28||t.clientX>window.innerWidth-28))return;
   TS={x:t.clientX,y:t.clientY,on:false,pts:[[t.clientX,Date.now()]]};
 },{passive:true});
 document.addEventListener('touchmove',e=>{
@@ -2220,7 +2266,6 @@ const tRow=()=>{if(!TOUR)return null;tAdopt();const i=ST.timers.findIndex(t=>TOU
 function tourSteps(P){
   const ok=d=>{const r=myRole(d);return r==='chef'||r==='ass';};
   const kd=ok(P.day)?P.day:DAYS.find(ok);
-  const standalone=!('standalone' in navigator)||isStandalone();
   const noBlk=()=>!P.blk,noTm=()=>!P.timer;
   const cardOf=id=>()=>{const e=$(id);return e?e.closest('.card'):null;};
   return [
@@ -2250,8 +2295,7 @@ function tourSteps(P){
     {id:'swap',t:'Tage tauschen',x:'Hier tauschst du zwei ganze Tage. Du wählst, ob die Rollen, die Gerichte oder beides wechseln. Darunter siehst du vorab, wie die beiden Tage danach aussehen.',sel:'.swapbox',prep:tSet},
     {id:'export',t:'Änderungen weitergeben',x:'Jede Änderung erhöht die Nummer des Plan-Stands. Damit die anderen sie bekommen, schickst du ihnen den Plan-Code: „Teilen“ sendet ihn zum Beispiel per Nachricht, „Code kopieren“ legt ihn in die Zwischenablage. Der Code enthält nur Einstellungen, keine Haken.',sel:'#expBox',prep:tSet},
     {id:'import',t:'Code der anderen übernehmen',x:'Hat jemand anderes etwas geändert, fügst du seinen Code hier ein und tippst auf „Importieren“. Danach gelten seine Zeiten, Rollen und der Ablauf. Auf dem Tagesplan zeigt ein Hinweis, was sich geändert hat. Ist der Code älter als dein Stand, fragt die App vorher nach.',sel:'#impBox',prep:tSet},
-    {id:'done',t:'Zurück zum Tagesplan',x:'Mit „Fertig“ kommst du zurück zum Tagesplan. Alle Änderungen, die du im Rundgang ausprobiert hast, mache ich am Ende rückgängig.',sel:'#doneBtn',noscroll:1,go:1,prep:tSet},
-    {id:'home',t:'Auf den Home-Bildschirm',x:'Tippe in Safari auf Teilen und wähle „Zum Home-Bildschirm“. Dort heißt die App „Wichtel“ und öffnet sich ohne Adressleiste. Viel Spaß beim Wichteln!',skip:()=>standalone,prep(){tShow(P.day);}}
+    {id:'done',t:'Zurück zum Tagesplan',x:'Mit „Fertig“ kommst du zurück zum Tagesplan. Alle Änderungen, die du im Rundgang ausprobiert hast, mache ich am Ende rückgängig.',sel:'#doneBtn',noscroll:1,go:1,prep:tSet}
   ];
 }
 /* Welche Schritte gibt es in der aktuellen Ansicht? Nach dem Drehen neu bestimmt; liefert die Stelle, an der es weitergeht */
@@ -2308,7 +2352,7 @@ async function tGo(i,dir){
   if(el&&!s.noscroll)el.scrollIntoView({block:'center',inline:'nearest'});
   {const dk=$('dock');if(el&&!s.noscroll&&!isWide()&&!dk.classList.contains('hide')&&!dk.contains(el)){const ra=el.getBoundingClientRect(),rb=dk.getBoundingClientRect();if(ra.bottom>rb.top-8&&ra.top<rb.bottom){const ds=ui.tab==='day'&&ui.open?$('sheet'):ui.tab==='set'?$('setView'):document.scrollingElement;ds.scrollTop+=ra.bottom-rb.top+16;}}}
   if(el&&!s.noscroll){const r=el.getBoundingClientRect(),nd=root.querySelector('.tr-card').offsetHeight+32,sc=el.closest('#setView,#sheet,.col-l,.col-r')||document.scrollingElement;if(r.top<nd&&innerHeight-r.bottom<nd&&r.height+nd+12<=innerHeight){const dn=nd-r.top,up=r.bottom-innerHeight+nd;if(sc.scrollTop>=dn)sc.scrollTop-=dn;else if(r.top-up>=8)sc.scrollTop+=up;}}
-  root.classList.remove('peek');TOUR.hold=false;TOUR.rk=null;TOUR.rx=0;TOUR.until=performance.now()+700;tPlace();
+  root.classList.remove('peek');syncTint();TOUR.hold=false;TOUR.rk=null;TOUR.rx=0;TOUR.until=performance.now()+700;tPlace();
   const nb=root.querySelector('[data-tr="next"]');if(nb)nb.focus({preventScroll:true});
 }
 function tFind(s){
@@ -2377,7 +2421,7 @@ document.addEventListener('click',e=>{
     /* Das Ergebnis des Tippens erst zeigen: Abdunklung weg, Bewegung abwarten, dann der nächste Schritt */
     setTimeout(async()=>{
       if(!TOUR||tok!==TOUR.tok||TOUR.hold)return;
-      TOUR.hold=true;const root=$('tour');root.classList.add('peek');tBlock(root,0,0,0,0);
+      TOUR.hold=true;const root=$('tour');root.classList.add('peek');syncTint();tBlock(root,0,0,0,0);
       await tSettled();if(s.look)await wait(s.look);
       if(TOUR&&tok===TOUR.tok)tGo(i+1,1);
     },60);
@@ -2394,7 +2438,7 @@ function endTour(){
   tKillTimer();TFAKE=null;
   tRestore();
   if(!!ST.kmode!==TOUR.km0){ST.kmode=TOUR.km0;saveState();syncWake();}
-  const root=$('tour');if(root)root.remove();document.body.classList.remove('touring');
+  const root=$('tour');if(root)root.remove();syncTint();document.body.classList.remove('touring');
   TOUR=null;ST.tourDone=true;saveState();
   ui.tab='day';ui.day=snap.day;
   if(isWide()){ui.open=snap.open;ui.oday=snap.oday;}else{ui.open=null;ui.oday=null;}
@@ -2413,6 +2457,7 @@ function maybeTour(){
 }
 /* Link aus dem Kalender: …#t=24:blockId öffnet den Tag und den Block */
 function applyHash(){
+  if(GATE)return false;
   const m=/^#t=(\d\d)(?::([\w-]+))?$/.exec(location.hash);if(!m)return false;
   const day=+m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   if(!DAYS.includes(day)||TOUR)return true;
@@ -2440,7 +2485,8 @@ window.addEventListener('hashchange',applyHash);
 $('calBtn').innerHTML=CALPLUS;$('kmBtn').innerHTML=CHEF;$('setBtn').innerHTML=GEAR;document.querySelectorAll('.bnav i').forEach(i=>{i.outerHTML=CHEVR;});
 $('ask').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(ASK&&b)ASK(b.dataset.ask==='1');});
 $('dock').addEventListener('touchmove',e=>{const t=$('tbar');if(e.cancelable&&!(t.contains(e.target)&&t.scrollHeight>t.clientHeight+1))e.preventDefault();},{passive:false});
-render();drawTimers();syncWake();tick();applyHash();maybeTour();
+syncTint();
+if(GATE)showGate();else{render();drawTimers();syncWake();tick();applyHash();maybeTour();}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>
