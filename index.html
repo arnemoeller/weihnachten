@@ -107,7 +107,8 @@ body.covered #mini{display:none}
 .pop p{font-size:13px;padding:2px 12px 8px;max-width:270px}
 
 /* ============================== Dock: Timer, Tage, Blockwechsel ============================== */
-/* --dl und --dw: Lage und Breite von Leiste und Timer-Knopf zusammen. Laufen Timer, nimmt die Leiste den ganzen Platz ein und der Knopf liegt auf ihr */
+/* --dl und --dw: Lage und Breite von Leiste und Timer-Knopf zusammen. Laufen Timer, nimmt die Leiste den ganzen Platz ein und der Knopf liegt auf ihr (tmzus).
+   Auf der Menü-Seite gibt es keine Leiste, dort bleiben Timer und Knopf nebeneinander */
 :root{--dw:min(520px,calc(100vw - 40px));--dl:calc((100vw - var(--dw))/2)}
 /* Am body, damit der Küchenmodus mit seiner höheren Leiste auch den Knopf vergrößert */
 body{--tb:calc(var(--row) + 8px)}
@@ -115,9 +116,9 @@ body{--tb:calc(var(--row) + 8px)}
 #dock.min{transform:scale(.88)}
 #dock.hide{opacity:0;visibility:hidden;transform:translateY(20px) scale(.94);transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s .22s}
 #dock.solo .dk{display:none}
-#dock.solo,.hastimer #dock{width:var(--dw)}.hastimer #dock:not(.solo) .dk{margin-right:var(--row)}
+#dock.voll{width:var(--dw)}.tmzus #dock .dk{margin-right:var(--row)}
 #tmBtn{position:fixed;z-index:13;left:calc(var(--dl) + var(--dw) - var(--tb));bottom:var(--db);width:var(--tb);height:var(--tb);border-radius:50%;display:grid;place-items:center;transform-origin:50% 100%;transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s}
-.hastimer #tmBtn{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}.hastimer #tmBtn::before,.hastimer #tmBtn::after{display:none}
+.tmzus #tmBtn{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}.tmzus #tmBtn::before,.tmzus #tmBtn::after{display:none}
 #tmBtn[aria-expanded=true]{color:var(--acc)}
 #tmBtn.hide{opacity:0;visibility:hidden;transform:translateY(20px) scale(.94);transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s .22s}
 #dock.min+#tmBtn{transform:scale(.88)}
@@ -163,15 +164,25 @@ body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
 .bnav .lb{position:absolute;left:50%;top:50%;max-width:37cqw;font-size:15px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;will-change:transform}
 .bnav button{position:absolute;top:0;bottom:0;width:32%;border-radius:calc(var(--row)/2)}
 .bnav .pv{left:0}.bnav .nx{right:0}.bnav button.stop{pointer-events:none}
-#tbar{display:flex;flex-direction:column;gap:4px;max-height:45vh;overflow-y:auto}
+/* Nur bei vielen Timern ein eigener Scrollbereich: Als eigene Ebene zeichnet Safari ihn sonst als Rechteck hinter den runden Ecken */
+#tbar{display:flex;flex-direction:column;gap:4px}#tbar.viel{max-height:45vh;overflow-y:auto}
 #tbar:empty{display:none}
 #dock:not(.solo) #tbar:not(:empty){margin-bottom:4px}
 .tm-row{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:var(--row);padding:0 5px 0 16px;border-radius:calc(var(--row)/2)}
-.tm-row.in{animation:tmin var(--spd) var(--sp)}
-@keyframes tmin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* Aus demselben Grund blendet der Inhalt ein und nicht die ganze Zeile */
+.tm-row.in b,.tm-row.in .tl2,.tm-row.in button{animation:tmin var(--spd) var(--sp)}
+@keyframes tmin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tm-row b{flex:none;margin-right:4px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .tm-row .tl2{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tm-l{display:contents}
+.quer .tm-l,.solo:not(.voll) .tm-l{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}.quer .tm-l .tl2,.solo:not(.voll) .tm-l .tl2{flex:none}
+.tm-row.fin .tm-x b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* iPhone quer: Timer und Leiste in einer Zeile. Reicht die Breite nicht, liegen die Timer nebeneinander darüber */
+#dock.quer #tbar{flex-direction:row;max-height:none}
+.zeile{display:flex;align-items:center;gap:6px}#dock.zeile #tbar{flex:none;margin:0!important}.zeile .dk{flex:1;min-width:0}
+.zeile .tm-row{flex:none}.zeile .tm-l,.zeile .tm-x{width:max-content;max-width:120px;margin-right:6px}.zeile .tm-row:not(:only-child) [data-d="-1"]{display:none}
+.reihe #tbar{overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.reihe .tm-row{flex:1 0 auto}.reihe .tm-row.fin{order:-1}.reihe .tm-x{flex:1 0 auto}.reihe .tm-l{flex:1 0 auto;max-width:150px;margin-right:6px}.reihe #tbar:has(>:nth-child(3)) [data-d="-1"]{display:none}
+.zeile .bnav .lb{font-size:min(15px,5.8cqw)}.kmode .zeile .bnav .lb{font-size:min(17px,5.8cqw)}
 .tm-row button{flex:none;min-width:46px;height:44px;border-radius:22px;background:var(--sel);display:grid;place-items:center;font-size:15px;font-weight:600}
 .tm-row.fin{background:var(--kit);color:var(--onkit);margin-bottom:0}
 .tm-row .tm-x{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
@@ -499,10 +510,15 @@ body.kmode{--row:64px;font-size:20px}
 .kmode .tm-row .tl2{font-size:17px}
 .kmode .tm-row button{min-width:58px;height:54px;border-radius:27px;font-size:18px}
 .kmode .tm-row.fin .okb{min-width:74px}
+.kmode .solo:not(.voll) [data-d="-1"],.kmode .solo:not(.voll) .bell{display:none}.kmode .solo:not(.voll) .tm-row.fin b{font-size:17px}.kmode .solo:not(.voll) .tm-row.fin button{min-width:54px}.kmode .solo:not(.voll) .tm-row.fin{padding-left:14px}
+@media (max-height:500px) and (orientation:landscape){
+  body.tmzus{--dw:calc(100vw - max(20px,var(--sal)) - max(20px,var(--sar)));--dl:max(20px,var(--sal))}
+  body.kmode{--row:58px}.kmode .tm-row b{font-size:25px}.kmode .tm-row button{min-width:50px;height:50px;border-radius:25px}.kmode .tm-row.fin .okb{min-width:64px}.kmode .tm-row.fin b{font-size:19px}.kmode .dtab b{font-size:22px}.kmode .dtab small{font-size:13px}
+}
 .kmode .dbar{height:78px}
 .kmode .dbar .dbe{height:82px}
 .kmode .dbar .acts{height:58px;border-radius:29px}
-.kmode .dbar .hb{min-width:58px;height:58px}
+.kmode .dbar .hb,.kmode .dbar .acts.one .hb{min-width:58px;height:58px}
 .kmode .dbar .hb svg{width:27px;height:27px}
 .kmode #setView .dbar .dbe{height:66px}
 .kmode .dbar .eb{font-size:20px}
@@ -543,8 +559,18 @@ body.kmode{--row:64px;font-size:20px}
 body.touring #sheet .detail,body.touring .col-r,body.touring .col-l{padding-bottom:48vh}
 .tr-card{position:fixed;left:0;top:0;pointer-events:auto;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:var(--R);padding:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);transition:transform var(--spd) var(--sp)}
 /* iPhone quer: breite, flache Karte, damit das Ziel daneben Platz hat */
+/* iPhone quer: Neben Zielen über die ganze Breite wäre kein Platz, deshalb rückt der Inhalt im Rundgang nach links und die Karte steht rechts */
+@media (max-height:500px) and (orientation:landscape){.touring .panel,.touring #sheet .detail,.touring .sheet2 .detail,.touring #setBody{padding-right:calc(max(16px,var(--sar)) + 322px)}}
+/* Die Timer-Fläche rückt im Rundgang nach rechts, links daneben passt die Karte */
+@media (max-height:500px) and (orientation:landscape){.touring #tmz{left:auto;right:max(11px,var(--sar));margin-left:0}}
 @media (max-height:500px) and (orientation:landscape){.breit .tr-card{width:min(560px,calc(100vw - 24px));padding:14px 16px}.breit .tr-bar{margin-top:8px}.breit .tr-btns{margin-top:8px}}
 .tr-n{font-size:13px;font-weight:600;color:var(--sec)}
+.tr-card.weg,.tippt .tr-card{visibility:hidden}
+/* Schritt „Eine Ebene zurück“: der linke Rand bleibt frei für die Geste */
+.rand .tr-b{clip-path:inset(0 0 0 24px)}
+.tr-card{display:flex;flex-direction:column}.tr-card>*{flex:none}.tr-card p{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.tr-card{container-type:inline-size}.tr-btns .skip{white-space:nowrap}
+.tr-card.eng{padding:12px 14px}.eng .tr-bar,.eng .tr-btns{margin-top:8px}.tr-card.eng p{font-size:14.5px;line-height:1.36}.tr-card.eng h3{font-size:18px;line-height:22px}
 .tr-card h3{margin:2px 0 6px;font-size:21px;line-height:26px;font-weight:700;letter-spacing:-.01em}
 .tr-card p{font-size:16px;line-height:1.42}
 .tr-bar{height:4px;border-radius:2px;background:var(--fill);margin:14px 0 2px;overflow:hidden}
@@ -755,6 +781,8 @@ body.insetup #toast{z-index:60;bottom:110px}
 .ask-box .ask-b.st{grid-template-columns:1fr}
 .ask-b.st [data-ask="0"]{background:var(--acc);color:var(--onacc)}
 @media (prefers-reduced-motion:reduce){#setup *{animation:none!important}.su-snow i:nth-child(3n){top:20%}.su-snow i:nth-child(3n+1){top:45%}.su-snow i:nth-child(3n+2){top:70%}}
+/* Schmale Rundgang-Karte neben dem Spotlight */
+@container (max-width:310px){#tour .tr-btns{gap:4px}#tour .tr-btns .btn{padding:0 12px;font-size:15px}#tour .tr-btns .skip{padding:0 4px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -1461,6 +1489,12 @@ function navMove(f,dir,tr){
     e.style.opacity=(1-.3*q-.7*Math.min(1,Math.max(0,Math.abs(p)-1)/.6)).toFixed(3);
   });
 }
+/* iPhone quer ist niedrig: Timer und Leiste teilen sich eine Zeile, solange der Leiste genug Breite bleibt */
+function tbQuer(d,zus){
+  const b=$('tbar'),q=zus&&innerHeight<=500&&innerWidth>innerHeight;d.classList.remove('reihe');d.classList.toggle('quer',q);d.classList.toggle('zeile',q);
+  if(q&&d.clientWidth-b.offsetWidth-$('tmBtn').offsetWidth<240){d.classList.remove('zeile');d.classList.add('reihe');}
+  b.classList.toggle('viel',!q&&ST.timers.length*($('tmBtn').offsetHeight-4)>innerHeight*.45);
+}
 function drawDock(){
   const d=$('dock'),dy=qs('.days'),bn=qs('.bnav'),id=ui.open,tm=ST.timers.length>0;
   const page=!isWide()&&!!id,nav=page&&!SPAGE(id)?navAt(ui.day,id):null;
@@ -1476,7 +1510,8 @@ function drawDock(){
   if(mode){dy.classList.toggle('off',mode!=='days');bn.classList.toggle('off',mode!=='nav');}
   /* Über Einrichtung und Konfiguration zeigt die Leiste nur abgelaufene Timer */
   const vorn=!!SU||KO.an,kl=vorn&&ST.timers.some(t=>t.fired),kn=!vorn&&(ui.tab==='day'||isWide());document.body.classList.toggle('vorn',vorn);$('tmBtn').classList.toggle('hide',!kn);
-  d.classList.toggle('solo',vorn||(!mode&&tm));d.classList.toggle('hide',vorn?!kl:!mode&&!tm);
+  const zus=tm&&!!mode&&!vorn&&kn;document.body.classList.toggle('tmzus',zus);d.classList.toggle('voll',zus||!kn||ui.tab==='set');
+  d.classList.toggle('solo',vorn||(!mode&&tm));tbQuer(d,zus);d.classList.toggle('hide',vorn?!kl:!mode&&!tm);
   if(mode!=='days'||tm)d.classList.remove('min');
   document.documentElement.style.setProperty('--dh',(mode||tm?d.offsetHeight:kn?$('tmBtn').offsetHeight:0)+'px');
 }
@@ -1576,7 +1611,7 @@ const dimMax=()=>parseFloat(getComputedStyle(document.documentElement).getProper
 let LT=0,HY=0,TTH=null;
 ['touchstart','touchmove','touchend','wheel','keydown'].forEach(n=>document.addEventListener(n,()=>{LT=Date.now();},{passive:true,capture:true}));
 /* Beim Drehen ändert sich die Seitenhöhe und damit die Scrollposition: das ist kein Tipp auf die Statusleiste */
-window.addEventListener('resize',()=>{LT=Date.now()+600;});
+window.addEventListener('resize',()=>{LT=Date.now()+600;if(!PGS&&!BS)drawDock();});
 const covered=()=>isWide()||!!ui.open||ui.tab==='set';
 function holdTop(){if(!covered())return;HY=Math.max(1,Math.round(window.scrollY));if(window.scrollY<1)window.scrollTo(0,HY);}
 window.addEventListener('scroll',()=>{
@@ -2726,7 +2761,7 @@ function viewSettings(){
 
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 15 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 17 Uhr</p></div>';
   return h;
 }
 
@@ -3142,6 +3177,8 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 /* Blatt */
 #shade{position:fixed;inset:0;z-index:39}
 #sheet{position:fixed;z-index:40;left:0;right:0;bottom:0;max-height:62%;display:flex;flex-direction:column;border-radius:28px 28px 0 0;background:var(--bg);box-shadow:0 -8px 40px var(--shd);transform:translateY(105%);visibility:hidden;transition:transform .4s var(--sp),visibility 0s .4s}
+/* Im Rundgang bleibt unten Platz für dessen Karte */
+#sheet{padding-bottom:var(--tour,0px)}
 #sheet.on{transform:none;visibility:visible;transition:transform .4s var(--sp)}
 #sheet .grab{position:relative;flex:none;width:36px;height:5px;margin:7px auto 0;border-radius:3px;background:var(--su-off)}button.grab::after{content:"";position:absolute;inset:-8px -40px -12px}
 .shw{flex:none;display:flex;align-items:center;gap:8px;padding:0 20px 12px;font-size:15px;touch-action:none}.shw>span{display:flex;gap:3px}.shw .av{width:24px;height:24px;font-size:13px}.shw small{margin-left:auto;font-size:15px;color:var(--sec)}
@@ -3180,6 +3217,7 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 .del{width:100%;height:52px;color:var(--kit);font-weight:600;text-align:center}.mini{flex:none;height:44px;padding:0 4px;font-weight:600;color:var(--acc)}.btn.red{background:var(--kit);color:light-dark(#fff,#3A0610)}
 .ro{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px max(12px,var(--sar)) 24px max(12px,var(--sal))}
 .rg{display:grid;gap:12px}
+:host(.tour) .ro,:host(.tour) .tl{padding-bottom:62vh}
 .rd{background:var(--card);border-radius:24px;padding:12px 12px 10px;transition:opacity .2s}
 .rd h3{display:flex;gap:7px;font-size:15px;line-height:20px;padding:0 4px}.rd h3 span{color:var(--sec);font-weight:400}
 .dish{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:8px 10px 8px 12px;border-radius:16px;background:var(--fill);touch-action:pan-y}
@@ -3222,7 +3260,9 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 #sheet.karte .shb{flex:1}
 #sheet.karte.on.halb{transform:translateY(calc(100% - var(--halb,170px)))}
 #sheet.halb .shb{overflow:hidden;opacity:0;transition:opacity .2s}#sheet.halb .bb{opacity:0;pointer-events:none}
-}`+'</style><div id="app"></div><div id="neb" hidden></div><div id="shade" hidden></div><div id="sheet" role="dialog" aria-label="Block anpassen" inert></div><div id="toast" role="status" data-off></div><div id="ask" hidden></div>';
+}
+/* Rundgang auf dem iPhone quer: Die Karte steht rechts, die Tage der Rollen deshalb untereinander links davon */
+@media (max-height:500px) and (orientation:landscape){:host(.tour) .ro{padding-right:calc(max(34px,var(--sar) + 26px) + 372px)}:host(.tour) .ro .rg{grid-template-columns:1fr}}`+'</style><div id="app"></div><div id="neb" hidden></div><div id="shade" hidden></div><div id="sheet" role="dialog" aria-label="Block anpassen" inert></div><div id="toast" role="status" data-off></div><div id="ask" hidden></div>';
 /* ============================== Ansicht ============================== */
 let V={tab:'zeit',sub:null,day:24,from:'set',sel:null,gr:null,pick:null,tip:1},H=[],DR=null;
 const D={info:DAYINFO,menu:MENU,pcol:PCOL,people:PEOPLE};
@@ -3378,7 +3418,9 @@ function feder(e){if(!ruhig()&&e.animate)e.animate([{scale:1},{scale:.93,offset:
 function liftRand(){const {d,id}=P.b,t=$('tl');if(ENT){ENT=null;drawSheet();}$('toast').dataset.off='';DR={d:d,id:id,M:[id],rz:P.rz,s:snap(),g:P.y+t.scrollTop,y:P.y,dt:0};t.classList.add('drag');P.on=1;try{P.e.setPointerCapture(P.pid);}catch(e){}paint();auto1();}
 /* Bei jedem Schritt wird vom Ausgangsplan aus neu gerechnet, deshalb kehren die anderen Blöcke von selbst zurück */
 function dragTo(){const t=$('tl'),dt=Math.round((DR.y+t.scrollTop-DR.g)/PXM/SN)*SN;if(dt===DR.dt)return;DR.dt=dt;S=clone(DR.s);if(DR.rz)resize(DR.d,DR.id,DR.rz,dt);else move(DR.d,DR.id,dt);paint();if(V.sel&&V.sel.id===DR.id)drawSheet();}
-function auto1(){if(!DR)return;const t=$('tl'),r=t.getBoundingClientRect(),y=DR.y,v=y<r.top+90?-(r.top+90-y)/8:y>r.bottom-70?(y-r.bottom+70)/8:0;if(v){t.scrollTop+=Math.max(-10,Math.min(10,v));dragTo();}requestAnimationFrame(auto1);}
+/* Unterer Rand der sichtbaren Fläche: Im Rundgang endet sie am Spotlight, nicht am Bildschirm */
+const untenVon=r=>{const h=TOUR&&document.querySelector('.tr-hole');return h?Math.min(r.bottom,h.getBoundingClientRect().bottom):r.bottom;};
+function auto1(){if(!DR)return;const t=$('tl'),r=t.getBoundingClientRect(),u=untenVon(r),y=DR.y,v=y<r.top+90?-(r.top+90-y)/8:y>u-70?(y-u+70)/8:0;if(v){t.scrollTop+=Math.max(-10,Math.min(10,v));dragTo();}requestAnimationFrame(auto1);}
 function drop(cancel){
   const s=DR.s,d=DR.d,id=DR.id,t=$('tl');if(cancel)S=clone(s);
   const rz=DR.rz;DR=null;t.classList.remove('drag');const b=B(d,id),o=s.days[d].find(x=>x.id===id);if(V.sel&&V.sel.id===id)drawSheet();
@@ -3524,7 +3566,7 @@ const tage=(a,d)=>'<div class="dsel" role="group" aria-label="Tag">'+DAYS.map(x=
 let NEU=null;
 function openNeu(){V.gr=null;NEU=NEU||{t:'',d:V.day,ps:[],n:15,a:null,rad:0};$('toast').dataset.off='';V.sel={neu:1};V.tip=0;const x=qs('.tip');if(x)x.remove();
   $('sheet').innerHTML=shHead('Neuer Block')+'<div class="shb"><div class="grp eg"><label for="nT"><small>Titel</small></label><input id="nT" class="ti" maxlength="40" autocomplete="off" placeholder="Zum Beispiel Umziehen"></div><div id="nR"></div></div><div class="nf"><button class="btn" id="nOk" data-a="neuok">Einfügen</button></div>';
-  $('nT').value=NEU.t;drawNeu();showSheet();$('sheet').classList.add('hoch');if(innerWidth>=700)$('nT').focus({preventScroll:true});}
+  $('nT').value=NEU.t;drawNeu();showSheet();$('sheet').classList.add('hoch');if(innerWidth>=700&&innerHeight>=600&&!TOUR)$('nT').focus({preventScroll:true});}
 const neuA=()=>NEU.a===null?platz(NEU.d,NEU.ps.length?NEU.ps:D.people,NEU.n):NEU.a;
 function drawNeu(){
   const a=neuA(),q=qs('.shb'),y=q.scrollTop,o={a:a,e:a+NEU.n,rad:NEU.rad||null};
@@ -3593,7 +3635,7 @@ function moveR(e){
   /* Ziel ist, wo die Mitte des gezogenen Teils liegt; am eigenen Platz ist es kein Tausch */
   const g=R.g.getBoundingClientRect(),cx=R.m.k==='p'?e.clientX:g.left+g.width/2,cy=R.m.k==='p'?e.clientY:g.top+g.height/2,In=(x,p)=>{const r=x.getBoundingClientRect();return cx>r.left-p&&cx<r.right+p&&cy>r.top-p&&cy<r.bottom+p;};
   const o=In(R.s,0)?null:R.T.find(x=>In(x,R.m.k==='p'?3:12))||null;if(o!==R.o){if(R.o)R.o.classList.remove('over');if(o)o.classList.add('over');R.o=o;}
-  if(!R.sc){R.sc=1;const f=()=>{if(!R||!R.on)return;const s=qs('.ro'),b=s.getBoundingClientRect();if(R.py<b.top+60)s.scrollTop-=7;if(R.py>b.bottom-60)s.scrollTop+=7;requestAnimationFrame(f);};f();}
+  if(!R.sc){R.sc=1;const f=()=>{if(!R||!R.on)return;const s=qs('.ro'),b=s.getBoundingClientRect();if(R.py<b.top+60)s.scrollTop-=7;if(R.py>untenVon(b)-60)s.scrollTop+=7;requestAnimationFrame(f);};f();}
 }
 function dropR(c){R.g.remove();if(R.o&&!c){tausch(R.m,ref(R.o));sichern();}else drawRolle();}
 
@@ -3666,15 +3708,20 @@ root.addEventListener('click',e=>{
   if(e.target.closest('.hdl'))return;if(e.target.closest('.tl')&&(V.gr||V.sel)){V.gr=null;closeSheet();paint();}
 });
 document.addEventListener('keydown',e=>{if(!an||TOUR)return;const tg=e.composedPath()[0],w=tg.classList&&tg.classList.contains('rad');if(w&&/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();blaettern(tg,e.key==='ArrowUp'?-1:1);return;}if(w&&e.key==='Enter'){if(V.sel&&V.sel.z)ACT.zok();return;}if(e.key==='Escape'){if(!$('ask').hidden)$('ask').hidden=true;else if(ENT)ACT.babbr();else if(V.sel)closeSheet();else if(V.gr){V.gr=null;paint();}else if(V.sub)ACT.pop();else zu();e.stopImmediatePropagation();}});
+/* Rundgang, Schritt „Näher heran“: In der Zeitleiste wirken nur zwei Finger und Scrollen */
+const nurZoom=()=>!!TOUR&&!!TOUR.steps[TOUR.i]&&!!TOUR.steps[TOUR.i].nurzoom;
+['pointerdown','click'].forEach(n=>root.addEventListener(n,e=>{if(nurZoom()&&e.target.closest('.tlw')){e.stopImmediatePropagation();e.preventDefault();}},true));
 /* ---------- Seitliches Wischen: die Seite folgt dem Finger ----------
    rand: vom linken Rand eine Ebene zurück (aus der Zeitleiste, aus dem Vorkochen, oben in der Konfiguration zur Einrichtung)
    tag:  in der Zeitleiste zum Nachbartag, tab: zwischen Zeiten und Rollen
    Beim Loslassen entscheiden Weg und Tempo, sonst federt alles zurück */
 let WI=null;
-const amRand=x=>x<24&&!TOUR&&!V.sel&&(!!V.sub||V.from==='setup'),TRW='translate '+SP_PAGE.duration+'ms '+SP_PAGE.easing;
+/* Im Rundgang nur in dem Schritt, der die Geste erklärt */
+const amRand=x=>x<24&&(!TOUR||!!(TOUR.steps[TOUR.i]||{}).rand)&&!V.sel&&(!!V.sub||V.from==='setup'),TRW='translate '+SP_PAGE.duration+'ms '+SP_PAGE.easing;
 root.addEventListener('touchstart',e=>{
   if(WI&&WI.zu&&(WI.ja?WI.v:WI.h)&&!(WI.ja?WI.v:WI.h||WI.v).contains(e.target)){const w=WI;clearTimeout(w.t);WI=null;wiFertig(w,w.ja);}
   if(WI&&WI.on)return;WI=null;if(e.touches.length!==1||DR||Z||!$('ask').hidden||(laeuft&&laeuft.playState==='running'))return;
+  if(nurZoom())return;
   const t=e.touches[0],g=e.target,o={x:t.clientX,y:t.clientY,pts:[[t.clientX,Date.now()]]};
   if(amRand(t.clientX)){o.k='rand';WI=o;return;}
   if(g.closest('#sheet,#toast,.hdl')||(V.sel&&handy()))return;
@@ -3709,7 +3756,7 @@ function wiZug(w,dx){
 }
 function wiAus(c){
   const w=WI;if(!w)return;if(!w.on){WI=null;return;}if(w.zu)return;w.zu=1;noClick=Date.now();
-  const v=c?0:tempoVon(w.pts),r=w.k==='rand',vor=r?w.m>0:!!w.h&&w.m*w.dir<0,tempo=r?v:-v*w.dir,ja=!c&&vor&&(tempo>.45||(Math.abs(w.m)>w.b*.35&&tempo>-.3)),A=[w.v,w.h].filter(Boolean);
+  const v=c?0:tempoVon(w.pts),r=w.k==='rand',vor=r?w.m>0:!!w.h&&w.m*w.dir<0,tempo=r?v:-v*w.dir,ja=!c&&vor&&(tempo>.45||(Math.abs(w.m)>Math.min(w.b*.35,r?1e4:160)&&tempo>-.3)),A=[w.v,w.h].filter(Boolean);
   void w.v.offsetWidth;if(!ruhig())A.forEach(e=>{e.style.transition=TRW;});
   if(r){w.v.style.translate=(ja?w.b:0)+'px';if(w.h)w.h.style.translate=ja?'0%':'-28%';}
   else{w.v.style.translate=(ja?-w.dir*w.b:0)+'px';if(w.h)w.h.style.translate=(ja?0:w.dir*w.b)+'px';}
@@ -3721,7 +3768,7 @@ function wiFertig(w,ja){
   if(w.k==='rand'){
     if(!V.sub){if(ja){zu(true,true);}rein(host);return;}
     if(ja){const o=qs('.ov',n);if(o)V.oy=o.scrollTop;V.sub=null;V.gr=null;drawKonf();}
-    rein(w.v);w.v.classList.remove('vorn');rein(n);n.hidden=true;n.innerHTML='';if(ja)undoBtn();
+    rein(w.v);w.v.classList.remove('vorn');rein(n);n.hidden=true;n.innerHTML='';if(ja){undoBtn();if(TOUR)setTimeout(()=>{if(TOUR)tGo(TOUR.i+1,1);},200);}
   }else if(w.k==='tag'){
     if(ja){w.v.remove();w.h.classList.remove('nb');w.h.id='tl';qs('.hrs',w.h).id='hrs';rein(w.h);V.day=w.tag;}else{rein(w.v);if(w.h)w.h.remove();}
     paint();
@@ -3814,6 +3861,7 @@ return {
   /* Für den Rundgang: Ansicht wählen und nach dem Zurücknehmen neu zeichnen */
   zeige(o){V.tab=o.tab||'zeit';V.sub=o.sub||null;if(o.day)V.day=o.day;V.gr=o.griffe?{d:o.day,id:o.griffe}:null;V.pick=null;V.tip=0;closeSheet();$('ask').hidden=true;$('toast').dataset.off='';drawKonf();if(V.gr&&V.sub==='tl'){const b=B(V.day,V.gr.id),t=$('tl');if(b)t.scrollTop=Math.max(0,(b.a-RNG[0])*PXM-70);}},
   neu(){if(!an)return;S=lade();H=[];DR=P=R=null;wiWeg();qa('.ghost1').forEach(e=>e.remove());closeSheet();$('ask').hidden=true;drawKonf();},
+  wischt:()=>!!WI&&!!WI.on,
   bewegt:()=>(!!laeuft&&laeuft.playState==='running')||!!WI&&!!WI.on,spalten:cols,
   /* Ein Block, an dem sich die Griffe gut zeigen lassen */
   beispiel:d=>{const L=tag(d);return (L.find(b=>b.id==='tee')||L.find(b=>b.id==='genuss')).id;},
@@ -4050,14 +4098,14 @@ function tourSteps(P){
     {id:'jetzt',t:'Was ist jetzt dran?',x:()=>'Im laufenden Block zeigt „jetzt“, bei welcher Uhrzeit ihr gerade seid. Darunter steht, was zu tun ist.'+(isWide()?'':' Als Nächstes geht es zurück zur Tagesübersicht.'),sel:()=>{const i=qs('.detail .tasks li.tl i');return i?i.parentNode:null;},fake:1,skip:()=>!tJetzt(),prep(){const n=tJetzt();if(n){ui.view='mine';tShow(n.d,n.id);}}},
     {id:'open',t:'Einen Block öffnen',x:()=>'Ein Block ist ein Zeitabschnitt, zum Beispiel „Vorbereitung“. Tippe darauf, um deine Aufgaben darin '+(isWide()?'rechts ':'')+'zu sehen. Darunter steht, wie viele du schon erledigt hast.',sel:()=>'#pager .blk[data-id="'+P.blk+'"]',skip:noBlk,go:1,prep(){tShow(P.day);}},
     {id:'team',t:'Wer arbeitet mit dir?',x:()=>'Oben siehst du Titel, Zeit und deine Teampartner. '+(isWide()?'Links bleibt der Tag stehen, dort wählst du den nächsten Block. ':'Mit der Kochmütze machst du die Schrift groß. Mit dem X oben rechts oder einem Wisch nach unten kommst du zurück zur Tagesübersicht. ')+'Mit „Alle im Block“ siehst du auch die Aufgaben der anderen.',sel:'.dbig',skip:noBlk,prep(){tShow(P.day,P.blk);}},
-    {id:'bnav',t:'Zwischen Blöcken wechseln',x:'Unten steht in der Mitte der offene Block, links und rechts davon seine Nachbarn. Tippe darauf, um direkt dorthin zu springen. Du kannst auch nach links und rechts wischen.',sel:()=>isWide()?null:$('dock'),skip:()=>isWide()||!P.blk||navList(P.day).length<2,noscroll:1,go:1,look:500,prep(){tShow(P.day,P.blk);}},
+    {id:'bnav',t:'Zwischen Blöcken wechseln',x:'Unten steht in der Mitte der offene Block, links und rechts davon seine Nachbarn. Tippe darauf, um direkt dorthin zu springen. Du kannst auch nach links und rechts wischen. Probier beides aus.',sel:()=>isWide()?null:$('dock'),skip:()=>isWide()||!P.blk||navList(P.day).length<2,noscroll:1,prep(){tShow(P.day,P.blk);}},
     {id:'chk',t:'Aufgaben abhaken',x:'Tippe auf den Kreis, wenn eine Aufgabe erledigt ist. Probier es ruhig aus: Im Rundgang geht es danach von selbst weiter, und die Aufgabe ist wieder offen. Sonst bleibt dein Fortschritt auf diesem Gerät gespeichert.',sel:()=>{
       if(!P.b||ui.open!==P.blk)return null;
       const mine=new Set(myTasks(P.day,P.b).map(y=>dkey(P.day,P.b,y.i)));
       const l=[...document.querySelectorAll('.detail li.task.mine button.chk[data-act="chk"]')].filter(e=>mine.has(e.dataset.key));
       const e=(TOUR.ck&&l.find(e=>e.dataset.key===TOUR.ck))||l.find(e=>e.getAttribute('aria-checked')==='false')||l[0]||null;if(e)TOUR.ck=e.dataset.key;return e;},skip:noBlk,undo:1,prep(){ui.view='mine';ui.mview='all';tShow(P.day,P.blk);if(TBUSY)return;if(ui.open!==P.blk||ui.oday!==P.day){ui.open=P.blk;ui.oday=P.day;}render();}},
     {id:'tstart',t:'Timer starten',x:'Aufgaben mit Zeitangabe haben einen Timer-Knopf. Tippe darauf, um einen Timer zu starten. Wenn du lieber weiterklickst, starte ich einen für dich.',sel:'.detail .tmb',skip:noTm,tm:1,go:1,prep(){tShow(P.day,P.blk);}},
-    {id:'tadj',t:'Timer anpassen',x:'Der Timer läuft unten weiter, auch wenn du den Tag wechselst. Mit +1 und −1 Minute stellst du ihn nach, ohne ihn zurückzusetzen. Probier es aus. Das X beendet ihn.',sel:tRow,noscroll:1,skip:noTm,tm:1,prep(){tShow(P.day,P.blk);if(TBUSY)return;tEnsureTimer();}},
+    {id:'tadj',t:'Timer anpassen',x:'Der Timer läuft unten weiter, auch wenn du den Tag wechselst. Mit +1 und −1 Minute stellst du ihn nach, ohne ihn zurückzusetzen. Probier es aus. Das X beendet ihn.',sel:tRow,noscroll:1,skip:noTm,tm:1,gone:'next',prep(){tShow(P.day,P.blk);if(TBUSY)return;tEnsureTimer();}},
     {id:'tend',t:'Timer beenden',x:'Ist die Zeit um, klingelt der Timer, bis du auf „OK“ tippst. Ich habe ihn jetzt ablaufen lassen. Tippe auf „OK“, um ihn zu beenden.',sel:tRow,noscroll:1,skip:noTm,tm:1,gone:'next',prep(){tShow(P.day,P.blk);if(TBUSY)return;const t=tEnsureTimer();t.end=Date.now()-1;tick();}},
     {id:'tneu',t:'Eigener Timer',x:'Brauchst du einen Timer, der nicht im Plan steht, tippe unten rechts. Es erscheint eine Skala: Wisch nach links für mehr Zeit und tippe auf „Timer starten“. Mit einem Tipp auf den Namen benennst du ihn um. Die Fläche bleibt stehen, auch wenn du weiterblätterst, ein Wisch nach unten schließt sie.',sel:'#tmBtn',statt:'#tmz',noscroll:1,tm:1,prep(){tzZu();tShow(P.day);}},
     {id:'km',t:'Küchenmodus',x:'Die Kochmütze schaltet den Küchenmodus ein: Alles wird deutlich größer, und der Bildschirm bleibt an. Probier ihn aus, ich schalte ihn danach wieder aus.',sel:'#kmBtn',noscroll:1,prep(){tShow(P.day);}},
@@ -4069,13 +4117,15 @@ function tourSteps(P){
     {id:'konf',t:'Den Plan anpassen',x:'Unter „Zeiten und Rollen“ änderst du alles am Plan. Zuerst siehst du eine einfache Übersicht, von dort geht es Schritt für Schritt in die Einzelheiten. Tippe darauf.',sel:()=>qs('#planCard [data-act="konf"]'),go:1,look:350,prep:tSet},
     {id:'zeit',t:'Die wichtigsten Zeiten',x:'Tippe auf eine Uhrzeit und dreh am Rad, um sie zu ändern. Der Tee lässt sich dort auch entfernen. Überschneidet sich danach etwas, fragt die App nach: Sie verschiebt die anderen Blöcke mit, lässt es rot markiert stehen oder nimmt die Änderung zurück.',sel:kq('.dc[data-tag="'+P.day+'"]'),noscroll:1,prep(){tKonf({tab:'zeit',day:P.day});if(!TBUSY){const e=kq('.dc[data-tag="'+P.day+'"]')();if(e)e.scrollIntoView({block:'start'});}}},
     {id:'zlrow',t:'Tiefer ins Detail',x:'Reicht dir die Übersicht nicht, öffnest du hier die Zeitleiste mit allen Blöcken. Darüber verteilst du, was an welchem Tag vorgekocht wird. Tippe auf „Zeitleiste öffnen“.',sel:kq('.lst [data-a="tl"]'),noscroll:1,go:1,look:450,prep(){tKonf({tab:'zeit',day:P.day});if(!TBUSY){const e=kq('.lst')();if(e)e.scrollIntoView({block:'center'});}}},
-    {id:'zltipp',t:'Die Zeitleiste',x:()=>'Links steht die Küche, rechts der Tisch, breite Blöcke sind gemeinsame Zeit. '+(KO.spalten()>3?'':(KO.spalten()>1?'Du siehst mehrere Tage nebeneinander. ':'')+'Mit einem Wisch zur Seite wechselst du den Tag. ')+'Tippe einen Block an: '+(innerWidth<700?'Seine Karte gibt es im Vollbild mit allen Einzelheiten und halbhoch, damit du die Zeitleiste dahinter siehst. Zieh sie hoch oder herunter, ganz nach unten schließt sie.':'Seine Karte öffnet sich daneben, mit dem X schließt du sie.'),sel:kq('#tl'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
-    {id:'zlzieh',t:'Blöcke verschieben',x:'Halte einen Block gedrückt, bis er kurz federt, und zieh ihn nach oben oder unten. Die anderen Blöcke weichen aus. Solange du den Finger nicht loslässt, kommen sie von selbst zurück. Probier es aus.',sel:kq('#tl'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
-    {id:'zlgriff',t:'Länger oder kürzer',x:'Ein markierter Block hat zwei Punkte. Zieh den oben rechts für den Start und den unten links für das Ende, in Schritten von 5 Minuten. Genauer geht es in der Karte: Mit „Bearbeiten“ stellst du Start und Ende am Rad ein, übernommen wird es erst mit „Fertig“.',sel:kq('#tl'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day,griffe:KO.beispiel(P.day)});}},
-    {id:'zlzoom',t:'Näher heran',x:'Zieh zwei Finger senkrecht auseinander, um die Zeitleiste zu strecken, und zusammen, um den ganzen Tag zu sehen. Kurze Blöcke triffst du so leichter.',sel:kq('#tl'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
+    {id:'zltipp',t:'Die Zeitleiste',x:()=>'Links steht die Küche, rechts der Tisch, breite Blöcke sind gemeinsame Zeit. '+(KO.spalten()>3?'':(KO.spalten()>1?'Du siehst mehrere Tage nebeneinander. ':'')+'Mit einem Wisch zur Seite wechselst du den Tag. ')+'Tippe einen Block an: '+(innerWidth<700?'Seine Karte gibt es im Vollbild mit allen Einzelheiten und halbhoch, damit du die Zeitleiste dahinter siehst. Zieh sie hoch oder herunter, ganz nach unten schließt sie.':'Seine Karte öffnet sich daneben, mit dem X schließt du sie.'),sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
+    {id:'zlzieh',t:'Blöcke verschieben',x:'Halte einen Block gedrückt, bis er kurz federt, und zieh ihn nach oben oder unten. Die anderen Blöcke weichen aus. Solange du den Finger nicht loslässt, kommen sie von selbst zurück. Probier es aus.',sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
+    {id:'zlgriff',t:'Länger oder kürzer',x:'Ein markierter Block hat zwei Punkte. Zieh den oben rechts für den Start und den unten links für das Ende, in Schritten von 5 Minuten. Genauer geht es in der Karte: Mit „Bearbeiten“ stellst du Start und Ende am Rad ein, übernommen wird es erst mit „Fertig“.',sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day,griffe:KO.beispiel(P.day)});}},
+    {id:'zlzoom',t:'Näher heran',x:'Zieh zwei Finger senkrecht zusammen, um den ganzen Tag zu sehen, und auseinander, um die Zeitleiste zu strecken. Kurze Blöcke triffst du dann leichter.',nurzoom:1,sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
     {id:'zlplus',t:'Rückgängig und eigene Blöcke',x:'Der Pfeil nimmt deine letzte Änderung zurück. Mit dem Plus fügst du etwas Eigenes ein, zum Beispiel „Umziehen“, mit Personen, Dauer und Uhrzeit. Es erscheint nur bei denen, die du auswählst.',sel:kq('.two2'),noscroll:1,prep(){tKonf({sub:'tl',day:P.day});}},
-    {id:'zlback',t:'Eine Ebene zurück',x:'Oben links geht es zurück zur Übersicht. Überall, wo dieser Pfeil steht, kannst du auch vom linken Rand nach rechts wischen.',sel:kq('.back'),noscroll:1,go:1,look:450,prep(){tKonf({sub:'tl',day:P.day});}},
-    {id:'rollen',t:'Rollen und Gerichte tauschen',x:()=>'Oben wechselst du zu den Rollen, oder du wischst zur Seite. Halte eine Person gedrückt und zieh sie auf eine andere, auch über Tage hinweg. Mit den zwei Strichen '+(KO.spalten()>1?'rechts im grauen Feld':'rechts')+' tauschst du alle Rollen zweier Tage, Gerichte ziehst du genauso. Oder du tippst einfach zwei nacheinander an.',sel:kq('.ro'),noscroll:1,gross:1,prep(){tKonf({tab:'rolle',day:P.day});}},
+    {id:'zlback',t:'Eine Ebene zurück',x:'Oben links geht es zurück zur Übersicht. Überall, wo dieser Pfeil steht, kannst du auch vom linken Rand nach rechts wischen. Probier es aus. Danach zeige ich dir die Rollen, zu ihnen wechselst du in der Übersicht oben oder mit einem Wisch zur Seite.',rand:1,sel:kq('.back'),noscroll:1,go:1,look:450,prep(){tKonf({sub:'tl',day:P.day});}},
+    {id:'rollen',t:'Rollen und Gerichte tauschen',x:()=>'Halte eine Person gedrückt und zieh sie auf eine andere, auch über Tage hinweg. Mit den zwei Strichen '+(KO.spalten()>1?'rechts im grauen Feld':'rechts')+' tauschst du alle Rollen zweier Tage, Gerichte ziehst du genauso. Oder du tippst einfach zwei nacheinander an.',sel:kq('.ro'),noscroll:1,gross:1,prep(){tKonf({tab:'rolle',day:P.day});if(TBUSY)return;
+      /* Mit dem 25. beginnen: Das Gericht vom 24. ist fest, wenn der Gottesdienst eingeplant ist */
+      const e=kq('.ro')(),k=e&&e.querySelectorAll('.rg>*')[1];if(k)e.scrollTop+=k.getBoundingClientRect().top-e.getBoundingClientRect().top-4;}},
     {id:'export',t:'Änderungen weitergeben',x:'Jede Änderung erhöht die Nummer des Plan-Stands. Damit die anderen sie bekommen, schickst du ihnen den Plan-Code: „Teilen“ sendet ihn zum Beispiel per Nachricht, „Code kopieren“ legt ihn in die Zwischenablage. Der Code enthält nur Einstellungen, nicht deinen Fortschritt.',sel:'#expBox',prep:tSet},
     {id:'import',t:'Code der anderen übernehmen',x:'Hat jemand anderes etwas geändert, fügst du seinen Code hier ein und tippst auf „Importieren“. Danach gelten seine Zeiten, Rollen und Gerichte. Auf dem Tagesplan zeigt ein Hinweis, was sich geändert hat. Ist der Code älter als dein Stand, fragt die App vorher nach.',sel:'#impBox',prep:tSet},
     {id:'done',t:'Zurück zum Tagesplan',x:'Mit „Fertig“ kommst du zurück zum Tagesplan. Den Rundgang kannst du in den Einstellungen jederzeit wieder starten. Alle Änderungen, die du im Rundgang ausprobiert hast, mache ich am Ende rückgängig.',sel:'#doneBtn',noscroll:1,go:1,prep:tSet}
@@ -4102,7 +4152,7 @@ function startTour(){
   d.innerHTML='<div class="tr-b"></div><div class="tr-b"></div><div class="tr-b"></div><div class="tr-b"></div><div class="tr-hole none"></div><div class="tr-card"><div class="tr-n"></div><h3></h3><p></p><div class="tr-bar"><i></i></div><div class="tr-btns"><button class="skip" data-tr="skip">Überspringen</button><span style="flex:1"></span><button class="btn ghost" data-tr="back">Zurück</button><button class="btn" data-tr="next">Weiter</button></div></div>';
   d.querySelector('.tr-card').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;e.stopPropagation();unlockAudio();const k=b.dataset.tr;if(k==='next')tGo(TOUR.i+1,1);else if(k==='back')tGo(TOUR.i-1,-1);else endTour();});
   ['touchmove','wheel'].forEach(ev=>d.addEventListener(ev,e=>{if(!e.target.closest('.tr-card'))e.preventDefault();},{passive:false}));
-  document.body.appendChild(d);document.body.classList.add('touring');
+  document.body.appendChild(d);document.body.classList.add('touring');$('konf').classList.add('tour');
   tBlock(d,innerWidth/2,innerHeight/2,innerWidth/2,innerHeight/2);
   tGo(0,1);requestAnimationFrame(tLoop);
 }
@@ -4110,6 +4160,12 @@ function tBlock(root,x0,y0,x1,y1){
   const b=root.querySelectorAll('.tr-b'),vw=document.documentElement.clientWidth,vh=window.innerHeight;
   const set=(e,l,t,w,h)=>{e.style.left=l+'px';e.style.top=t+'px';e.style.width=Math.max(0,w)+'px';e.style.height=Math.max(0,h)+'px';};
   set(b[0],0,0,vw,y0);set(b[1],0,y1,vw,vh-y1);set(b[2],0,y0,x0,y1-y0);set(b[3],x1,y0,vw-x1,y1-y0);
+}
+/* Scrollt das Ziel so, dass die Karte darüber oder darunter Platz hat */
+function tFrei(el){
+  const r=el.getBoundingClientRect(),nd=qs('.tr-card').offsetHeight+32,sc=el.closest('#setView,#sheet,.col-l,.col-r')||document.scrollingElement,dk=$('dock'),H=isWide()||dk.classList.contains('hide')||dk.contains(el)?innerHeight:Math.min(innerHeight,dk.getBoundingClientRect().top);
+  if(!(r.top<nd&&innerHeight-r.bottom<nd&&r.height+nd+12<=H))return;
+  const dn=nd-r.top,up=r.bottom-innerHeight+nd;if(sc.scrollTop>=dn)sc.scrollTop-=dn;else if(r.top-up>=8)sc.scrollTop+=up;
 }
 async function tGo(i,dir){
   if(!TOUR)return;
@@ -4125,8 +4181,9 @@ async function tGo(i,dir){
   root.querySelector('.tr-n').textContent='Schritt '+(i+1)+' von '+TOUR.steps.length;
   root.querySelector('h3').textContent=s.t;
   root.querySelector('p').textContent=typeof s.x==='function'?s.x():s.x;
+  TOUR.pos=null;{const c=root.querySelector('.tr-card');c.style.width=c.style.maxHeight='';c.classList.remove('eng','weg');}
   TBUSY=false;s.prep&&s.prep();
-  root.classList.toggle('breit',!s.gross&&!KO.an);
+  root.classList.toggle('rand',!!s.rand);root.classList.toggle('breit',!s.gross&&!KO.an);
   for(let n=0;n<4&&(TBUSY||tMoving());n++){await tSettled();if(!TOUR||tok!==TOUR.tok)return;if(TBUSY){TBUSY=false;s.prep&&s.prep();}}
   root.querySelector('.tr-bar i').style.transform='scaleX('+((i+1)/TOUR.steps.length).toFixed(3)+')';
   root.querySelector('[data-tr="back"]').style.visibility=i===0?'hidden':'';
@@ -4136,7 +4193,7 @@ async function tGo(i,dir){
   if(s.sel&&!el){await wait(150);if(!TOUR||tok!==TOUR.tok)return;el=tFind(s);if(!el){tGo(i+(TOUR.dir||1),TOUR.dir);return;}}
   if(el&&!s.noscroll)el.scrollIntoView({block:'center',inline:'nearest'});
   {const dk=$('dock');if(el&&!s.noscroll&&!isWide()&&!dk.classList.contains('hide')&&!dk.contains(el)){const ra=el.getBoundingClientRect(),rb=dk.getBoundingClientRect();if(ra.bottom>rb.top-8&&ra.top<rb.bottom){const ds=ui.tab==='day'&&ui.open?$('sheet'):ui.tab==='set'?$('setView'):document.scrollingElement;ds.scrollTop+=ra.bottom-rb.top+16;}}}
-  if(el&&!s.noscroll){const r=el.getBoundingClientRect(),nd=root.querySelector('.tr-card').offsetHeight+32,sc=el.closest('#setView,#sheet,.col-l,.col-r')||document.scrollingElement;if(r.top<nd&&innerHeight-r.bottom<nd&&r.height+nd+12<=innerHeight){const dn=nd-r.top,up=r.bottom-innerHeight+nd;if(sc.scrollTop>=dn)sc.scrollTop-=dn;else if(r.top-up>=8)sc.scrollTop+=up;}}
+  if(el&&!s.noscroll)tFrei(el);
   syncTint();TOUR.hold=false;TOUR.rk=null;TOUR.rx=0;TOUR.until=performance.now()+700;tPlace();
   const nb=root.querySelector('[data-tr="next"]');if(nb)nb.focus({preventScroll:true});
 }
@@ -4163,32 +4220,55 @@ function tRect(s){
 function tPlace(still){
   if(!TOUR)return;
   const root=$('tour');if(!root)return;
-  const s=TOUR.steps[TOUR.i],r=tRect(s),hole=root.querySelector('.tr-hole'),card=root.querySelector('.tr-card');
-  const vw=document.documentElement.clientWidth,vh=window.innerHeight,cw=card.offsetWidth,ch=card.offsetHeight;
-  root.classList.toggle('still',still===true||!TOUR.shown);
-  let top,left;
+  const s=TOUR.steps[TOUR.i],hole=root.querySelector('.tr-hole'),card=root.querySelector('.tr-card'),vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  root.classList.toggle('still',still===true||!TOUR.shown);card.classList.remove('weg');$('konf').style.removeProperty('--tour');
+  let r=tRect(s),p;
   if(r){
-    const pad=6,x0=Math.max(4,r.l-pad),y0=Math.max(4,r.t-pad),x1=Math.min(vw-4,r.r+pad),y1=Math.min(vh-4,r.b+pad);
-    hole.classList.remove('none');
-    hole.style.left=x0+'px';hole.style.top=y0+'px';hole.style.width=Math.max(0,x1-x0)+'px';hole.style.height=Math.max(0,y1-y0)+'px';
-    tBlock(root,x0,y0,x1,y1);
-    const below=vh-y1-14,above=y0-14;
-    if(below>=ch+10)top=y1+14;else if(above>=ch+10)top=y0-ch-14;else top=below>above?vh-ch-12:12;
-    const cs=getComputedStyle(root),pl=Math.max(12,parseFloat(cs.paddingLeft)||0),pr=Math.max(12,parseFloat(cs.paddingRight)||0);left=Math.max(pl,Math.min(vw-cw-pr,(x0+x1)/2-cw/2));
-    /* Weder darüber noch darunter Platz: dann daneben */
-    if(below<ch+10&&above<ch+10){const li=x0-14-pl>=cw,re=vw-x1-14-pr>=cw;if(li||re){left=re?x1+14:x0-14-cw;top=Math.max(12,Math.min(vh-ch-12,(y0+y1)/2-ch/2));}}
+    p=tOrt(tLoch(r,vw,vh),root,card,vw,vh);
+    if(!p&&!r.x&&!s.noscroll){const el=tFind(s);if(el){card.style.width=card.style.maxHeight='';card.classList.remove('eng');tFrei(el);r=tRect(s)||r;p=tOrt(tLoch(r,vw,vh),root,card,vw,vh);}}
+    if(!p){
+      /* Nirgends Platz: Eine Rückfrage geht vor, die Karte wartet solange. Sonst nach unten, denn oben steht das Wichtige */
+      card.style.width='';card.classList.add('eng');if(KO.an&&!KO.root.getElementById('ask').hidden)card.classList.add('weg');else if(KO.an&&r.x){$('konf').style.setProperty('--tour',card.offsetHeight+18+'px');r=tRect(s)||r;}
+      p={left:(vw-card.offsetWidth)/2,top:vh-card.offsetHeight-12};
+    }
+    const h=tLoch(r,vw,vh);hole.classList.remove('none');
+    hole.style.left=h.x0+'px';hole.style.top=h.y0+'px';hole.style.width=Math.max(0,h.x1-h.x0)+'px';hole.style.height=Math.max(0,h.y1-h.y0)+'px';
+    tBlock(root,h.x0,h.y0,h.x1,h.y1);
   }else{
     hole.classList.add('none');hole.style.left='50%';hole.style.top='50%';hole.style.width='0px';hole.style.height='0px';
     tBlock(root,vw/2,vh/2,vw/2,vh/2);
-    top=Math.max(12,(vh-ch)/2);left=(vw-cw)/2;
+    p={left:(vw-card.offsetWidth)/2,top:Math.max(12,(vh-card.offsetHeight)/2)};
   }
-  card.style.transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)';
+  card.style.transform='translate('+Math.round(p.left)+'px,'+Math.round(p.top)+'px)';
   if(!TOUR.shown){TOUR.shown=true;void card.offsetWidth;}
+}
+const tLoch=(r,vw,vh)=>({x0:Math.max(4,r.l-6),y0:Math.max(4,r.t-6),x1:Math.min(vw-4,r.r+6),y1:Math.min(vh-4,r.b+6)});
+/* Sucht einen Platz, an dem die Karte das Ziel nicht verdeckt: wo sie schon ist, darunter, darüber, daneben (auch schmaler), zuletzt mit kleinerer Schrift. Sonst null */
+function tOrt(h,root,card,vw,vh){
+  const q=TOUR.pos;if(q&&q.tok===TOUR.tok&&q.vw===vw&&q.vh===vh&&q.w===card.offsetWidth&&q.h===card.offsetHeight&&(q.left>=h.x1+6||q.left+q.w<=h.x0-6||q.top>=h.y1+6||q.top+q.h<=h.y0-6))return q;
+  const cs=getComputedStyle(root),pl=Math.max(12,parseFloat(cs.paddingLeft)||0),pr=Math.max(12,parseFloat(cs.paddingRight)||0);let w,c;
+  const mess=(x,y)=>{card.style.width=x?x+'px':'';card.style.maxHeight=y?y+'px':'';w=card.offsetWidth;c=card.offsetHeight;},ok=(left,top)=>TOUR.pos={left:left,top:top,w:w,h:c,vw:vw,vh:vh,tok:TOUR.tok};
+  for(const eng of [false,true]){
+    card.classList.toggle('eng',eng);
+    for(const x of vh<500&&vw-pl-pr>=560?[0,560]:[0]){
+      mess(x);const m=Math.max(pl,Math.min(vw-w-pr,(h.x0+h.x1)/2-w/2));
+      if(vh-h.y1-14>=c+10)return ok(m,h.y1+14);if(h.y0-14>=c+10)return ok(m,h.y0-c-14);
+    }
+    const li=h.x0-14-pl,re=vw-h.x1-14-pr;
+    for(const [d,f] of re>=li?[[1,re],[0,li]]:[[0,li],[1,re]]){
+      if(f<250)continue;mess(Math.min(360,Math.floor(f)));if(c<=vh-24)return ok(d?h.x1+14:h.x0-14-w,Math.max(12,Math.min(vh-c-12,(h.y0+h.y1)/2-c/2)));
+    }
+  }
+  /* Zu wenig Höhe für den ganzen Text: Er scrollt dann in der Karte */
+  const o=h.y0-24,u=vh-h.y1-24,li=h.x0-14-pl,re=vw-h.x1-14-pr,m=()=>Math.max(pl,Math.min(vw-w-pr,(h.x0+h.x1)/2-w/2));
+  if(Math.max(o,u)>=200){mess(0,Math.max(o,u));return ok(m(),u>=o?h.y1+14:h.y0-c-14);}
+  if(Math.max(li,re)>=250){mess(Math.min(360,Math.floor(Math.max(li,re))),vh-24);return ok(re>=li?h.x1+14:h.x0-14-w,Math.max(12,Math.min(vh-c-12,(h.y0+h.y1)/2-c/2)));}
+  card.style.maxHeight='';return null;
 }
 /* Läuft nur im Rundgang: beim Schrittwechsel und beim Öffnen eines Menüs gleitet das Spotlight, sonst folgt es sofort */
 function tLoop(){
   if(!TOUR)return;
-  if(!TOUR.hold){
+  if(!TOUR.hold&&!KO.wischt()){
     const s=TOUR.steps[TOUR.i],r=tRect(s),c=qs('.tr-card'),k=[r?r.l:-1,r?r.t:-1,r?r.r:-1,r?r.b:-1,c?c.offsetHeight:0],o=TOUR.rk,x=r?r.x:0,now=performance.now();
     if((r||!s.sel)&&(!o||k.some((v,i)=>Math.abs(v-o[i])>1))){
       if(x!==TOUR.rx)TOUR.until=now+420;
@@ -4202,9 +4282,12 @@ function tLoop(){
 /* Im Rundgang lassen sich Knöpfe bedienen, aber nichts scrollen, was das Spotlight aus dem Bild schieben könnte.
    In der Zeitleiste und bei den Rollen steht das Spotlight fest um die ganze Fläche, dort darf gescrollt werden */
 ['touchmove','wheel'].forEach(n=>document.addEventListener(n,e=>{
-  if(!TOUR||!e.cancelable)return;const p=e.composedPath(),t=p.find(x=>x.closest);const k=t.closest('.tr-card');if(t.closest('#tmz')||(k&&k.scrollHeight>k.clientHeight+1))return;
+  if(!TOUR||!e.cancelable)return;const p=e.composedPath(),t=p.find(x=>x.closest);const k=t.closest('.tr-card p');if(t.closest('#tmz')||(k&&k.scrollHeight>k.clientHeight+1))return;
   if(KO.an&&p.some(x=>x.classList&&['tl','ro','shb','rad'].some(c=>x.classList.contains(c))))return;e.preventDefault();
 },{passive:false,capture:true}));
+/* Wird in einem Feld getippt, macht die Karte Platz für die Tastatur */
+document.addEventListener('focusin',e=>{const f=e.composedPath()[0],t=$('tour');if(TOUR&&t&&f&&f.matches&&f.matches('input:not([type=checkbox]),textarea'))t.classList.add('tippt');});
+document.addEventListener('focusout',()=>{const t=$('tour');if(t)t.classList.remove('tippt');});
 /* Klicks auf die hervorgehobenen Elemente gehen durch; danach passt der Rundgang sich an */
 document.addEventListener('click',e=>{
   if(!TOUR||e.target.closest('#tour'))return;
@@ -4219,6 +4302,7 @@ document.addEventListener('click',e=>{
       return;
     }
   };
+  if(s.statt&&e.target.closest('[data-act=tmstart]')){setTimeout(()=>{if(TOUR&&tok===TOUR.tok)tGo(i+1,1);},1000);return;}
   if(KO.an&&tRect(s)&&tRect(s).x&&!s.go)return;/* Blatt oder Rückfrage offen: in Ruhe ausprobieren lassen */
   if(s.go){
     /* Bewegung abwarten, dann der nächste Schritt. Das Spotlight bleibt solange stehen und gleitet danach zum neuen Ziel */
@@ -4241,7 +4325,7 @@ function endTour(){
   tzZu();tKillTimer();TFAKE=null;
   tRestore();if(KO.an)KO.zu(false,true);KO.zoom=TOUR.zoom;ST.ztip=1;
   if(!!ST.kmode!==TOUR.km0){ST.kmode=TOUR.km0;saveState();syncWake();}
-  const root=$('tour');if(root)root.remove();syncTint();document.body.classList.remove('touring');
+  const root=$('tour');if(root)root.remove();syncTint();document.body.classList.remove('touring');$('konf').classList.remove('tour');
   TOUR=null;ST.tourDone=true;saveState();
   ui.tab='day';ui.day=snap.day;
   if(isWide()){ui.open=snap.open;ui.oday=snap.oday;}else{ui.open=null;ui.oday=null;}
