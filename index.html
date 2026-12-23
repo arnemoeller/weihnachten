@@ -466,7 +466,14 @@ ol.steps li{margin:6px 0}
   .pop{right:auto;left:calc(var(--ox) + var(--cl) - 270px)}
   #setView{left:calc(50vw - 320px);right:auto;width:640px;top:max(28px,6vh);bottom:max(28px,6vh);border-radius:var(--R)}
   #setBody{padding-bottom:24px}
-  body.set:not(.hastimer) #dock,body.set #tmBtn{z-index:6}
+  body.set #dock,body.set #tmBtn{z-index:6}
+  /* Timer und Knopf rechts unten, siehe tbHeim */
+  #tmBtn{left:auto;right:calc(var(--ox) + 10px)}#tmz{left:auto;right:calc(var(--ox) + 10px);margin-left:0}
+  #tmR{position:fixed;z-index:12;right:calc(var(--ox) + 10px);bottom:var(--db);padding:4px calc(var(--tb) - 2px) 4px 4px;border-radius:calc(var(--row)/2 + 4px);max-width:calc(var(--cw) - var(--cl) - 30px)}#tmR[hidden]{display:none}
+  #tmR #tbar{flex-flow:row wrap-reverse;justify-content:flex-end}#tmR .tm-row{flex:none}#tmR .tm-l,#tmR .tm-x{flex:none;display:flex;flex-direction:column;line-height:1.1;width:max-content;min-width:64px;max-width:150px;margin-right:6px}#tmR .tl2{flex:none}#tmR .tm-row.fin{order:-1}
+  .tmweit{--dw:290px}.tmweit #tmR{max-width:calc(var(--cw) - var(--dw) - 18px)}.tmeng #tmR .tm-row:not(.fin) [data-d="-1"]{display:none}
+  .tmrz #tmBtn{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}.tmrz #tmBtn::before,.tmrz #tmBtn::after{display:none}
+  .col-r{padding-bottom:calc(var(--dh) + var(--db) + 20px)}
   body.set.hastimer #setView{bottom:calc(var(--dh) + var(--db) + 16px)}
 }
 
@@ -553,7 +560,7 @@ body.kmode{--row:64px;font-size:20px}
 /* ============================== Rundgang ============================== */
 #tour{padding:0 var(--sar) 0 var(--sal);position:fixed;inset:0;z-index:3000;pointer-events:none}
 .tr-b{position:fixed;pointer-events:auto;touch-action:none;background:transparent}
-.tr-hole{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:26px;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.6);outline:2px solid rgba(255,255,255,.9);transition:top .35s ease-in-out,left .35s ease-in-out,width .35s ease-in-out,height .35s ease-in-out,opacity .25s}
+.tr-hole{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:26px;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.6);outline:2px solid rgba(255,255,255,.9);transition:top .32s cubic-bezier(.3,.7,.2,1),left .32s cubic-bezier(.3,.7,.2,1),width .32s cubic-bezier(.3,.7,.2,1),height .32s cubic-bezier(.3,.7,.2,1),opacity .25s}
 .tr-hole.none{outline-color:transparent}
 .still .tr-hole,.still .tr-card{transition:none}
 body.touring #sheet .detail,body.touring .col-r,body.touring .col-l{padding-bottom:48vh}
@@ -565,7 +572,8 @@ body.touring #sheet .detail,body.touring .col-r,body.touring .col-l{padding-bott
 @media (max-height:500px) and (orientation:landscape){.touring #tmz{left:auto;right:max(11px,var(--sar));margin-left:0}}
 @media (max-height:500px) and (orientation:landscape){.breit .tr-card{width:min(560px,calc(100vw - 24px));padding:14px 16px}.breit .tr-bar{margin-top:8px}.breit .tr-btns{margin-top:8px}}
 .tr-n{font-size:13px;font-weight:600;color:var(--sec)}
-.tr-card.weg,.tippt .tr-card{visibility:hidden}
+.touring #toast{display:none}
+.tr-card.weg,.tippt .tr-card,.dreht .tr-card{visibility:hidden}.dreht .tr-hole{left:50%!important;top:50%!important;width:0!important;height:0!important;outline-color:transparent;transition:none}
 /* Schritt „Eine Ebene zurück“: der linke Rand bleibt frei für die Geste */
 .rand .tr-b{clip-path:inset(0 0 0 24px)}
 .tr-card{display:flex;flex-direction:column}.tr-card>*{flex:none}.tr-card p{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -781,6 +789,12 @@ body.insetup #toast{z-index:60;bottom:110px}
 .ask-box .ask-b.st{grid-template-columns:1fr}
 .ask-b.st [data-ask="0"]{background:var(--acc);color:var(--onacc)}
 @media (prefers-reduced-motion:reduce){#setup *{animation:none!important}.su-snow i:nth-child(3n){top:20%}.su-snow i:nth-child(3n+1){top:45%}.su-snow i:nth-child(3n+2){top:70%}}
+/* Küchenmodus auf dem iPhone quer: Knöpfe nebeneinander und kleinere Schrift, damit Platz für den Text bleibt */
+@media (max-height:500px) and (orientation:landscape){
+  .kmode .tr-card{width:min(560px,calc(100vw - 24px));padding:16px 18px}.kmode .tr-card h3{font-size:23px;line-height:28px}.kmode .tr-card p{font-size:19px;line-height:1.36}.kmode .tr-n{font-size:15px}
+  .kmode .tr-btns{flex-direction:row;align-items:center;margin-top:10px}.kmode .tr-btns>span{display:block}.kmode .tr-bar{margin-top:10px}.kmode .tr-btns .btn{height:50px;min-height:50px;border-radius:25px;font-size:18px;padding:0 20px}.kmode .tr-btns .skip{min-height:50px;font-size:17px}
+  .kmode .tr-card.eng p{font-size:17px}.kmode .tr-card.eng h3{font-size:20px;line-height:24px}
+}
 /* Schmale Rundgang-Karte neben dem Spotlight */
 @container (max-width:310px){#tour .tr-btns{gap:4px}#tour .tr-btns .btn{padding:0 12px;font-size:15px}#tour .tr-btns .skip{padding:0 4px;font-size:15px}}
 </style>
@@ -809,6 +823,7 @@ body.insetup #toast{z-index:60;bottom:110px}
     <div class="dbig"><h2 tabindex="-1">Einstellungen</h2></div>
     <div id="setBody"></div>
   </section>
+  <div id="tmR" class="glass" hidden></div>
   <div id="dock" class="glass"><div id="tbar"></div><div class="dk"><nav class="days" aria-label="Tag wählen"></nav><nav class="bnav off" aria-label="Zwischen Blöcken wechseln"><div class="sl" aria-hidden="true"></div><button class="pv" data-act="navgo" data-dir="-1"></button><button class="nx" data-act="navgo" data-dir="1"></button></nav></div></div>
   <button id="tmBtn" class="glass" data-act="tmneu" aria-haspopup="dialog" aria-label="Eigenen Timer stellen"></button>
   <div id="tmz" role="dialog" aria-label="Timer stellen" hidden></div>
@@ -1495,10 +1510,18 @@ function tbQuer(d,zus){
   if(q&&d.clientWidth-b.offsetWidth-$('tmBtn').offsetWidth<240){d.classList.remove('zeile');d.classList.add('reihe');}
   b.classList.toggle('viel',!q&&ST.timers.length*($('tmBtn').offsetHeight-4)>innerHeight*.45);
 }
+/* iPad quer: Die Timer stehen rechts unten neben dem Knopf. Reicht die rechte Spalte nicht, entfällt −1, dann wird die Tagesleiste schmaler und die Timer nehmen die ganze Breite */
+function tbHeim(re,tm){
+  const b=$('tbar'),r=$('tmR'),d=$('dock'),B=document.body.classList;
+  if(re&&b.parentNode!==r){r.appendChild(b);b.classList.remove('viel');d.classList.remove('quer','zeile','reihe');}else if(!re&&b.parentNode!==d)d.insertBefore(b,d.firstChild);
+  r.hidden=!re||!tm;B.toggle('tmr',re);B.toggle('tmrz',re&&tm);B.remove('tmeng','tmweit','tmum');
+  if(re&&tm){const zu=()=>[...b.children].reduce((n,x)=>n+x.offsetWidth+4,-4)>b.clientWidth+1||(b.lastChild.offsetTop!==b.firstChild.offsetTop);if(zu()){B.add('tmeng');if(zu()){B.add('tmweit');if(zu())B.add('tmum');}}}
+}
 function drawDock(){
   const d=$('dock'),dy=qs('.days'),bn=qs('.bnav'),id=ui.open,tm=ST.timers.length>0;
   const page=!isWide()&&!!id,nav=page&&!SPAGE(id)?navAt(ui.day,id):null;
-  const mode=ui.tab==='set'&&(tm||!isWide())?'':page?(nav?'nav':''):'days';
+  const vorn=!!SU||KO.an,re=isWide()&&!vorn;tbHeim(re,tm);
+  const mode=ui.tab==='set'&&!isWide()?'':page?(nav?'nav':''):'days';
   const live=liveDay(),sig=String(live);
   if(sig!==DAYSIG){
     DAYSIG=sig;
@@ -1509,11 +1532,11 @@ function drawDock(){
   if(nav&&!NAVRUN){const g=JSON.stringify(nav.l.map(([k,b])=>[k,b.id,b.t]));if(g!==NAVSIG){NAVSIG=g;navSet(nav);}}
   if(mode){dy.classList.toggle('off',mode!=='days');bn.classList.toggle('off',mode!=='nav');}
   /* Über Einrichtung und Konfiguration zeigt die Leiste nur abgelaufene Timer */
-  const vorn=!!SU||KO.an,kl=vorn&&ST.timers.some(t=>t.fired),kn=!vorn&&(ui.tab==='day'||isWide());document.body.classList.toggle('vorn',vorn);$('tmBtn').classList.toggle('hide',!kn);
-  const zus=tm&&!!mode&&!vorn&&kn;document.body.classList.toggle('tmzus',zus);d.classList.toggle('voll',zus||!kn||ui.tab==='set');
-  d.classList.toggle('solo',vorn||(!mode&&tm));tbQuer(d,zus);d.classList.toggle('hide',vorn?!kl:!mode&&!tm);
+  const kl=vorn&&ST.timers.some(t=>t.fired),kn=!vorn&&(ui.tab==='day'||isWide());document.body.classList.toggle('vorn',vorn);$('tmBtn').classList.toggle('hide',!kn);
+  const zus=tm&&!!mode&&!vorn&&kn&&!re;document.body.classList.toggle('tmzus',zus);d.classList.toggle('voll',zus||!kn||re);
+  d.classList.toggle('solo',vorn||(!mode&&tm));if(!re)tbQuer(d,zus);d.classList.toggle('hide',vorn?!kl:!mode&&!tm);
   if(mode!=='days'||tm)d.classList.remove('min');
-  document.documentElement.style.setProperty('--dh',(mode||tm?d.offsetHeight:kn?$('tmBtn').offsetHeight:0)+'px');
+  document.documentElement.style.setProperty('--dh',Math.max(mode||tm?d.offsetHeight:kn?$('tmBtn').offsetHeight:0,re&&tm?$('tmR').offsetHeight:0)+'px');
 }
 
 /* ---------- Tage nebeneinander (Pager) ---------- */
@@ -1611,6 +1634,15 @@ const dimMax=()=>parseFloat(getComputedStyle(document.documentElement).getProper
 let LT=0,HY=0,TTH=null;
 ['touchstart','touchmove','touchend','wheel','keydown'].forEach(n=>document.addEventListener(n,()=>{LT=Date.now();},{passive:true,capture:true}));
 /* Beim Drehen ändert sich die Seitenhöhe und damit die Scrollposition: das ist kein Tipp auf die Statusleiste */
+/* Nach schnellem Hin- und Zurückdrehen behält iOS in der Home-Bildschirm-App manchmal die alte Seitenbreite. Dann wird der viewport neu gesetzt */
+let VPT=null;
+function vpPruef(n){
+  const q=Math.abs(window.orientation||0)===90,w=(q?Math.max:Math.min)(screen.width,screen.height),m=qs('meta[name=viewport]');
+  if(!/iPhone/.test(navigator.userAgent)||window.orientation===undefined||!m||document.hidden||Math.abs(document.documentElement.clientWidth-w)<3)return true;
+  const c='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',y=window.scrollY;
+  m.content=c.replace('device-width',w);setTimeout(()=>{m.content=c;window.scrollTo(0,y+1);window.scrollTo(0,y);window.dispatchEvent(new Event('resize'));if(n>0)VPT=setTimeout(()=>vpPruef(n-1),350);},60);return false;
+}
+['resize','orientationchange','pageshow'].forEach(n=>window.addEventListener(n,e=>{if(!e.isTrusted||!(navigator.standalone||matchMedia('(display-mode:standalone)').matches))return;clearTimeout(VPT);VPT=setTimeout(()=>vpPruef(3),380);}));
 window.addEventListener('resize',()=>{LT=Date.now()+600;if(!PGS&&!BS)drawDock();});
 const covered=()=>isWide()||!!ui.open||ui.tab==='set';
 function holdTop(){if(!covered())return;HY=Math.max(1,Math.round(window.scrollY));if(window.scrollY<1)window.scrollTo(0,HY);}
@@ -1962,6 +1994,10 @@ function unlockAudio(){
   }catch(e){AUD=null;}
   try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}
 }
+/* iOS 26 verliert den Ton von Home-Bildschirm-Apps manchmal nach dem Wechsel in den Hintergrund. Läuft ein Timer, wird er bei der nächsten Berührung neu freigeschaltet */
+let AUDALT=false;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')AUDALT=!!AUD;});
+document.addEventListener('touchend',()=>{if(!AUDALT||!ST.timers.length||document.visibilityState!=='visible')return;AUDALT=false;AUD=null;AUDREADY=false;try{if(AC)AC.close();}catch(e){}AC=null;unlockAudio();},{passive:true,capture:true});
 function beepWA(){
   if(!AC)return;const t0=AC.currentTime;
   for(let i=0;i<5;i++){const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*.3;o.frequency.value=i%2?988:784;o.connect(g);g.connect(AC.destination);
@@ -2002,7 +2038,7 @@ function ringAnim(){
   if(reduceMotion()||!document.body.animate)return;
   const kf=[];for(let i=0;i<=40;i++){const p=i/40;kf.push({transform:'rotate('+(Math.sin(p*Math.PI*10)*24*Math.pow(1-p,.8)).toFixed(2)+'deg)'});}
   document.querySelectorAll('.tm-row.fin .bell').forEach(b=>b.animate(kf,{duration:1500,easing:'linear'}));
-  $('dock').animate([{transform:'scale(1)'},{transform:'scale(1.025)',offset:.3},{transform:'scale(1)'}],{duration:420,easing:'ease-in-out'});
+  $('tbar').parentNode.animate([{transform:'scale(1)'},{transform:'scale(1.025)',offset:.3},{transform:'scale(1)'}],{duration:420,easing:'ease-in-out'});
 }
 /* Klingeln: wiederholt, bis jemand auf OK tippt */
 let ringH=null,TOUR=null;
@@ -2747,7 +2783,7 @@ function viewSettings(){
   h+='<div class="card" id="planCard"><h3>Plan anpassen</h3>'+lr('konf','Zeiten und Rollen','Essenszeiten, Zeitleiste, Personen und Gerichte')+lr('surestart','Einrichtung neu starten','Start, Ablauf, Vorgekochtes, Fleisch und Zutaten')+lr('resetplan','Original-Plan wiederherstellen','Setzt Zeiten, Rollen und Gerichte zurück')
     +(startDone()?'':'<button class="swrow" role="switch" aria-checked="'+!ST.nostart+'" data-act="nostart">Karte zur Einrichtung im Tagesplan zeigen<span class="sw"></span></button>')+'</div>';
   h+='<div class="card" id="tourCard"><h3>Rundgang</h3>'+lr('tour','Rundgang starten','Zeigt dir die wichtigsten Funktionen und Gesten')+'</div>';
-  h+='<div class="card"><h3>Timer</h3><p class="sub">Ein Tipp auf „Timer“ bei einer Aufgabe startet einen Timer in der App, mit dem runden Knopf unten rechts stellst du einen eigenen. Er läuft über die Endzeit weiter, auch wenn du kurz wegwechselst, hält den Bildschirm wach und piept am Ende. Auf dem iPhone klingelt der Timer auch bei Stummschaltung. Die Lautstärke bestimmst du über die Medienlautstärke (Tasten seitlich, während die App offen ist). Zuverlässiger, auch bei gesperrtem Bildschirm, ist der Timer der Uhr-App über einen Kurzbefehl.</p>';
+  h+='<div class="card"><h3>Timer</h3><p class="sub">Ein Tipp auf „Timer“ bei einer Aufgabe startet einen Timer in der App, mit dem runden Knopf unten rechts stellst du einen eigenen. <b>Er klingelt nur, solange die App offen und das Display an ist.</b> Deshalb hält ein laufender Timer das Display wach. Bist du beim Ablauf woanders, klingelt er, sobald du zurückkommst. Auf dem iPhone klingelt er auch bei Stummschaltung. Die Lautstärke bestimmst du über die Medienlautstärke (Tasten seitlich, während die App offen ist). Soll er auch in anderen Apps und bei gesperrtem Display klingeln, startet die App über einen Kurzbefehl zusätzlich einen Timer in der Uhr-App.</p>';
   h+='<label class="ck full"><span>Timer zusätzlich in der Uhr-App starten (Kurzbefehl)</span><input type="checkbox" id="sc" data-chg="sc"'+(ST.sc?' checked':'')+'></label>';
   h+='<details class="dev"><summary>Kurzbefehl einrichten (einmal pro Gerät)</summary><ol class="steps"><li>Kurzbefehle-App öffnen, oben rechts + tippen.</li><li>Aktion „Timer starten“ hinzufügen.</li><li>Dauer antippen, die Variable „Kurzbefehl-Eingabe“ wählen und als Einheit „Minuten“ einstellen.</li><li>Den Kurzbefehl genau „Küchentimer“ nennen.</li><li>Hier den Schalter einschalten und mit „1 Minute testen“ prüfen. Beim ersten Mal fragt iOS, ob die Seite „Kurzbefehle“ öffnen darf.</li></ol><p class="note" style="margin:8px 0 12px">Die Bezeichnungen können je nach iOS-Version leicht abweichen.</p><button class="btn ghost" data-act="sctest" style="margin-bottom:12px">1 Minute testen</button></details></div>';
 
@@ -2761,7 +2797,7 @@ function viewSettings(){
 
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 17 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 19 Uhr</p></div>';
   return h;
 }
 
@@ -3262,7 +3298,14 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 #sheet.halb .shb{overflow:hidden;opacity:0;transition:opacity .2s}#sheet.halb .bb{opacity:0;pointer-events:none}
 }
 /* Rundgang auf dem iPhone quer: Die Karte steht rechts, die Tage der Rollen deshalb untereinander links davon */
-@media (max-height:500px) and (orientation:landscape){:host(.tour) .ro{padding-right:calc(max(34px,var(--sar) + 26px) + 372px)}:host(.tour) .ro .rg{grid-template-columns:1fr}}`+'</style><div id="app"></div><div id="neb" hidden></div><div id="shade" hidden></div><div id="sheet" role="dialog" aria-label="Block anpassen" inert></div><div id="toast" role="status" data-off></div><div id="ask" hidden></div>';
+@media (max-height:500px) and (orientation:landscape){:host(.tour) .ro{padding-right:calc(max(34px,var(--sar) + 26px) + 372px)}:host(.tour) .ro .rg{grid-template-columns:1fr}}
+/* Rückfragen: Die Knöpfe sind immer zu sehen, bei wenig Höhe scrollt der Text. iPhone quer: Text links, Knöpfe rechts */
+#ask{padding:max(16px,var(--sat)) max(24px,var(--sar)) max(16px,var(--sab)) max(24px,var(--sal));grid-template-rows:minmax(0,1fr)}
+#ask>div{display:flex;flex-direction:column;max-height:100%;min-height:0}#ask h3,#ask .fb{flex:none}#ask .ft{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:500px) and (orientation:landscape){
+#ask>div{display:grid;width:min(660px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:18px;padding:18px}
+#ask h3{grid-area:1/1}#ask .ft{grid-area:2/1;padding-bottom:0}#ask .fb{grid-area:1/2/3/3;align-self:center}
+}`+'</style><div id="app"></div><div id="neb" hidden></div><div id="shade" hidden></div><div id="sheet" role="dialog" aria-label="Block anpassen" inert></div><div id="toast" role="status" data-off></div><div id="ask" hidden></div>';
 /* ============================== Ansicht ============================== */
 let V={tab:'zeit',sub:null,day:24,from:'set',sel:null,gr:null,pick:null,tip:1},H=[],DR=null;
 const D={info:DAYINFO,menu:MENU,pcol:PCOL,people:PEOPLE};
@@ -3329,6 +3372,8 @@ function pruefen(s,N,d,g,o){
   S=N;const C=konf(d,L).filter(c=>!s.ok[d].includes(c.key)||[c.x.g,c.y.g].includes(g));
   if(!C.length){fertig(N,o.gut);return;}
   const Q=sanft(d,L,g,s.days[d]),M=clone(N),ge=essen(d).id;if(Q)M.days[d]=Q;const alle=konf(d,L,1).map(c=>c.key);S=s;
+  /* Im Rundgang ohne Rückfrage: Der erklärt sie nur, und am Ende ist alles wieder wie vorher */
+  if(TOUR){fertig(Q?M:N,o.gut);return;}
   const z=(Q||[]).filter(x=>x.a!==L.find(q=>q.id===x.id).a&&(x.g!=='e1'||x.id===ge)&&x.id!=='morgen').sort((p,q)=>p.a-q.a),kurz=x=>(x.id===ge?'Essen':x.id==='tee'?'Tee':x.id==='fruehstueck'?'Frühstück':x.t.replace(/:.*| am .*mittag/,''))+' '+hm(x.a);
   frage('Überschneidung am '+WT[d],'<p>'+esc(o.satz)+' passt noch nicht:</p><ul>'+C.slice(0,3).map(c=>'<li>'+esc(c.m)+'</li>').join('')+(C.length>3?'<li>und '+(C.length-3)+' weitere</li>':'')+'</ul>'+(Q?'':'<p>Zum Mitverschieben reicht der Platz an dem Tag nicht.</p>'),[
     Q&&['Andere mitverschieben',z.length?'Dann: '+esc(z.slice(0,3).map(kurz).join(', '))+(z.length>3?' und mehr':''):'',()=>{fertig(M,o.gut);}],
@@ -3336,7 +3381,7 @@ function pruefen(s,N,d,g,o){
     o.nein]);
 }
 function frage(t,h,B0){
-  const a=$('ask'),A=B0.filter(Boolean);a.hidden=false;a.innerHTML='<div role="alertdialog" aria-modal="true" aria-labelledby="fT"><h3 id="fT">'+t+'</h3><div class="ft">'+h+'</div>'+A.map((b,i)=>'<button class="btn two'+(i?' ghost':'')+'"><span>'+b[0]+(b[1]?'<small>'+b[1]+'</small>':'')+'</span></button>').join('')+'</div>';
+  const a=$('ask'),A=B0.filter(Boolean);a.hidden=false;a.innerHTML='<div role="alertdialog" aria-modal="true" aria-labelledby="fT"><h3 id="fT">'+t+'</h3><div class="ft">'+h+'</div><div class="fb">'+A.map((b,i)=>'<button class="btn two'+(i?' ghost':'')+'"><span>'+b[0]+(b[1]?'<small>'+b[1]+'</small>':'')+'</span></button>').join('')+'</div></div>';
   const q=qa('button',a);a._f=1;q.forEach((e,i)=>{e.onclick=()=>{a.hidden=true;tint();A[i][2]();sichern();};});tint();q[q.length-1].focus({preventScroll:true});
 }
 function fertigTxt(s,d,b,nm){const n=S.days[d].filter(x=>{const o=s.days[d].find(q=>q.id===x.id);return o&&o.a!==x.a&&x.id!==b.id;}).length;return (nm||b.t)+' jetzt um '+hm(b.a)+' Uhr'+(n?', '+(n===1?'1 Block rückt':n+' Blöcke rücken')+' mit':'')+'.';}
@@ -3641,7 +3686,7 @@ function dropR(c){R.g.remove();if(R.o&&!c){tausch(R.m,ref(R.o));sichern();}else 
 
 /* ---------- Rest ---------- */
 let TT;function toast(t,u){const e=$('toast');e.className=u?'':'solo';e.innerHTML='<span></span>'+(u?'<button data-a="undo">Rückgängig</button>':'');e.firstChild.textContent=t;delete e.dataset.off;const f=qs('.foot');e.style.bottom=V.sel&&innerWidth<700?'auto':f?(innerHeight-f.getBoundingClientRect().top+10)+'px':'calc(var(--sab) + 24px)';e.style.top=V.sel&&innerWidth<700?'calc(var(--sat) + 8px)':'auto';clearTimeout(TT);TT=setTimeout(()=>{e.dataset.off='';},4500);}
-function ask(h,p,y,f,del){const a=$('ask'),bk=root.activeElement;a.hidden=false;a.innerHTML='<div role="alertdialog" aria-modal="true" aria-label="'+h+'"><h3>'+h+'</h3><p>'+p+'</p><button class="btn'+(del?' red':'')+'">'+y+'</button><button class="btn ghost">Abbrechen</button></div>';const b=qa('button',a);tint();b[0].onclick=()=>{a.hidden=true;tint();f();sichern();};b[1].onclick=()=>{a.hidden=true;tint();if(bk&&bk.isConnected)bk.focus();};b[1].focus({preventScroll:true});}
+function ask(h,p,y,f,del){const a=$('ask'),bk=root.activeElement;a.hidden=false;a.innerHTML='<div role="alertdialog" aria-modal="true" aria-label="'+h+'"><h3>'+h+'</h3><div class="ft"><p>'+p+'</p></div><div class="fb"><button class="btn'+(del?' red':'')+'">'+y+'</button><button class="btn ghost">Abbrechen</button></div></div>';const b=qa('button',a);tint();b[0].onclick=()=>{a.hidden=true;tint();f();sichern();};b[1].onclick=()=>{a.hidden=true;tint();if(bk&&bk.isConnected)bk.focus();};b[1].focus({preventScroll:true});}
 const sub=(k,dir)=>{const o=qs('.ov',$('app'));if(k&&!V.sub&&o)V.oy=o.scrollTop;V.gr=null;closeSheet();$('toast').dataset.off='';V.sub=k;drawKonf(dir);};
 const ACT={
   tab(e){closeSheet();$('toast').dataset.off='';V.tab=e.dataset.v;V.pick=null;drawKonf();},
@@ -3673,7 +3718,7 @@ const ACT={
   },
   rmb(){const {d,id}=V.sel,b=B(d,id),n=b.tasks.length;ask('„'+esc(b.t)+'“ entfernen?',(n?(n===1?'Eine Aufgabe verschwindet':n+' Aufgaben verschwinden')+' damit aus dem Plan. ':'')+(V.sub==='tl'?'Über „entfernt“ in der Zeitleiste holst du den Block':'Mit dem Plus an derselben Stelle holst du den Block')+' jederzeit zurück.','Entfernen',()=>{push(snap());removeB(d,id);putz();V.gr=null;closeSheet();if(V.sub==='tl')paint();else drawOver();toast('„'+b.t+'“ entfernt.',1);},1);},
   zeit(e){openZeit(+e.dataset.d,e.dataset.v);},
-  zok(){const {d,id}=V.sel,w=+zVal($('rh')).dataset.z*60+ +zVal($('rm')).dataset.z;closeSheet();setZeit(d,id,w);},
+  zok(){const {d,id}=V.sel,w=+zVal($('rh')).dataset.z*60+ +zVal($('rm')).dataset.z;closeSheet();setZeit(d,id,w);if(TOUR&&(TOUR.steps[TOUR.i]||{}).id==='zeit'){const k=TOUR.tok;setTimeout(()=>{if(TOUR&&TOUR.tok===k)tGo(TOUR.i+1,1);},900);}},
   zusum(){$('toast').dataset.off='';$('sum').scrollIntoView({behavior:ruhig()?'auto':'smooth',block:'end'});},
   loes(e){const d=+e.dataset.v,K=konf(d);if(!K.length)return;const tl=V.sub==='tl';frage('Überschneidung am '+WT[d],'<ul>'+K.slice(0,4).map(c=>'<li>'+esc(c.m)+'</li>').join('')+'</ul>',[
     ['Automatisch lösen','Die anderen Blöcke weichen aus',()=>{const s=snap();if(!loese(d)){toast('Dafür reicht der Platz an dem Tag nicht. Entferne oder kürze einen Block.');return;}push(s);if(tl)drawZeit(true);else drawOver();toast('Überschneidung am '+WT[d]+' gelöst.',1);}],
@@ -3891,7 +3936,7 @@ document.addEventListener('click',async e=>{
   if(!pm.hidden&&!e.target.closest('#pmenu')&&!e.target.closest('#meBtn'))pm.hidden=true;
   if(!cm.hidden&&!e.target.closest('#calBtn')&&(!e.target.closest('#cmenu')||e.target.closest('button')))cm.hidden=true;
   const el=e.target.closest('[data-act]');
-  if(!el){if(ui.tab==='set'&&isWide()&&!TOUR&&!e.target.closest('#setView,#dock,#toast,#tmz,#tmBtn'))closeSettings();return;}
+  if(!el){if(ui.tab==='set'&&isWide()&&!TOUR&&!e.target.closest('#setView,#dock,#tmR,#toast,#tmz,#tmBtn'))closeSettings();return;}
   const a=el.dataset.act;
   if(a==='settings'){openSettings();}
   else if(a==='done'){closeSettings();}
@@ -3978,7 +4023,7 @@ document.addEventListener('touchstart',e=>{
   TS=null;
   if(KO.an||TOUR||PGS||PGB||SH.busy||e.touches.length!==1||ui.tab!=='day')return;
   if(!isWide()&&ui.open)return;
-  const tg=e.target;if(!tg.closest||tg.closest('input,textarea,select,#dock,#sheet,#tmz,.pop,.top'))return;
+  const tg=e.target;if(!tg.closest||tg.closest('input,textarea,select,#dock,#tmR,#tmBtn,#sheet,#tmz,.pop,.top'))return;
   const host=isWide()?tg.closest('.col-l'):tg.closest('#dayView');if(!host)return;
   const t=e.touches[0];if(!edgeOK()&&(t.clientX<28||t.clientX>window.innerWidth-28))return;
   TS={x:t.clientX,y:t.clientY,on:false,pts:[[t.clientX,Date.now()]]};
@@ -4106,7 +4151,7 @@ function tourSteps(P){
       const e=(TOUR.ck&&l.find(e=>e.dataset.key===TOUR.ck))||l.find(e=>e.getAttribute('aria-checked')==='false')||l[0]||null;if(e)TOUR.ck=e.dataset.key;return e;},skip:noBlk,undo:1,prep(){ui.view='mine';ui.mview='all';tShow(P.day,P.blk);if(TBUSY)return;if(ui.open!==P.blk||ui.oday!==P.day){ui.open=P.blk;ui.oday=P.day;}render();}},
     {id:'tstart',t:'Timer starten',x:'Aufgaben mit Zeitangabe haben einen Timer-Knopf. Tippe darauf, um einen Timer zu starten. Wenn du lieber weiterklickst, starte ich einen für dich.',sel:'.detail .tmb',skip:noTm,tm:1,go:1,prep(){tShow(P.day,P.blk);}},
     {id:'tadj',t:'Timer anpassen',x:'Der Timer läuft unten weiter, auch wenn du den Tag wechselst. Mit +1 und −1 Minute stellst du ihn nach, ohne ihn zurückzusetzen. Probier es aus. Das X beendet ihn.',sel:tRow,noscroll:1,skip:noTm,tm:1,gone:'next',prep(){tShow(P.day,P.blk);if(TBUSY)return;tEnsureTimer();}},
-    {id:'tend',t:'Timer beenden',x:'Ist die Zeit um, klingelt der Timer, bis du auf „OK“ tippst. Ich habe ihn jetzt ablaufen lassen. Tippe auf „OK“, um ihn zu beenden.',sel:tRow,noscroll:1,skip:noTm,tm:1,gone:'next',prep(){tShow(P.day,P.blk);if(TBUSY)return;const t=tEnsureTimer();t.end=Date.now()-1;tick();}},
+    {id:'tend',t:'Timer beenden',x:'Ist die Zeit um, klingelt der Timer, bis du auf „OK“ tippst. Ich habe ihn jetzt ablaufen lassen. Wichtig: Er klingelt nur, solange die App offen und das Display an ist. Soll er auch sonst klingeln, richte in den Einstellungen unter „Timer“ einmal den Kurzbefehl für die Uhr-App ein.',sel:tRow,noscroll:1,skip:noTm,tm:1,gone:'next',prep(){tShow(P.day,P.blk);if(TBUSY)return;const t=tEnsureTimer();t.end=Date.now()-1;tick();}},
     {id:'tneu',t:'Eigener Timer',x:'Brauchst du einen Timer, der nicht im Plan steht, tippe unten rechts. Es erscheint eine Skala: Wisch nach links für mehr Zeit und tippe auf „Timer starten“. Mit einem Tipp auf den Namen benennst du ihn um. Die Fläche bleibt stehen, auch wenn du weiterblätterst, ein Wisch nach unten schließt sie.',sel:'#tmBtn',statt:'#tmz',noscroll:1,tm:1,prep(){tzZu();tShow(P.day);}},
     {id:'km',t:'Küchenmodus',x:'Die Kochmütze schaltet den Küchenmodus ein: Alles wird deutlich größer, und der Bildschirm bleibt an. Probier ihn aus, ich schalte ihn danach wieder aus.',sel:'#kmBtn',noscroll:1,prep(){tShow(P.day);}},
     {id:'cal',t:'Einen Block in den Kalender',x:'Das kleine Kalender-Symbol an einem Block speichert genau diesen Block in deinem Kalender, mit Erinnerung 15 Minuten vorher.',sel:'#pager .calc',prep(){tShow(P.day);}},
@@ -4114,15 +4159,15 @@ function tourSteps(P){
     {id:'menu',t:'Menü heute',x:'Wenn du Küchenchef oder Küchenassistenz bist, wird dir für die Tagesplanung die Karte „Menü heute“ angezeigt. Tippe darauf, um alle Aufgaben nach Gericht zu sehen. Für das Beispiel zeige ich einen Tag, an dem du in der Küche bist.',sel:'#pager .menucard',skip:()=>kd===undefined,go:1,prep(){tShow(kd);}},
     {id:'menupage',t:'Die Menü-Seite',x:()=>'Oben wählst du das Gericht: Vorspeise, Hauptgang, Dessert oder Alles. Aufgaben vom Vortag sind als „Vom Vortag“ markiert, und die Geräte-Strategie klappst du hier auf.'+(isWide()?'':' Mit dem X schließt du die Seite wieder.'),sel:'.detail .seg',skip:()=>kd===undefined,prep(){tShow(kd,'@menu');}},
     {id:'gear',t:'Einstellungen öffnen',x:'Mit diesem Knopf öffnest du die Einstellungen. Tippe darauf. Ich zeige dir dort, wie du den Plan anpasst und an die anderen weitergibst.',sel:'#setBtn',noscroll:1,go:1,prep(){tShow(P.day);}},
-    {id:'konf',t:'Den Plan anpassen',x:'Unter „Zeiten und Rollen“ änderst du alles am Plan. Zuerst siehst du eine einfache Übersicht, von dort geht es Schritt für Schritt in die Einzelheiten. Tippe darauf.',sel:()=>qs('#planCard [data-act="konf"]'),go:1,look:350,prep:tSet},
-    {id:'zeit',t:'Die wichtigsten Zeiten',x:'Tippe auf eine Uhrzeit und dreh am Rad, um sie zu ändern. Der Tee lässt sich dort auch entfernen. Überschneidet sich danach etwas, fragt die App nach: Sie verschiebt die anderen Blöcke mit, lässt es rot markiert stehen oder nimmt die Änderung zurück.',sel:kq('.dc[data-tag="'+P.day+'"]'),noscroll:1,prep(){tKonf({tab:'zeit',day:P.day});if(!TBUSY){const e=kq('.dc[data-tag="'+P.day+'"]')();if(e)e.scrollIntoView({block:'start'});}}},
-    {id:'zlrow',t:'Tiefer ins Detail',x:'Reicht dir die Übersicht nicht, öffnest du hier die Zeitleiste mit allen Blöcken. Darüber verteilst du, was an welchem Tag vorgekocht wird. Tippe auf „Zeitleiste öffnen“.',sel:kq('.lst [data-a="tl"]'),noscroll:1,go:1,look:450,prep(){tKonf({tab:'zeit',day:P.day});if(!TBUSY){const e=kq('.lst')();if(e)e.scrollIntoView({block:'center'});}}},
+    {id:'konf',t:'Den Plan anpassen',x:'Unter „Zeiten und Rollen“ änderst du alles am Plan. Zuerst siehst du eine einfache Übersicht, von dort geht es Schritt für Schritt in die Einzelheiten. Tippe darauf.',sel:()=>qs('#planCard [data-act="konf"]'),go:1,prep:tSet},
+    {id:'zeit',t:'Die wichtigsten Zeiten',x:'Tippe auf eine Uhrzeit und dreh am Rad, um sie zu ändern. Der Tee lässt sich dort auch entfernen. Mit „Übernehmen“ geht es im Rundgang weiter. Überschneidet sich sonst danach etwas, fragt die App nach: Sie verschiebt andere Blöcke mit, lässt es rot markiert stehen oder nimmt die Änderung zurück.',sel:kq('.dc[data-tag="'+P.day+'"]'),noscroll:1,prep(){tKonf({tab:'zeit',day:P.day});if(!TBUSY){const e=kq('.dc[data-tag="'+P.day+'"]')();if(e)e.scrollIntoView({block:'start'});}}},
+    {id:'zlrow',t:'Tiefer ins Detail',x:'Reicht dir die Übersicht nicht, öffnest du hier die Zeitleiste mit allen Blöcken. Darüber verteilst du, was an welchem Tag vorgekocht wird. Tippe auf „Zeitleiste öffnen“.',sel:kq('.lst [data-a="tl"]'),noscroll:1,go:1,prep(){tKonf({tab:'zeit',day:P.day});if(!TBUSY){const e=kq('.lst')();if(e)e.scrollIntoView({block:'center'});}}},
     {id:'zltipp',t:'Die Zeitleiste',x:()=>'Links steht die Küche, rechts der Tisch, breite Blöcke sind gemeinsame Zeit. '+(KO.spalten()>3?'':(KO.spalten()>1?'Du siehst mehrere Tage nebeneinander. ':'')+'Mit einem Wisch zur Seite wechselst du den Tag. ')+'Tippe einen Block an: '+(innerWidth<700?'Seine Karte gibt es im Vollbild mit allen Einzelheiten und halbhoch, damit du die Zeitleiste dahinter siehst. Zieh sie hoch oder herunter, ganz nach unten schließt sie.':'Seine Karte öffnet sich daneben, mit dem X schließt du sie.'),sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
     {id:'zlzieh',t:'Blöcke verschieben',x:'Halte einen Block gedrückt, bis er kurz federt, und zieh ihn nach oben oder unten. Die anderen Blöcke weichen aus. Solange du den Finger nicht loslässt, kommen sie von selbst zurück. Probier es aus.',sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
     {id:'zlgriff',t:'Länger oder kürzer',x:'Ein markierter Block hat zwei Punkte. Zieh den oben rechts für den Start und den unten links für das Ende, in Schritten von 5 Minuten. Genauer geht es in der Karte: Mit „Bearbeiten“ stellst du Start und Ende am Rad ein, übernommen wird es erst mit „Fertig“.',sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day,griffe:KO.beispiel(P.day)});}},
     {id:'zlzoom',t:'Näher heran',x:'Zieh zwei Finger senkrecht zusammen, um den ganzen Tag zu sehen, und auseinander, um die Zeitleiste zu strecken. Kurze Blöcke triffst du dann leichter.',nurzoom:1,sel:kq('#tlw'),noscroll:1,gross:1,prep(){tKonf({sub:'tl',day:P.day});}},
     {id:'zlplus',t:'Rückgängig und eigene Blöcke',x:'Der Pfeil nimmt deine letzte Änderung zurück. Mit dem Plus fügst du etwas Eigenes ein, zum Beispiel „Umziehen“, mit Personen, Dauer und Uhrzeit. Es erscheint nur bei denen, die du auswählst.',sel:kq('.two2'),noscroll:1,prep(){tKonf({sub:'tl',day:P.day});}},
-    {id:'zlback',t:'Eine Ebene zurück',x:'Oben links geht es zurück zur Übersicht. Überall, wo dieser Pfeil steht, kannst du auch vom linken Rand nach rechts wischen. Probier es aus. Danach zeige ich dir die Rollen, zu ihnen wechselst du in der Übersicht oben oder mit einem Wisch zur Seite.',rand:1,sel:kq('.back'),noscroll:1,go:1,look:450,prep(){tKonf({sub:'tl',day:P.day});}},
+    {id:'zlback',t:'Eine Ebene zurück',x:'Oben links geht es zurück zur Übersicht. Überall, wo dieser Pfeil steht, kannst du auch vom linken Rand nach rechts wischen. Probier es aus. Danach zeige ich dir die Rollen, zu ihnen wechselst du in der Übersicht oben oder mit einem Wisch zur Seite.',rand:1,sel:kq('.back'),noscroll:1,go:1,prep(){tKonf({sub:'tl',day:P.day});}},
     {id:'rollen',t:'Rollen und Gerichte tauschen',x:()=>'Halte eine Person gedrückt und zieh sie auf eine andere, auch über Tage hinweg. Mit den zwei Strichen '+(KO.spalten()>1?'rechts im grauen Feld':'rechts')+' tauschst du alle Rollen zweier Tage, Gerichte ziehst du genauso. Oder du tippst einfach zwei nacheinander an.',sel:kq('.ro'),noscroll:1,gross:1,prep(){tKonf({tab:'rolle',day:P.day});if(TBUSY)return;
       /* Mit dem 25. beginnen: Das Gericht vom 24. ist fest, wenn der Gottesdienst eingeplant ist */
       const e=kq('.ro')(),k=e&&e.querySelectorAll('.rg>*')[1];if(k)e.scrollTop+=k.getBoundingClientRect().top-e.getBoundingClientRect().top-4;}},
@@ -4167,12 +4212,29 @@ function tFrei(el){
   if(!(r.top<nd&&innerHeight-r.bottom<nd&&r.height+nd+12<=H))return;
   const dn=nd-r.top,up=r.bottom-innerHeight+nd;if(sc.scrollTop>=dn)sc.scrollTop-=dn;else if(r.top-up>=8)sc.scrollTop+=up;
 }
-async function tGo(i,dir){
+/* Ziel ins Bild holen und Platz für die Karte schaffen */
+function tBlick(s,el){
+  if(!el||s.noscroll)return;el.scrollIntoView({block:'center',inline:'nearest'});
+  const dk=$('dock');if(!isWide()&&!dk.classList.contains('hide')&&!dk.contains(el)){const ra=el.getBoundingClientRect(),rb=dk.getBoundingClientRect();if(ra.bottom>rb.top-8&&ra.top<rb.bottom){const ds=ui.tab==='day'&&ui.open?$('sheet'):ui.tab==='set'?$('setView'):document.scrollingElement;ds.scrollTop+=ra.bottom-rb.top+16;}}
+  tFrei(el);
+}
+/* Führt f so aus, als wären alle laufenden Bewegungen schon am Ziel. Gezeichnet wird davon nichts */
+function tEnde(f){
+  const A=(document.getAnimations?document.getAnimations():[]).concat(KO.root.getAnimations?KO.root.getAnimations():[]).filter((a,i,L)=>L.indexOf(a)===i&&a.playState==='running'&&a.currentTime!==null&&a.effect&&a.effect.target&&!(a.effect.target.closest&&a.effect.target.closest('#tour'))&&isFinite(a.effect.getComputedTiming().endTime)),t=A.map(a=>a.currentTime);
+  try{A.forEach(a=>{a.currentTime=Math.max(0,a.effect.getComputedTiming().endTime-.01);});return f();}finally{A.forEach((a,i)=>{try{a.currentTime=t[i];}catch(e){}});}
+}
+/* Noch in Bewegung: Spotlight und Karte schon jetzt dorthin schicken, wo das Ziel am Ende liegt */
+function tVoraus(s,root){
+  const el=tFind(s);if(!el||(KO.an?!KO.root.contains(el):el.closest('#setView')?ui.tab!=='set':ui.tab!=='day'))return;
+  tEnde(()=>{tBlick(s,el);const r=tRect(s);if(r&&r.r-r.l>8&&r.t<innerHeight&&r.b>0)tPlace();});tBlock(root,0,0,0,0);
+}
+async function tGo(i,dir,gleich){
   if(!TOUR)return;
   if(i<0)i=0;
   if(i>=TOUR.steps.length){endTour();return;}
   const tok=++TOUR.tok;TOUR.i=i;TOUR.dir=dir||1;TOUR.hold=true;TOUR.ck=null;
-  if(tMoving()){await tSettled();if(!TOUR||tok!==TOUR.tok)return;}
+  /* gleich: Der Tipp auf das Ziel hat die Bewegung zum nächsten Schritt schon begonnen */
+  if(tMoving()&&!(gleich&&tSnap()===TOUR.plan&&!!TFAKE===!!(TOUR.steps[i].fake&&TOUR.fakeDate))){await tSettled();if(!TOUR||tok!==TOUR.tok)return;}
   const s=TOUR.steps[i],root=$('tour');
   if(!s.tm)tKillTimer();if(s.id!=='tneu')tzZu();
   tRestore();
@@ -4184,6 +4246,7 @@ async function tGo(i,dir){
   TOUR.pos=null;{const c=root.querySelector('.tr-card');c.style.width=c.style.maxHeight='';c.classList.remove('eng','weg');}
   TBUSY=false;s.prep&&s.prep();
   root.classList.toggle('rand',!!s.rand);root.classList.toggle('breit',!s.gross&&!KO.an);
+  if(TBUSY||tMoving())tVoraus(s,root);
   for(let n=0;n<4&&(TBUSY||tMoving());n++){await tSettled();if(!TOUR||tok!==TOUR.tok)return;if(TBUSY){TBUSY=false;s.prep&&s.prep();}}
   root.querySelector('.tr-bar i').style.transform='scaleX('+((i+1)/TOUR.steps.length).toFixed(3)+')';
   root.querySelector('[data-tr="back"]').style.visibility=i===0?'hidden':'';
@@ -4191,9 +4254,7 @@ async function tGo(i,dir){
   await raf2();if(!TOUR||tok!==TOUR.tok)return;
   let el=tFind(s);
   if(s.sel&&!el){await wait(150);if(!TOUR||tok!==TOUR.tok)return;el=tFind(s);if(!el){tGo(i+(TOUR.dir||1),TOUR.dir);return;}}
-  if(el&&!s.noscroll)el.scrollIntoView({block:'center',inline:'nearest'});
-  {const dk=$('dock');if(el&&!s.noscroll&&!isWide()&&!dk.classList.contains('hide')&&!dk.contains(el)){const ra=el.getBoundingClientRect(),rb=dk.getBoundingClientRect();if(ra.bottom>rb.top-8&&ra.top<rb.bottom){const ds=ui.tab==='day'&&ui.open?$('sheet'):ui.tab==='set'?$('setView'):document.scrollingElement;ds.scrollTop+=ra.bottom-rb.top+16;}}}
-  if(el&&!s.noscroll)tFrei(el);
+  tBlick(s,el);
   syncTint();TOUR.hold=false;TOUR.rk=null;TOUR.rx=0;TOUR.until=performance.now()+700;tPlace();
   const nb=root.querySelector('[data-tr="next"]');if(nb)nb.focus({preventScroll:true});
 }
@@ -4268,6 +4329,7 @@ function tOrt(h,root,card,vw,vh){
 /* Läuft nur im Rundgang: beim Schrittwechsel und beim Öffnen eines Menüs gleitet das Spotlight, sonst folgt es sofort */
 function tLoop(){
   if(!TOUR)return;
+  if(TOUR.dreh){requestAnimationFrame(tLoop);return;}
   if(!TOUR.hold&&!KO.wischt()){
     const s=TOUR.steps[TOUR.i],r=tRect(s),c=qs('.tr-card'),k=[r?r.l:-1,r?r.t:-1,r?r.r:-1,r?r.b:-1,c?c.offsetHeight:0],o=TOUR.rk,x=r?r.x:0,now=performance.now();
     if((r||!s.sel)&&(!o||k.some((v,i)=>Math.abs(v-o[i])>1))){
@@ -4305,12 +4367,12 @@ document.addEventListener('click',e=>{
   if(s.statt&&e.target.closest('[data-act=tmstart]')){setTimeout(()=>{if(TOUR&&tok===TOUR.tok)tGo(i+1,1);},1000);return;}
   if(KO.an&&tRect(s)&&tRect(s).x&&!s.go)return;/* Blatt oder Rückfrage offen: in Ruhe ausprobieren lassen */
   if(s.go){
-    /* Bewegung abwarten, dann der nächste Schritt. Das Spotlight bleibt solange stehen und gleitet danach zum neuen Ziel */
+    /* Der nächste Schritt beginnt mit der Bewegung, das Spotlight gleitet gleich mit */
     setTimeout(async()=>{
       if(!TOUR||tok!==TOUR.tok||TOUR.hold)return;
       TOUR.hold=true;const root=$('tour');tBlock(root,0,0,0,0);
-      await tSettled();if(s.look)await wait(s.look);
-      if(TOUR&&tok===TOUR.tok)tGo(i+1,1);
+      if(i+1>=TOUR.steps.length)await tSettled();
+      if(TOUR&&tok===TOUR.tok)tGo(i+1,1,true);
     },60);
     return;
   }
@@ -4336,7 +4398,14 @@ function endTour(){
 }
 /* Drehen: Schritte neu bestimmen und den aktuellen neu aufbauen. Die Tastatur ändert nur die Höhe, dann reicht es, die Karte zu verschieben */
 let TBR=innerWidth;
-window.addEventListener('resize',()=>{const c=innerWidth!==TBR;TBR=innerWidth;if(TOUR)setTimeout(()=>{if(!TOUR)return;if(c)tGo(tFilter(),1);else tPlace(true);},150);});
+/* Beim Drehen ruht der Rundgang, bis die Größe feststeht: keine Messungen dazwischen, dann der Schritt noch einmal neu */
+let TDT=null,TDC=false;
+function tDreht(){
+  const c=innerWidth!==TBR;TBR=innerWidth;if(!TOUR)return;const root=$('tour');
+  if(c){TDC=true;TOUR.dreh=true;if(root)root.classList.add('dreht');}
+  clearTimeout(TDT);TDT=setTimeout(()=>{const n=TDC;TDC=false;if(!TOUR)return;TOUR.dreh=false;const t=$('tour');if(t)t.classList.remove('dreht');if(n)tGo(tFilter(),1);else tPlace(true);},TDC?420:150);
+}
+window.addEventListener('resize',tDreht);window.addEventListener('orientationchange',tDreht);
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ASK){ASK(false);return;}if($('tmz').classList.contains('tippt')){tzNameZu(false);return;}if(!$('tmz').hidden&&!TOUR){tzZu();return;}if(TOUR||KO.an)return;if(!$('pmenu').hidden||!$('cmenu').hidden)closePops();else if(ui.tab==='set')closeSettings();else if(ui.open&&!isWide())closeBlock();});
 document.addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape')endTour();});
 function maybeTour(){
