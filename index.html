@@ -108,7 +108,9 @@ body.covered #mini{display:none}
 
 /* ============================== Dock: Timer, Tage, Blockwechsel ============================== */
 /* --dl und --dw: Lage und Breite von Leiste und Timer-Knopf zusammen. Laufen Timer, nimmt die Leiste den ganzen Platz ein und der Knopf liegt auf ihr */
-:root{--dw:min(520px,calc(100vw - 40px));--dl:calc((100vw - var(--dw))/2);--tb:calc(var(--row) + 8px)}
+:root{--dw:min(520px,calc(100vw - 40px));--dl:calc((100vw - var(--dw))/2)}
+/* Am body, damit der Küchenmodus mit seiner höheren Leiste auch den Knopf vergrößert */
+body{--tb:calc(var(--row) + 8px)}
 #dock{position:fixed;z-index:12;left:var(--dl);width:calc(var(--dw) - var(--tb) - 8px);bottom:var(--db);padding:4px;border-radius:calc(var(--row)/2 + 4px);transform-origin:50% 100%;touch-action:none;transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s}
 #dock.min{transform:scale(.88)}
 #dock.hide{opacity:0;visibility:hidden;transform:translateY(20px) scale(.94);transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s .22s}
@@ -121,10 +123,18 @@ body.covered #mini{display:none}
 #dock.min+#tmBtn{transform:scale(.88)}
 /* Über Einrichtung und „Zeiten und Rollen“ erscheint nur, was abgelaufen ist */
 body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
-/* Eigener Timer: dunkle Fläche oben, bleibt stehen, bis der Timer startet oder sie nach oben gewischt wird */
-#tmz{position:fixed;z-index:30;top:calc(var(--sat) + 6px);left:50%;width:min(372px,calc(100vw - 22px));margin-left:calc(min(372px,100vw - 22px)/-2);padding:12px 0 10px;border-radius:40px;background:#000;color:#FFA143;box-shadow:0 14px 44px rgba(0,0,0,.4),0 0 0 .5px rgba(255,255,255,.14);transform-origin:50% 0;touch-action:pan-x;-webkit-user-select:none;user-select:none;hyphens:manual;-webkit-hyphens:manual}
-#tmz input{display:block;width:calc(100% - 56px);height:32px;margin:0 auto 4px;padding:0;border:0;outline:0;border-radius:0;background:none;color:#FFA143;font:600 16px/32px var(--sans);text-align:center;-webkit-user-select:text;user-select:text}
-#tmz input::placeholder{color:#B98B5C;opacity:1;font-weight:500}
+/* Eigener Timer: dunkle Fläche über dem Knopf, bleibt stehen, bis der Timer startet oder sie nach unten gewischt wird */
+.kmode #tmBtn svg{width:31px;height:31px}
+.tztipp .tr-card{visibility:hidden}
+#tmz{position:fixed;z-index:30;bottom:min(calc(var(--db) + var(--dh) + 10px),calc(100vh - var(--sat) - 226px));left:calc(var(--dl) + var(--dw)/2);width:min(372px,calc(100vw - 22px));margin-left:calc(min(372px,100vw - 22px)/-2);padding:8px 0 14px;border-radius:40px;background:#000;color:#FFA143;box-shadow:0 14px 44px rgba(0,0,0,.4),0 0 0 .5px rgba(255,255,255,.14);touch-action:pan-x;-webkit-user-select:none;user-select:none;hyphens:manual;-webkit-hyphens:manual}
+#tmz.tippt{transition:translate .28s var(--sp)}
+.tz-n{height:44px;margin:5px 16px 4px;display:flex;justify-content:center}
+.tz-n>button{position:relative;align-self:center;max-width:100%;height:34px;padding:0 13px 0 15px;border-radius:17px;background:#3A2410;color:#FFA143;font-size:16px;font-weight:600;display:flex;align-items:center;gap:7px}.tz-n>button::after{content:"";position:absolute;inset:-5px -8px}
+.tz-n>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tz-n svg{flex:none}
+.tz-e{display:none;flex:1;min-width:0;position:relative;gap:4px}.tippt .tz-e{display:flex}.tippt .tz-n>button{display:none}
+#tmz input{flex:1;width:0;min-width:0;height:44px;padding:0 44px 0 16px;border:1.5px solid #FFA143;outline:0;border-radius:14px;background:#2A1A0B;color:#FFD9B0;caret-color:#FFA143;font:500 17px/24px var(--sans);-webkit-user-select:text;user-select:text}
+#tmz input::selection{background:#8A5316;color:#fff}
+.tz-e button{height:44px;color:#FFA143;font-size:17px;font-weight:600}.tz-e [data-act=tmnok]{padding:0 6px 0 10px}.tz-e [data-act=tmndel]{position:absolute;right:74px;width:44px;display:grid;place-items:center;color:#D9A06A}
 .tz-w{position:relative;height:70px;-webkit-mask:linear-gradient(90deg,transparent 7%,#000 26% 74%,transparent 93%);mask:linear-gradient(90deg,transparent 7%,#000 26% 74%,transparent 93%)}
 .tz-s{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x;outline:0}.tz-s::-webkit-scrollbar{display:none}
 .tz-i{display:flex;width:max-content;padding:0 calc(50% - 5px)}
@@ -136,8 +146,8 @@ body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
 .tz-f{display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 22px;margin-top:-4px}
 .tz-f button{height:46px;padding:0 20px;border-radius:23px;background:#3A2410;color:#FFA143;font-size:17px;font-weight:600}
 .tz-f output{font-size:44px;line-height:50px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.tz-g{display:block;width:34px;height:4px;margin:6px auto 0;border-radius:2px;background:#5B4022}
-#tmz :focus-visible{outline:3px solid #FFA143;outline-offset:2px;border-radius:23px}#tmz input:focus-visible{outline:0}
+.tz-g{display:block;width:34px;height:5px;margin:0 auto;border-radius:3px;background:#7A5630}
+#tmz :focus-visible{outline:3px solid #FFA143;outline-offset:2px;border-radius:23px}#tmz input:focus-visible{outline:0;border-radius:14px}
 .dk{display:grid;height:var(--row)}
 .dk>*{grid-area:1/1;min-width:0;transition:opacity .24s,visibility 0s}
 .dk>.off{opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
@@ -161,6 +171,7 @@ body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
 @keyframes tmin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .tm-row b{flex:none;margin-right:4px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .tm-row .tl2{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-l{display:contents}
 .tm-row button{flex:none;min-width:46px;height:44px;border-radius:22px;background:var(--sel);display:grid;place-items:center;font-size:15px;font-weight:600}
 .tm-row.fin{background:var(--kit);color:var(--onkit);margin-bottom:0}
 .tm-row .tm-x{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
@@ -481,9 +492,11 @@ body.kmode{--row:64px;font-size:20px}
 .kmode .dtab small{font-size:15px}
 .kmode .dtab b{font-size:25px}
 .kmode .bnav .lb{font-size:17px}
-.kmode .tm-row b{font-size:32px}
+/* Große Knöpfe brauchen Platz: Zeit und Name stehen dann übereinander */
+.kmode .tm-l{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}.kmode .tm-l .tl2{flex:none}
+.kmode .tm-row b{font-size:30px}
 .kmode .tm-row.fin b{font-size:22px}
-.kmode .tm-row .tl2{font-size:18px}
+.kmode .tm-row .tl2{font-size:17px}
 .kmode .tm-row button{min-width:58px;height:54px;border-radius:27px;font-size:18px}
 .kmode .tm-row.fin .okb{min-width:74px}
 .kmode .dbar{height:78px}
@@ -831,7 +844,7 @@ const SPEC={
 25:{S:25,
   prep:{d:45,t:'Vorbereitung am Vormittag',tasks:[
     T(0,'chef','Roastbeef mit Kräutern, Knoblauch, Pfeffer und Olivenöl im Beutel marinieren'),
-    T(0,'ass','Blutorangen-Carpaccio schneiden, marinieren und kaltstellen; Grand-Marnier-Creme aufschlagen und kaltstellen'),
+    T(0,'ass','2 bis 3 Grapefruits filetieren, ohne die bitteren Häute. 2 Orangen samt weißer Haut schälen und in Scheiben schneiden. Beides als Carpaccio mit 3 EL Rohrzucker und der übrigen Marinade marinieren, abschmecken und kaltstellen; Grand-Marnier-Creme aufschlagen und kaltstellen'),
     T(25,'ass','Pastinaken schälen, hobeln und in kaltem Wasser im Kühlschrank lagern')]},
   extra:[
    {id:'roast',t:'Roastbeef in den Ofen',rel:-135,d:40,tasks:[
@@ -1160,10 +1173,10 @@ const ZUT=[
   ['quark','325 g','Quark','für Lebkuchen- und Himbeerdessert','leb 26d'],['kaviar','50 g','Lachskaviar','für Tartar','24v'],['klossm','1 Packung','Fertige Kloßmasse','für den 24.12.','24h']]],
 ['Frisches Obst, Gemüse und Kräuter',[
   ['mrb','400 g','Mini-Rote-Bete','8 Stück','mrb'],['supg','1 Bund','Suppengemüse','für Rehsauce','reh'],['rosk','600 g','Rosenkohl','','26h'],['feld','200 g','Feldsalat','','25v'],
-  ['avo','2 Stück','Avocado','für Tartar und Salat','24v 25v'],['traub','150 g','Kernlose Weintrauben','für Salat','25v'],['birn','2 Stück','Feste Birnen','','bir'],['blut','4 Stück','Blutorangen','für Carpaccio','25d'],
+  ['avo','2 Stück','Avocado','für Tartar und Salat','24v 25v'],['traub','150 g','Kernlose Weintrauben','für Salat','25v'],['birn','2 Stück','Feste Birnen','','bir'],['grap','2 bis 3 Stück','Star-Ruby-Grapefruits','für Carpaccio','25d'],['oran','2 Stück','Orangen','für Carpaccio, zusätzlich zu den Bio-Orangen','25d'],
   ['bora','4 Stück','Bio-Orangen','für Dressing, Birnen, Rote Bete und Gremolata','dress bir 24h 26v'],['bzit','3 Stück','Bio-Zitronen','für Birnen, Suppe und Gewürzhonig','bir 27v 27h'],['blim','3 Stück','Bio-Limetten','für Tartar','24v'],
   ['apfel','4 Stück','Säuerliche Äpfel','für Bratapfel-Dessert und Suppe','27d pqs'],['himb','175 g','Himbeeren','frisch oder TK','26d'],['dill','1 Bund','Dill','für Tartar','24v'],['thym','1 Topf','Thymian','für Birnen und Roastbeef','bir 25h'],
-  ['rosm','1 Topf','Rosmarin','für Roastbeef und Rehsauce','25h reh'],['minze','1 Topf','Minze','für Blutorangen-Dessert','25d']]],
+  ['rosm','1 Topf','Rosmarin','für Roastbeef und Rehsauce','25h reh'],['minze','1 Topf','Minze','für Carpaccio','25d']]],
 ['Lagergemüse',[
   ['rbf','750 g','Rote Bete','für Rote-Bete-Suppe','rbs'],['past','685 g','Pastinaken','350 g Suppe, 335 g Gröstl','pqs 25h'],['quit','2 Stück','Quitten','ca. 350 g','pqs'],['zwie','2 Stück','Speisezwiebeln','für Rehrücken und Suppe','reh rbs pqs'],
   ['scha','500 g','Schalotten','für Balsamico-Schalotten, Birnen und Rehsauce','25h 24h reh'],['gzwi','2 Stück','Gemüsezwiebeln','für Wildschweingulasch','gul'],['knob','1 Knolle','Knoblauch','für Roastbeef','25h'],['bor1','1 Stück','Bio-Orange','Saft für Rote-Bete-Suppe','rbs']]],
@@ -1176,7 +1189,7 @@ const ZUT=[
   ['wfond','1 l','Wildfond','400 ml Gulasch, 600 ml Rehsauce','gul reh'],['gbr','1 Glas','Gemüsebrühe','für ca. 1,5 l','rbs pqs'],['rbr','135 ml','Rinderbrühe','für Balsamico-Schalotten','25h'],['toma','','Tomatenmark','','*'],['rotk','2 Gläser','Gewürzrotkohl','ca. 650 bis 700 g','27h'],
   ['prei','1 Glas','Preiselbeerkompott','ca. 350 g','24h bir'],['kirs','1 Glas','Sauerkirschen','','*'],['omar','2 EL','Orangenmarmelade','für Birnen','bir'],['asaft','0,5 l','Naturtrüber Apfelsaft','für Bratapfel-Dessert','27d'],['oliv','165 ml','Olivenöl, nativ extra','','*'],['brat','500 ml','Bratöl','','*'],
   ['bsch','85 g','Butterschmalz','für Roastbeef und Pastinaken-Gröstl','25h'],['wess','2 EL','Weißweinessig','für Rote-Bete-Sud und Suppe','mrb 27v'],['bals','85 ml','Dunkler Balsamico-Essig','für Balsamico-Schalotten','25h'],['wein','1 Flasche','Trockener Rotwein','für Gulasch, Rehsauce und Schalotten','gul reh 25h'],
-  ['port','4 EL','Portwein','für Rehsauce','reh'],['cogn','2 EL','Cognac','für Rehsauce','reh'],['gmar','7 EL','Grand Marnier','für Blutorangen-Dessert','25d']]],
+  ['port','4 EL','Portwein','für Rehsauce','reh'],['cogn','2 EL','Cognac','für Rehsauce','reh'],['gmar','7 EL','Grand Marnier','für Carpaccio','25d']]],
 ['Gewürze',[
   ['salz','','Salz und schwarzer Pfeffer','ganze Körner und gemahlen','*'],['musk','1 Stück','Muskatnuss','','*'],['wach','1 Päckchen','Wacholderbeeren','','*'],['lorb','1 Päckchen','Lorbeerblätter','','*'],['stern','1 Päckchen','Sternanis','','*'],['anis','1 Päckchen','Anissamen','','*'],
   ['zimt','je 1','Zimtstangen und gemahlener Zimt','','*'],['nelk','1 Päckchen','Gewürznelken','','*'],['kuem','1 Päckchen','Kümmel, ganz','','*'],['vani','2 Stück','Vanilleschoten','','*'],['lgew','','Lebkuchengewürz','','*'],['kard','','Kardamom','','*'],['fench','','Fenchelsaat','','*'],['kori','','Koriander','','*']]],
@@ -1238,6 +1251,8 @@ function loadState(){
 }
 function saveState(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 loadState();
+/* 23.12.: Grapefruits und Orangen statt Blutorangen, beides ist gekauft. Wer die Blutorangen schon eingetragen hatte, muss nichts nachtragen */
+if(ST.sh&&ST.sh.blut){delete ST.sh.blut;['grap','oran'].forEach(k=>{if(!ST.sh[k])ST.sh[k]=1;});saveState();}
 /* Der Fortschritt hängt an einer festen Kennung der Aufgabe statt an der Position; alte Einträge werden einmal umgezogen */
 (function migrateDone(){
   if(ST.dv>=2)return;
@@ -1932,7 +1947,7 @@ const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+'
 const BELL='<svg class="bell" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2.200a1.500 1.500 0 0 1 1.500 1.500v.6A6 6 0 0 1 18 10.100c0 4.300 1.300 5.600 2.100 6.500.5.600.1 1.500-.700 1.500H4.600c-.800 0-1.200-.900-.700-1.500.8-.9 2.100-2.200 2.100-6.500a6 6 0 0 1 4.500-5.800v-.6A1.500 1.500 0 0 1 12 2.200z"/><path d="M9.700 19.400h4.600a2.300 2.300 0 0 1-4.600 0z"/></svg>';
 const tmHtml=t=>t.fired?
   BELL+'<div class="tm-x"><b>Abgelaufen</b><span class="tl2">'+esc(t.label)+'</span></div><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="1" aria-label="Eine Minute dazu">+1</button><button class="okb" data-act="tstop" data-id="'+t.id+'">OK</button>':
-  '<b></b><span class="tl2">'+esc(t.label)+'</span><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="-1" aria-label="Eine Minute weniger">−1</button><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="1" aria-label="Eine Minute mehr">+1</button><button data-act="tstop" data-id="'+t.id+'" aria-label="Timer abbrechen">'+XICON+'</button>';
+  '<div class="tm-l"><b></b><span class="tl2">'+esc(t.label)+'</span></div><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="-1" aria-label="Eine Minute weniger">−1</button><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="1" aria-label="Eine Minute mehr">+1</button><button data-act="tstop" data-id="'+t.id+'" aria-label="Timer abbrechen">'+XICON+'</button>';
 /* Jede Zeile bleibt bestehen; im Takt ändert sich nur der Text des Countdowns */
 let HATTE=false;
 function drawTimers(){
@@ -1981,39 +1996,63 @@ function startTimer(min,label){
   if(ST.sc)setTimeout(()=>runShortcut(min),250);
 }
 /* ---------- Eigener Timer ----------
-   Eine dunkle Fläche oben mit einer Skala zum Wischen: ein Strich je Minute, Zahlen alle fünf, 1 Minute bis 2 Stunden.
+   Eine dunkle Fläche über dem Knopf mit einer Skala zum Wischen: ein Strich je Minute, Zahlen alle fünf, 1 Minute bis 2 Stunden.
    Sie bleibt über allem stehen, während man die App weiter bedient */
 const TZMAX=120,TZB=10;
-let TZV=15;
+/* TZV Minuten, TZN eigener Name, TZD Vorschlag */
+let TZV=15,TZN='',TZD='';
+const tzVor=()=>{let n=1;while(ST.timers.some(t=>t.label==='Timer '+n))n++;return 'Timer '+n;};
 const tzTxt=m=>m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':00':m+':00';
 function tzZeig(m){TZV=Math.max(1,Math.min(TZMAX,m));qs('#tmz output').textContent=tzTxt(TZV);const s=qs('.tz-s');s.setAttribute('aria-valuenow',TZV);s.setAttribute('aria-valuetext',TZV+(TZV===1?' Minute':' Minuten'));}
 function tzAuf(){
   const p=$('tmz');if(!p.hidden)return;
   if(!p.firstChild){
-    p.innerHTML='<input id="tmzN" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="Name (optional)" aria-label="Name des Timers"><div class="tz-w"><div class="tz-s" role="slider" tabindex="0" aria-label="Dauer" aria-valuemin="1" aria-valuemax="'+TZMAX+'"><div class="tz-i">'+Array.from({length:TZMAX+1},(_,m)=>'<i>'+(m%5?'':'<b>'+m+'</b>')+'</i>').join('')+'</div></div></div><span class="tz-p" aria-hidden="true"></span><div class="tz-f"><button data-act="tmstart">Timer starten</button><output></output></div><span class="tz-g" aria-hidden="true"></span>';
+    p.innerHTML='<span class="tz-g" aria-hidden="true"></span><div class="tz-n"><button data-act="tmname"><span></span>'+ICO('<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19z"/>',16,2)+'</button><div class="tz-e"><input id="tmzN" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Name des Timers"><button data-act="tmndel" aria-label="Name löschen">'+ICO('<path d="M6 6l12 12M18 6L6 18"/>',14,2.6)+'</button><button data-act="tmnok">Fertig</button></div></div><div class="tz-w"><div class="tz-s" role="slider" tabindex="0" aria-label="Dauer" aria-valuemin="1" aria-valuemax="'+TZMAX+'"><div class="tz-i">'+Array.from({length:TZMAX+1},(_,m)=>'<i>'+(m%5?'':'<b>'+m+'</b>')+'</i>').join('')+'</div></div></div><span class="tz-p" aria-hidden="true"></span><div class="tz-f"><button data-act="tmstart">Timer starten</button><output></output></div>';
     const s=qs('.tz-s');s.addEventListener('scroll',()=>tzZeig(Math.round(s.scrollLeft/TZB)),{passive:true});
     s.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:5,PageDown:-5}[e.key];if(!d)return;e.preventDefault();s.scrollLeft=Math.max(1,Math.min(TZMAX,TZV+d))*TZB;});
-    $('tmzN').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
-    /* Nach oben wischen schließt; waagerecht gehört der Skala */
+    const n=$('tmzN');n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();n.blur();}});n.addEventListener('blur',()=>tzNameZu(true));
+    /* Das Feld behält beim Tippen auf das X den Fokus, die Tastatur bleibt offen */
+    qs('#tmz [data-act=tmndel]').addEventListener('pointerdown',e=>e.preventDefault());qs('#tmz [data-act=tmndel]').addEventListener('mousedown',e=>e.preventDefault());
+    /* Nach unten wischen schließt; waagerecht gehört der Skala */
     let Q=null;
-    p.addEventListener('touchstart',e=>{Q=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,d:0,t:Date.now()}:null;},{passive:true});
-    p.addEventListener('touchmove',e=>{if(!Q)return;const dx=e.touches[0].clientX-Q.x,dy=e.touches[0].clientY-Q.y;if(!Q.on){if(Math.abs(dx)>10&&Math.abs(dx)>=Math.abs(dy)){Q=null;return;}if(Math.abs(dy)<8)return;Q.on=true;Q.y=e.touches[0].clientY;Q.t=Date.now();return;}if(e.cancelable)e.preventDefault();Q.d=dy<0?dy:dy*.15;p.style.translate='0 '+Q.d+'px';},{passive:false});
-    const aus=c=>()=>{const q=Q;Q=null;if(!q||!q.on)return;if(!c&&(q.d<-46||(q.d<-14&&-q.d/Math.max(1,Date.now()-q.t)>.35))){tzZu();return;}if(!reduceMotion())p.animate([{translate:'0 '+q.d+'px'},{translate:'0 0'}],{duration:SP_UI.duration,easing:SP_UI.easing});p.style.translate='';};
+    p.addEventListener('touchstart',e=>{Q=e.touches.length===1&&!p.classList.contains('tippt')?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,d:0,t:Date.now()}:null;},{passive:true});
+    p.addEventListener('touchmove',e=>{if(!Q)return;const dx=e.touches[0].clientX-Q.x,dy=e.touches[0].clientY-Q.y;if(!Q.on){if(Math.abs(dx)>10&&Math.abs(dx)>=Math.abs(dy)){Q=null;return;}if(Math.abs(dy)<8)return;Q.on=true;Q.y=e.touches[0].clientY;Q.t=Date.now();return;}if(e.cancelable)e.preventDefault();Q.d=dy>0?dy:dy*.15;p.style.translate='0 '+Q.d+'px';},{passive:false});
+    const aus=c=>()=>{const q=Q;Q=null;if(!q||!q.on)return;if(!c&&(q.d>46||(q.d>14&&q.d/Math.max(1,Date.now()-q.t)>.35))){tzZu();return;}if(!reduceMotion())p.animate([{translate:'0 '+q.d+'px'},{translate:'0 0'}],{duration:SP_UI.duration,easing:SP_UI.easing});p.style.translate='';};
     p.addEventListener('touchend',aus(false));p.addEventListener('touchcancel',aus(true));
   }
-  p.hidden=false;p.style.translate='';p.style.opacity='';$('tmzN').value='';const m=Math.max(1,Math.min(TZMAX,ST.tmd||15));qs('.tz-s').scrollLeft=m*TZB;tzZeig(m);$('tmBtn').setAttribute('aria-expanded','true');
-  if(!reduceMotion()&&p.animate)p.animate([{transform:'translateY(-30px) scale(.34,.2)',opacity:.2,borderRadius:'60px'},{transform:'none',opacity:1,borderRadius:'40px'}],{duration:SP_OPEN.duration*.8,easing:SP_UI.easing});
+  p.hidden=false;p.style.translate='';p.style.opacity='';TZN='';TZD=tzVor();tzName();const m=Math.max(1,Math.min(TZMAX,ST.tmd||15));qs('.tz-s').scrollLeft=m*TZB;tzZeig(m);$('tmBtn').setAttribute('aria-expanded','true');
+  /* Die Fläche wächst aus dem Knopf heraus und verschwindet wieder in ihm */
+  const b=$('tmBtn').getBoundingClientRect();p.style.transformOrigin=Math.round(b.width?b.left+b.width/2-p.offsetLeft:p.offsetWidth/2)+'px calc(100% + 40px)';
+  if(!reduceMotion()&&p.animate)p.animate([{transform:'scale(.16)',opacity:.2},{transform:'none',opacity:1}],{duration:SP_OPEN.duration*.8,easing:SP_UI.easing});
 }
+/* Name: ein Knopf mit Stift, erst ein Tipp macht daraus ein Textfeld. Der Vorschlag ist dann markiert, man tippt einfach darüber */
+function tzName(){const b=qs('#tmz [data-act=tmname]'),n=TZN||TZD;b.firstChild.textContent=n;b.setAttribute('aria-label','Name: '+n+'. Ändern');}
+function tzNameAuf(){
+  const p=$('tmz'),n=$('tmzN');p.classList.add('tippt');document.body.classList.add('tztipp');n.value=TZN||TZD;
+  /* Vor dem Fokus in die obere Hälfte rücken, sonst schiebt iOS die ganze Seite, um das Feld freizuhalten */
+  p.style.translate='0 '+Math.min(0,Math.round(document.documentElement.clientHeight*.46-p.offsetTop-p.offsetHeight))+'px';
+  n.focus({preventScroll:true});n.setSelectionRange(0,n.value.length);setTimeout(tzPos,900);
+}
+function tzNameZu(ok){
+  const p=$('tmz');if(!p.classList.contains('tippt'))return;p.classList.remove('tippt');document.body.classList.remove('tztipp');
+  if(ok){const v=$('tmzN').value.trim();TZN=v===TZD?'':v;}tzName();p.style.translate='';if(document.activeElement===$('tmzN'))$('tmzN').blur();
+}
+/* Solange getippt wird, sitzt die Fläche direkt über der Tastatur */
+function tzPos(){
+  const p=$('tmz'),v=window.visualViewport;if(p.hidden||!p.classList.contains('tippt')||!v)return;
+  let d=Math.min(0,v.offsetTop+v.height-10-p.offsetTop-p.offsetHeight);d=Math.max(d,v.offsetTop+6-p.offsetTop);p.style.translate='0 '+Math.round(d)+'px';
+}
+if(window.visualViewport)['resize','scroll'].forEach(n=>visualViewport.addEventListener(n,tzPos));
 function tzZu(){
-  const p=$('tmz');if(p.hidden||p.dataset.zu)return;$('tmBtn').setAttribute('aria-expanded','false');if(p.contains(document.activeElement))document.activeElement.blur();
+  const p=$('tmz');if(p.hidden||p.dataset.zu)return;$('tmBtn').setAttribute('aria-expanded','false');tzNameZu(true);if(p.contains(document.activeElement))document.activeElement.blur();
   const fin=()=>{delete p.dataset.zu;p.hidden=true;p.style.translate='';};if(reduceMotion()||!p.animate){fin();return;}
-  p.dataset.zu=1;const y=p.style.translate||'0 0';p.animate([{translate:y,transform:'none',opacity:1},{translate:y,transform:'translateY(-46px) scale(.34,.2)',opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(a=>{fin();a.cancel();},fin);
+  p.dataset.zu=1;const y=p.style.translate||'0 0';p.animate([{translate:y,transform:'none',opacity:1},{translate:y,transform:'scale(.16)',opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(a=>{fin();a.cancel();},fin);
 }
-function tzStart(){const n=$('tmzN').value.trim();ST.tmd=TZV;startTimer(TZV,n||'Eigener Timer');tzZu();}
+function tzStart(){tzNameZu(true);ST.tmd=TZV;startTimer(TZV,TZN||TZD);tzZu();}
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncWake();tick();if(ui.tab==='day'&&!editing()&&!TOUR&&!BS&&!SH.busy&&!KO.an)render();}});
 /* ============================== Ansichten ============================== */
-const MENU={24:['Lachs-Garnelen-Tartar','Rehrücken mit Klößen, Roter Bete und Birnen','Lebkuchen-Schicht-Dessert'],25:['Feldsalat mit Bündner Fleisch','Roastbeef mit Schalotten und Pastinaken-Gröstl','Blutorangen-Carpaccio mit Grand-Marnier-Creme'],26:['Rote-Bete-Suppe','Wildschweingulasch mit Haselnuss-Spätzle und Rosenkohl','Himbeerdessert mit Spekulatius'],27:['Pastinaken-Quitten-Suppe','Entenbrust mit Rotkohl und Klößen','Bratapfel-Dessert']};
+const MENU={24:['Lachs-Garnelen-Tartar','Rehrücken mit Klößen, Roter Bete und Birnen','Lebkuchen-Schicht-Dessert'],25:['Feldsalat mit Bündner Fleisch','Roastbeef mit Schalotten und Pastinaken-Gröstl','Grapefruit-Orangen-Carpaccio mit Grand-Marnier-Creme'],26:['Rote-Bete-Suppe','Wildschweingulasch mit Haselnuss-Spätzle und Rosenkohl','Himbeerdessert mit Spekulatius'],27:['Pastinaken-Quitten-Suppe','Entenbrust mit Rotkohl und Klößen','Bratapfel-Dessert']};
 const DEV={24:'Flache Teller, Birnen und ruhender Rehrücken in die flache Warmhalteschublade; hohe Töpfe (Klöße, Rote Bete, Sauce) abgedeckt in den Backofen.',25:'Flache Teller, das flach ausgebreitete Gröstl und das ruhende Roastbeef passen in die Schublade; die Schalotten-Sauce kommt abgedeckt in den warmen Ofen.',26:'Flache Teller in die Schublade; die drei hohen Töpfe/Schüsseln (Gulasch, Rosenkohl, Spätzle) wandern abgedeckt gemeinsam in den warmen Backofen.',27:'Flache Teller und die Entenbrüste (unabgedeckt für krosse Haut!) in die Schublade; der hohe Rotkohl-Topf kommt abgedeckt in den Ofen.'};
 /* Hervorhebung: Temperaturen, Dauern, Platten */
 function fmt(s){return esc(s).replace(/((?:ca\. )?\d+(?:[–-]\d+)?\s?(?:°C|Min\.|Std\.)|Platte \d)/g,'<b class="hl">$1</b>');}
@@ -2687,7 +2726,7 @@ function viewSettings(){
 
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 14 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 15 Uhr</p></div>';
   return h;
 }
 
@@ -3108,7 +3147,8 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 .shw{flex:none;display:flex;align-items:center;gap:8px;padding:0 20px 12px;font-size:15px;touch-action:none}.shw>span{display:flex;gap:3px}.shw .av{width:24px;height:24px;font-size:13px}.shw small{margin-left:auto;font-size:15px;color:var(--sec)}
 .shh .txt{flex:none;height:44px;text-align:right;transition:opacity .2s}.txt:disabled{opacity:.4}
 .zd{margin:0;padding:10px 0 12px;border-top:1px solid var(--sep);font-size:14px;color:var(--sec)}.zd.e{color:var(--kit);font-weight:600}.cap2.schlecht{color:var(--kit)}
-.ez .rads{margin-bottom:6px;border-top:1px solid var(--sep)}
+.ez .cap2{height:44px;padding:0 13px;font-size:17px;font-weight:500}.ez .z.on{font-weight:500}
+.ez .rads{font-size:19px;margin-bottom:6px;border-top:1px solid var(--sep)}
 .shh{flex:none;display:flex;gap:12px;align-items:flex-start;padding:8px 12px 10px}.shh>div{flex:1;min-height:44px;display:flex;flex-direction:column;justify-content:center}
 .shh h3{font-size:19px;line-height:23px;letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.shh p{font-size:14px;line-height:18px;color:var(--sec);margin-top:1px}
 .shb{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px max(24px,calc(var(--sab) + 10px))}
@@ -3175,7 +3215,11 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 @media (max-height:500px) and (orientation:landscape){.days button{height:40px}.days b{display:inline;font-size:16px;margin-left:5px}.hd{display:flex;align-items:center}.hd .days{flex:0 0 50%}.hd .stat{flex:1}.foot{grid-auto-flow:column;padding-block:8px}.foot .btn{height:46px}#sheet{left:auto;right:var(--sar);width:400px;max-height:92%}.rg{grid-template-columns:1fr 1fr}}
 /* Karte eines Blocks auf dem iPhone: volle Höhe, halbhoch schaut nur der Kopf heraus */
 @media (max-width:699.9px){
-#sheet.karte{top:var(--sat);max-height:none}#sheet.karte .shb{flex:1}
+/* Offen reicht sie bis an den oberen Bildschirmrand: Der Schatten füllt die Statusleiste, Ecken gibt es erst beim Ziehen und Schließen */
+#sheet.karte{top:var(--sat);max-height:none;transition:transform .4s var(--sp),border-radius .25s,box-shadow .25s,visibility 0s .4s}
+#sheet.karte.on{transition:transform .4s var(--sp),border-radius .3s .1s,box-shadow .3s .1s}
+#sheet.karte.on:not(.halb):not(.zieht){border-radius:0;box-shadow:0 calc(-1*var(--sat)) 0 0 var(--bg)}
+#sheet.karte .shb{flex:1}
 #sheet.karte.on.halb{transform:translateY(calc(100% - var(--halb,170px)))}
 #sheet.halb .shb{overflow:hidden;opacity:0;transition:opacity .2s}#sheet.halb .bb{opacity:0;pointer-events:none}
 }`+'</style><div id="app"></div><div id="neb" hidden></div><div id="shade" hidden></div><div id="sheet" role="dialog" aria-label="Block anpassen" inert></div><div id="toast" role="status" data-off></div><div id="ask" hidden></div>';
@@ -3329,8 +3373,8 @@ function lift(){
   try{P.e.setPointerCapture(P.pid);}catch(e){}
   if(navigator.vibrate)navigator.vibrate(10);V.gr={d:d,id:id};paint();qa('.b.up').forEach(feder);auto1();
 }
-/* Rückmeldung beim Anheben: kurz kleiner, dann federnd ein wenig größer und zurück. Alles, was gemeinsam rückt, federt mit */
-function feder(e){if(!ruhig()&&e.animate)e.animate([{scale:1},{scale:.93,offset:.28,easing:'ease-out'},{scale:1.035,offset:.62,easing:'ease-in-out'},{scale:.995,offset:.84},{scale:1}],{duration:420,easing:'ease-out'});}
+/* Rückmeldung beim Anheben: er gibt unter dem Finger nach und federt an seinen Platz zurück. Alles, was gemeinsam rückt, federt mit */
+function feder(e){if(!ruhig()&&e.animate)e.animate([{scale:1},{scale:.93,offset:.36,easing:'ease-in-out'},{scale:.975,offset:.7},{scale:1}],{duration:400,easing:'ease-out'});}
 function liftRand(){const {d,id}=P.b,t=$('tl');if(ENT){ENT=null;drawSheet();}$('toast').dataset.off='';DR={d:d,id:id,M:[id],rz:P.rz,s:snap(),g:P.y+t.scrollTop,y:P.y,dt:0};t.classList.add('drag');P.on=1;try{P.e.setPointerCapture(P.pid);}catch(e){}paint();auto1();}
 /* Bei jedem Schritt wird vom Ausgangsplan aus neu gerechnet, deshalb kehren die anderen Blöcke von selbst zurück */
 function dragTo(){const t=$('tl'),dt=Math.round((DR.y+t.scrollTop-DR.g)/PXM/SN)*SN;if(dt===DR.dt)return;DR.dt=dt;S=clone(DR.s);if(DR.rz)resize(DR.d,DR.id,DR.rz,dt);else move(DR.d,DR.id,dt);paint();if(V.sel&&V.sel.id===DR.id)drawSheet();}
@@ -3418,10 +3462,10 @@ function gbAn(y){const s=$('sheet');GB={y:y,h:s.offsetHeight,k:s.classList.conta
 function gbZug(y){
   let d=y-GB.y;if(!GB.on&&Math.abs(d)<4)return;GB.on=1;GB.pts.push([y,Date.now()]);if(GB.pts.length>6)GB.pts.shift();
   /* Beim Bearbeiten bleibt die Karte offen und gibt nur ein wenig nach */
-  let p=GB.o+(ENT&&d>0?d*.18:d);if(p<0)p*=.15;GB.d=p;const s=$('sheet');s.style.transition='none';s.style.transform='translateY('+p+'px)';
+  let p=GB.o+(ENT&&d>0?d*.18:d);if(p<0)p*=.15;GB.d=p;const s=$('sheet');s.classList.add('zieht');s.style.transition='none';s.style.transform='translateY('+p+'px)';
 }
 function gbAus(c){
-  const g=GB,s=$('sheet'),v=tempoVon(g.pts);GB=null;if(!g.on)return;noClick=Date.now();void s.offsetWidth;s.style.transition='';s.style.transform='';if(c||ENT)return;
+  const g=GB,s=$('sheet'),v=tempoVon(g.pts);GB=null;if(!g.on)return;noClick=Date.now();void s.offsetWidth;s.classList.remove('zieht');s.style.transition='';s.style.transform='';if(c||ENT)return;
   if(!g.k){if(g.d>70||(v>.6&&g.d>20))closeSheet();return;}
   const z=g.d+v*200,hb=g.h-halbH();if(z>hb+halbH()*.45)closeSheet();else stellen(z>hb*.4?'halb':'voll');
 }
@@ -3842,6 +3886,9 @@ document.addEventListener('click',async e=>{
   else if(a==='konf'){openKonf();}
   else if(a==='tmneu'){if($('tmz').hidden)tzAuf();else tzZu();}
   else if(a==='tmstart'){tzStart();}
+  else if(a==='tmname'){tzNameAuf();}
+  else if(a==='tmndel'){$('tmzN').value='';$('tmzN').focus({preventScroll:true});}
+  else if(a==='tmnok'){tzNameZu(true);}
   else if(a==='sctest'){runShortcut(1);}
   else if(a==='gatecopy'){try{await navigator.clipboard.writeText(location.href);el.textContent='Kopiert';}catch(e){el.textContent=location.href;}}
   else if(a==='dismissNotice'){ST.notice=null;saveState();render();}
@@ -4012,7 +4059,7 @@ function tourSteps(P){
     {id:'tstart',t:'Timer starten',x:'Aufgaben mit Zeitangabe haben einen Timer-Knopf. Tippe darauf, um einen Timer zu starten. Wenn du lieber weiterklickst, starte ich einen für dich.',sel:'.detail .tmb',skip:noTm,tm:1,go:1,prep(){tShow(P.day,P.blk);}},
     {id:'tadj',t:'Timer anpassen',x:'Der Timer läuft unten weiter, auch wenn du den Tag wechselst. Mit +1 und −1 Minute stellst du ihn nach, ohne ihn zurückzusetzen. Probier es aus. Das X beendet ihn.',sel:tRow,noscroll:1,skip:noTm,tm:1,prep(){tShow(P.day,P.blk);if(TBUSY)return;tEnsureTimer();}},
     {id:'tend',t:'Timer beenden',x:'Ist die Zeit um, klingelt der Timer, bis du auf „OK“ tippst. Ich habe ihn jetzt ablaufen lassen. Tippe auf „OK“, um ihn zu beenden.',sel:tRow,noscroll:1,skip:noTm,tm:1,gone:'next',prep(){tShow(P.day,P.blk);if(TBUSY)return;const t=tEnsureTimer();t.end=Date.now()-1;tick();}},
-    {id:'tneu',t:'Eigener Timer',x:'Brauchst du einen Timer, der nicht im Plan steht, tippe unten rechts. Oben erscheint eine Skala: Wisch nach links für mehr Zeit und tippe auf „Timer starten“. Die Fläche bleibt stehen, auch wenn du weiterblätterst. Mit einem Wisch nach oben schließt du sie.',sel:'#tmBtn',statt:'#tmz',noscroll:1,tm:1,prep(){tzZu();tShow(P.day);}},
+    {id:'tneu',t:'Eigener Timer',x:'Brauchst du einen Timer, der nicht im Plan steht, tippe unten rechts. Es erscheint eine Skala: Wisch nach links für mehr Zeit und tippe auf „Timer starten“. Mit einem Tipp auf den Namen benennst du ihn um. Die Fläche bleibt stehen, auch wenn du weiterblätterst, ein Wisch nach unten schließt sie.',sel:'#tmBtn',statt:'#tmz',noscroll:1,tm:1,prep(){tzZu();tShow(P.day);}},
     {id:'km',t:'Küchenmodus',x:'Die Kochmütze schaltet den Küchenmodus ein: Alles wird deutlich größer, und der Bildschirm bleibt an. Probier ihn aus, ich schalte ihn danach wieder aus.',sel:'#kmBtn',noscroll:1,prep(){tShow(P.day);}},
     {id:'cal',t:'Einen Block in den Kalender',x:'Das kleine Kalender-Symbol an einem Block speichert genau diesen Block in deinem Kalender, mit Erinnerung 15 Minuten vorher.',sel:'#pager .calc',prep(){tShow(P.day);}},
     {id:'calall',t:'Mehrere Blöcke auf einmal',x:'Hier wählst du, ob du nur den gezeigten Tag oder alle vier Tage auf einmal im Kalender speicherst. Jeder Termin enthält deine Aufgaben des Blocks und erinnert dich 15 Minuten vorher. Hat sich der Plan geändert, zeigt der Knopf einen roten Punkt: Dann einfach alle vier Tage neu speichern.',sel:'#calBtn',also:'#cmenu',noscroll:1,prep(){tShow(P.day);}},
@@ -4104,7 +4151,7 @@ function tRect(s){
     const R=KO.root,q=R.getElementById('ask'),b=!q.hidden?q.firstElementChild:R.getElementById('sheet').classList.contains('on')?R.getElementById('sheet'):null;
     if(b){const r=b.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:Math.min(r.bottom,innerHeight),x:1};}
   }
-  const st=s.statt&&qs(s.statt);if(st&&!st.hidden)return {l:st.offsetLeft,t:st.offsetTop,r:st.offsetLeft+st.offsetWidth,b:st.offsetTop+st.offsetHeight,x:1};
+  const st=s.statt&&qs(s.statt);if(st&&!st.hidden){const v=parseFloat((st.style.translate||'').split(' ')[1])||0;return {l:st.offsetLeft,t:st.offsetTop+v,r:st.offsetLeft+st.offsetWidth,b:st.offsetTop+st.offsetHeight+v,x:1};}
   const el=tFind(s);if(!el||!el.getClientRects().length)return null;
   const r=el.getBoundingClientRect(),a={l:r.left,t:r.top,r:r.right,b:r.bottom,x:0},p=s.also&&qs(s.also);
   if(p&&!p.hidden){a.l=Math.min(a.l,p.offsetLeft);a.t=Math.min(a.t,p.offsetTop);a.r=Math.max(a.r,p.offsetLeft+p.offsetWidth);a.b=Math.max(a.b,p.offsetTop+p.offsetHeight);a.x=1;}
@@ -4206,7 +4253,7 @@ function endTour(){
 /* Drehen: Schritte neu bestimmen und den aktuellen neu aufbauen. Die Tastatur ändert nur die Höhe, dann reicht es, die Karte zu verschieben */
 let TBR=innerWidth;
 window.addEventListener('resize',()=>{const c=innerWidth!==TBR;TBR=innerWidth;if(TOUR)setTimeout(()=>{if(!TOUR)return;if(c)tGo(tFilter(),1);else tPlace(true);},150);});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ASK){ASK(false);return;}if(!$('tmz').hidden&&!TOUR){tzZu();return;}if(TOUR||KO.an)return;if(!$('pmenu').hidden||!$('cmenu').hidden)closePops();else if(ui.tab==='set')closeSettings();else if(ui.open&&!isWide())closeBlock();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ASK){ASK(false);return;}if($('tmz').classList.contains('tippt')){tzNameZu(false);return;}if(!$('tmz').hidden&&!TOUR){tzZu();return;}if(TOUR||KO.an)return;if(!$('pmenu').hidden||!$('cmenu').hidden)closePops();else if(ui.tab==='set')closeSettings();else if(ui.open&&!isWide())closeBlock();});
 document.addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape')endTour();});
 function maybeTour(){
   if(TOUR||SU||!ST.person||ST.tourDone)return;
