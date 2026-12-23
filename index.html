@@ -125,14 +125,14 @@ body{--tb:calc(var(--row) + 8px)}
    Hochscrollen oder Antippen macht sie wieder groß (klein() in 07-bewegung) */
 .kl{display:none;position:relative;align-items:center;gap:14px;height:38px;max-width:100%;padding:0 16px;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kl::after{content:"";position:absolute;inset:-8px -12px}
-.kl span{min-width:0;overflow:hidden;text-overflow:ellipsis}.kl .k-z{display:flex;gap:14px;max-width:100%}.kl .k-l{flex:0 1 auto;font-weight:600}.kl .k-t{flex:0 1 auto;color:var(--sec)}.kl .k-t b{margin-right:3px;color:var(--ink);font-size:17px;font-weight:700}.kl .k-m{flex:none;color:var(--sec);font-weight:600}.kl .sr{overflow:hidden}
+.kl span{min-width:0;overflow:hidden;text-overflow:ellipsis}.kl .k-z{display:flex;align-items:center;gap:14px;max-width:100%}.kl .k-l{flex:0 1 auto;font-weight:600}.kl .k-t{flex:0 1 auto;color:var(--sec)}.kl .k-t b{margin-right:3px;color:var(--ink);font-size:17px;font-weight:700}.kl .k-m{flex:none;display:grid;place-items:center;min-width:24px;height:24px;margin-left:-4px;border-radius:12px;background:var(--sel);color:var(--ink);font-size:12.5px;line-height:1;font-weight:600}.kl .sr{overflow:hidden}
 .klein .kl{display:flex}.klein #tbar,.klein .dk{display:none}
 /* Mittig über die Ränder statt mit transform: ein Übergang von transform würde beim Vergrößern erst nach links springen */
 .klein #dock{display:block;left:0;right:0;margin-inline:auto;width:max-content;max-width:var(--dw);padding:0}
 .klein:not(.tmr) #tmBtn,.klein.tmrz #tmBtn{opacity:0;visibility:hidden;transform:scale(.8);transition:transform var(--spd) var(--sp),opacity .16s,visibility 0s .16s}
 /* Timer oben, darunter klein der Tag oder Block */
-.kl.zwei{flex-direction:column;justify-content:center;gap:0;height:50px;padding:0 20px;line-height:1.25}.kl.zwei .k-l{flex:none;max-width:100%;font-size:13px}
-.kmode .kl{height:48px;padding:0 20px;font-size:19px}.kmode .kl.zwei{height:62px;padding:0 20px}.kmode .kl.zwei .k-z{gap:12px;font-size:16px}.kmode .kl.zwei .k-l{font-size:16px}.kmode .kl .k-t b{font-size:22px}
+.kl.zwei{flex-direction:column;justify-content:center;gap:4px;height:58px;padding:0 22px;line-height:1.2}.kl.zwei .k-l{flex:none;max-width:100%;font-size:13px}
+.kmode .kl{height:48px;padding:0 20px;font-size:19px}.kmode .kl.zwei{height:72px;padding:0 20px}.kmode .kl .k-m{min-width:29px;height:29px;border-radius:15px;font-size:15px}.kmode .kl.zwei .k-z{gap:12px;font-size:16px}.kmode .kl.zwei .k-l{font-size:16px}.kmode .kl .k-t b{font-size:22px}
 /* Über Einrichtung und „Zeiten und Rollen“ erscheint nur, was abgelaufen ist */
 body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
 /* Eigener Timer: dunkle Fläche über dem Knopf, bleibt stehen, bis der Timer startet oder sie nach unten gewischt wird */
@@ -301,8 +301,6 @@ html.lock body{padding-right:var(--sbw,0px)}
 .dbar .eb{font-size:15px;font-weight:600;color:var(--c)}
 .dbar .st{justify-self:start;max-width:calc(100% + 10px);height:44px;line-height:44px;margin-left:-10px;padding:0 16px;border-radius:22px;font-size:16px;font-weight:600;opacity:0;visibility:hidden;transform:translateY(8px)}
 .dbar .acts{position:relative;flex:none}
-.dbar .acts.one{padding:0}
-.dbar .acts.one .hb{min-width:44px}
 .dbig{padding:0 18px 0 26px}
 .dbig h2{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em}
 .dbig .tm{margin-top:4px;font-size:15px;color:var(--sec);font-variant-numeric:tabular-nums}
@@ -315,8 +313,6 @@ html.lock body{padding-right:var(--sbw,0px)}
 .team small{font-size:15px;color:var(--sec)}
 .team .is-me b{font-weight:600}
 .team b{font-weight:400}
-.kmr{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink)}
-.kmr[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
 .seg{display:flex;margin:12px 18px 0 26px;padding:3px;border-radius:21px;background:var(--fill)}
 .seg button{position:relative;flex:1 1 auto;height:36px;padding:0 6px;border-radius:18px;text-align:center;font-size:15px;font-weight:500}
 .seg button::after{content:"";position:absolute;inset:-4px 0}
@@ -470,7 +466,7 @@ ol.steps li{margin:6px 0}
   .col-r .detail{margin-top:calc(var(--sat) + 6px);min-height:0;padding-bottom:28px;background:var(--card);border-radius:var(--R)}
   .col-r .detail::before{bottom:22px}
   .col-r .dbar{top:var(--sat)}
-  .col-r .kmr,.xb,.noc{display:none}
+  .xb{display:none}
   .col-r .dbar .acts{padding:0}
   .col-r .dbar .hb{min-width:44px}
   body{min-height:calc(100dvh + 2px)}
@@ -541,15 +537,15 @@ body.kmode{--row:64px;font-size:20px}
 .kmode .dbar{height:78px}
 .kmode .dbar .dbe{height:82px}
 .kmode .dbar .acts{height:58px;border-radius:29px}
-.kmode .dbar .hb,.kmode .dbar .acts.one .hb{min-width:58px;height:58px}
+.kmode .dbar .hb{min-width:58px;height:58px}
 .kmode .dbar .hb svg{width:27px;height:27px}
+/* Im Block ist die Markierung ein Kreis */
+.dbar .hb.on::before{inset:0;margin:auto;width:calc(100% - 8px);height:auto;aspect-ratio:1;border-radius:50%}
 .kmode #setView .dbar .dbe{height:66px}
 .kmode .dbar .eb{font-size:20px}
 .kmode #sheet .dbar .st,.kmode .col-r .dbar .st,.kmode .sheet2 .dbar .st{font-size:21px;height:58px;line-height:58px;border-radius:29px}
 .kmode .dbar .dbt{height:58px}
 .kmode #setView .dbar .dbt{height:44px}
-.kmode .kmr{width:58px;height:58px}
-.kmode .kmr svg{width:27px;height:27px}
 .kmode .dbig h2{font-size:35px;line-height:41px}
 .kmode .dbig .tm,.kmode .team,.kmode .team small{font-size:21px}
 .kmode .dtext .mt{font-size:29px;line-height:36px}
@@ -2333,7 +2329,7 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 /* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
    Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const VERSION='2.5.4',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const VERSION='2.5.7',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
 /* Andere Geräte: einmal darauf hinweisen, dass die App für iPhone und iPad gebaut ist */
 const FREMD=!IOS&&NETZ&&(()=>{try{return !localStorage.getItem(FKEY);}catch(e){return true;}})();
 const GATE=IOS&&!isStandalone()&&NETZ||FREMD;
@@ -2427,8 +2423,9 @@ function endCard(day,id){
   const all=L.every(b=>myTasks(day,b).every(x=>ST.done[dkey(day,b,x.i)]));
   return '<div class="endcard"><small>'+(all?'Alles abgehakt':'Letzter Block')+'</small><b>'+(all?'Das war dein letzter Block heute.':'Das ist dein letzter Block heute.')+'</b><button class="btn" data-act="back">Zur Tagesübersicht</button></div>';
 }
-const dbar=(label,title,cal)=>'<div class="dbar"><div class="dbe"></div><div class="dbt"><span class="eb">'+label+'</span><span class="st glass" aria-hidden="true">'+title+'</span></div><div class="acts glass'+(cal?'':' one noc')+'">'+cal+'<button class="hb xb" data-act="back" aria-label="Schließen">'+XICON+'</button></div></div>';
-const kmr=()=>'<button class="kmr" data-act="km" aria-label="Küchenmodus" aria-pressed="'+!!ST.kmode+'">'+CHEF+'</button>';
+const dbar=(label,title,cal)=>'<div class="dbar"><div class="dbe"></div><div class="dbt"><span class="eb">'+label+'</span><span class="st glass" aria-hidden="true">'+title+'</span></div><div class="acts glass">'+cal+kmb()+'<button class="hb xb" data-act="back" aria-label="Schließen">'+XICON+'</button></div></div>';
+/* Küchenmodus oben neben Kalender und X, damit er auch weit unten in einem Block erreichbar ist */
+const kmb=()=>'<button class="hb kmb'+(ST.kmode?' on':'')+'" data-act="km" aria-label="Küchenmodus" aria-pressed="'+!!ST.kmode+'">'+CHEF+'</button>';
 function viewDetail(day,id){
   if(id==='@menu')return viewMenu(day);
   if(id==='@start')return viewStart(day);
@@ -2443,7 +2440,7 @@ function viewDetail(day,id){
   if(b.r.length===4)h+=PEOPLE.map(p=>'<span class="'+(p===m?'is-me':'')+'">'+avatar(p,2)+'<b>'+esc(p)+'</b></span>').join('');
   else if(b.ps)h+=b.ps.map(p=>'<span class="'+(p===m?'is-me':'')+'">'+avatar(p,2)+'<b>'+esc(p)+'</b></span>').join('');
   else h+=b.r.map(r=>{const p=holder(day,r);return '<span class="'+(p===m?'is-me':'')+'" title="'+esc(RN[r])+'">'+avatar(p,2)+'<b>'+esc(p)+'</b><small>'+RS1[r]+'</small></span>';}).join('');
-  h+='</div>'+kmr()+'</div></div>';
+  h+='</div></div></div>';
   if(m&&b.tasks.length)h+='<div class="seg" role="group" aria-label="Aufgaben"><button data-act="view" data-v="mine" aria-pressed="'+!!mineOnly+'" class="'+(mineOnly?'on':'')+'">Meine Aufgaben</button><button data-act="view" data-v="all" aria-pressed="'+!mineOnly+'" class="'+(!mineOnly?'on':'')+'">Alle im Block</button></div>';
   if(b.vk){const ids=[...new Set(b.tasks.filter(t=>/1$/.test(t.id)).map(t=>t.vk))];if(ids.length)h+='<div class="grpbox">'+zBox(day,zStep(ids).map(z=>({z:z,vk:ids.filter(i=>z.u.includes(i)),solo:ids.length===1})),'Zutaten')+'</div>';}
   if(b.ps)h+='<div class="empty">Diesen Block habt ihr selbst eingeplant. Ändern kannst du ihn in den Einstellungen unter „Zeiten und Rollen“.</div>';
@@ -2782,7 +2779,7 @@ function viewMenu(day){
   const m=me(),dish=ui.dish||'all',mineOnly=!!m&&ui.mview==='mine';
   const dn={v:MENU[menuOf(day)][0],h:MENU[menuOf(day)][1],d:MENU[menuOf(day)][2]};
   let h='<div class="detail k-kitchen">'+dbar('Küche','Menü','');
-  h+='<div class="dbig"><h2 tabindex="-1">Menü</h2><div class="teamrow" style="margin-top:0"><div class="tm" style="flex:1;margin:0">'+dlabel(day)+', '+(dish==='all'?'ganzes Menü':DISHES.find(x=>x[0]===dish)[1])+'</div>'+kmr()+'</div></div>';
+  h+='<div class="dbig"><h2 tabindex="-1">Menü</h2><div class="teamrow" style="margin-top:0"><div class="tm" style="flex:1;margin:0">'+dlabel(day)+', '+(dish==='all'?'ganzes Menü':DISHES.find(x=>x[0]===dish)[1])+'</div></div></div>';
   h+='<div class="seg four" role="group" aria-label="Gericht">'+DISHES.map(x=>'<button data-act="dish" data-g="'+x[0]+'" aria-pressed="'+(dish===x[0])+'" class="'+(dish===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
   /* Gerichte stehen unter dem Schalter, damit er beim Umschalten nicht wandert */
   h+='<div class="dtext">'+(dish==='all'?'<div class="dishes">'+MENU[menuOf(day)].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'<div class="mt">'+esc(dn[dish])+'</div>')+'</div>';
@@ -2822,6 +2819,14 @@ function renderDay(){
     if(ui.open){const st=sh.scrollTop;sh.innerHTML=viewDetail(od,ui.open);sh.hidden=false;sh.scrollTop=st;if(!SH.busy){cover(true);pageOpen(true);holdTop();atTop(true);}}
   }
   drawDock();drawMini();restoreDetails();applyK();
+}
+/* Neu zeichnen mit anderer Schriftgröße: Was gerade oben steht, bleibt oben */
+function anker(f){
+  const Z='.dbig,.seg,li.task,.th,h3,.nowcard,.menucard,.blk,.roles',S=()=>isWide()?[qs('.col-l'),qs('.col-r')]:[ui.tab==='day'&&ui.open?$('sheet'):document.scrollingElement];
+  const L=(e,i)=>{const b=isWide()?(i?e.querySelector('.dbar'):null):ui.open?e.querySelector('.dbar'):qs('.top');return b?b.getBoundingClientRect().bottom:e.getBoundingClientRect().top;},T=e=>[...(e===document.scrollingElement?$('pager'):e).querySelectorAll(Z)];
+  const M=S().map((e,i)=>{if(!e||e.scrollTop<20)return null;const l=L(e,i),A=T(e),n=A.findIndex(x=>x.getBoundingClientRect().bottom>l+8);if(n<0)return null;const r=A[n].getBoundingClientRect();return {n:n,d:r.top-l,h:r.height};});
+  VONSELBST=[Date.now(),Date.now()+400];f();
+  S().forEach((e,i)=>{const m=M[i],x=m&&e&&T(e)[m.n];if(!x)return;const r=x.getBoundingClientRect();e.scrollTop+=r.top-L(e,i)-(m.d<0?m.d*r.height/Math.max(1,m.h):m.d);});
 }
 /* Alles, was am Scrollen hängt, ändert nur opacity/transform: Kopfverlauf, Kurzfassung oben links, Blocktitel */
 let kQ=false;
@@ -2930,7 +2935,7 @@ function viewSettings(){
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
   if(alsApp())h+='<div class="card"><details class="dev" style="border:0"><summary>Diagnose: Drehen</summary><ul class="note" id="drehD" style="padding-left:18px;margin:6px 0 12px">'+(DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>')+'</ul></details></div>';
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 23.12., 22 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 23.12., 23 Uhr</p></div>';
   return h;
 }
 
@@ -4094,7 +4099,7 @@ document.addEventListener('click',async e=>{
   else if(a==='setp'){ST.person=el.dataset.p;pm.hidden=true;saveState();render();}
   else if(a==='who'){ST.person=el.dataset.p;saveState();render();maybeTour();}
   else if(a==='tour'){ui.tab='day';render();startTour();}
-  else if(a==='km'){ST.kmode=!ST.kmode;saveState();render();syncWake();toast(ST.kmode?'Küchenmodus an':'Küchenmodus aus');}
+  else if(a==='km'){ST.kmode=!ST.kmode;saveState();anker(render);syncWake();toast(ST.kmode?'Küchenmodus an':'Küchenmodus aus');}
   else if(a==='chk'){
     const k=el.dataset.key,rect=el.getBoundingClientRect(),becomes=!ST.done[k];
     if(becomes)ST.done[k]=1;else delete ST.done[k];
@@ -4288,7 +4293,7 @@ function tourSteps(P){
     {id:'now',t:'Gerade dran',x:()=>'Diese Karte zeigt den Block, der jetzt läuft, und was danach kommt. '+(TFAKE?'Hier siehst du sie mit einer Beispielzeit, weil gerade keiner der Weihnachtstage ist. ':'')+'„Öffnen“ springt direkt zum Block, auch von einem anderen Tag aus. Scrollst du weiter, steht der Block klein oben links, auch dort kannst du ihn öffnen.',sel:'.nowcard',fake:1,go:1,prep(){tShow(TOUR.realLive?liveDay():P.day);}},
     {id:'jetzt',t:'Was ist jetzt dran?',x:()=>'Im laufenden Block zeigt „jetzt“, bei welcher Uhrzeit ihr gerade seid. Darunter steht, was zu tun ist.'+(isWide()?'':' Als Nächstes geht es zurück zur Tagesübersicht.'),sel:()=>{const i=qs('.detail .tasks li.tl i');return i?i.parentNode:null;},fake:1,skip:()=>!tJetzt(),prep(){const n=tJetzt();if(n){ui.view='mine';tShow(n.d,n.id);}}},
     {id:'open',t:'Einen Block öffnen',x:()=>'Ein Block ist ein Zeitabschnitt, zum Beispiel „Vorbereitung“. Tippe darauf, um deine Aufgaben darin '+(isWide()?'rechts ':'')+'zu sehen. Darunter steht, wie viele du schon erledigt hast.',sel:()=>'#pager .blk[data-id="'+P.blk+'"]',skip:noBlk,go:1,prep(){tShow(P.day);}},
-    {id:'team',t:'Wer arbeitet mit dir?',x:()=>'Oben siehst du Titel, Zeit und deine Teampartner. '+(isWide()?'Links bleibt der Tag stehen, dort wählst du den nächsten Block. ':'Mit der Kochmütze machst du die Schrift groß. Mit dem X oben rechts oder einem Wisch nach unten kommst du zurück zur Tagesübersicht. ')+'Mit „Alle im Block“ siehst du auch die Aufgaben der anderen.',sel:'.dbig',skip:noBlk,prep(){tShow(P.day,P.blk);}},
+    {id:'team',t:'Wer arbeitet mit dir?',x:()=>'Oben siehst du Titel, Zeit und deine Teampartner. '+(isWide()?'Links bleibt der Tag stehen, dort wählst du den nächsten Block. ':'Mit der Kochmütze oben machst du die Schrift groß. Mit dem X rechts daneben oder einem Wisch nach unten kommst du zurück zur Tagesübersicht. ')+'Mit „Alle im Block“ siehst du auch die Aufgaben der anderen.',sel:'.dbig',skip:noBlk,prep(){tShow(P.day,P.blk);}},
     {id:'bnav',t:'Zwischen Blöcken wechseln',x:'Unten steht in der Mitte der offene Block, links und rechts davon seine Nachbarn. Tippe darauf, um direkt dorthin zu springen. Du kannst auch nach links und rechts wischen. Probier beides aus.',sel:()=>isWide()?null:$('dock'),skip:()=>isWide()||!P.blk||navList(P.day).length<2,noscroll:1,prep(){tShow(P.day,P.blk);}},
     {id:'chk',t:'Aufgaben abhaken',x:'Tippe auf den Kreis, wenn eine Aufgabe erledigt ist. Probier es ruhig aus: Im Rundgang geht es danach von selbst weiter, und die Aufgabe ist wieder offen. Sonst bleibt dein Fortschritt auf diesem Gerät gespeichert.',sel:()=>{
       if(!P.b||ui.open!==P.blk)return null;
