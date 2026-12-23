@@ -616,6 +616,7 @@ body.gate #app>:not(#gate){display:none!important}
 #gate .warnbox{width:100%;margin:22px 0 0;background:var(--card)}
 #gate .warnbox .btn{margin-top:10px}
 #gate .fine{font-size:14px}
+#gate>.btn{margin:24px 0 10px;min-height:50px;padding-inline:28px}
 
 /* ============================== Elf ============================== */
 .elf-wrap{position:fixed;z-index:60;pointer-events:none;width:72px;height:99px;margin:-99px 0 0 -36px;animation:elfio 1.4s ease-in-out forwards}
@@ -795,6 +796,8 @@ body.insetup #toast{z-index:60;bottom:110px}
 .ask-box .ask-t{display:block}
 .ask-box .ask-b.st{grid-template-columns:1fr}
 .ask-b.st [data-ask="0"]{background:var(--acc);color:var(--onacc)}
+/* Frage nach einem Ergebnis: Ja ist die gute Antwort und steht oben */
+.ask-b.st.gut [data-ask="0"]{background:var(--fill);color:inherit}.ask-b.st.gut .yes{order:-1;background:var(--acc);color:var(--onacc)}
 @media (prefers-reduced-motion:reduce){#setup *{animation:none!important}.su-snow i:nth-child(3n){top:20%}.su-snow i:nth-child(3n+1){top:45%}.su-snow i:nth-child(3n+2){top:70%}}
 /* Küchenmodus auf dem iPhone quer: Knöpfe nebeneinander und kleinere Schrift, damit Platz für den Text bleibt */
 @media (max-height:500px) and (orientation:landscape){
@@ -1654,28 +1657,55 @@ let LT=0,HY=0,TTH=null;
    Solange iOS dreht, rechnet und zeichnet die App nichts um; die Stile passen sich allein an. Erst wenn Ruhe ist, wird einmal neu aufgeteilt.
    Währenddessen hält ein unsichtbarer Punkt die Bildausgabe in Gang und die Hauptseite ist nicht ausgeblendet: Ohne beides blieb die Home-Bildschirm-App
    in den Einstellungen und in „Zeiten und Rollen“ manchmal in der alten Größe hängen */
-let DRT=null,DRA=null,DRW=innerWidth,VPFEST=false,DRLOG=[];
+let DRT=null,DRA=null,DRW=innerWidth,VPFEST=false,DRLOG=[],DRO=window.orientation,HEIL=null,HEILN=0;
+try{DRLOG=JSON.parse(sessionStorage.getItem('wichtel.dreh')||'[]').slice(0,6);}catch(e){}
 const VPM='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',alsApp=()=>!!navigator.standalone||matchMedia('(display-mode:standalone)').matches||new URLSearchParams(location.search).get('sa')==='1';
 const vpSetz=w=>{const m=qs('meta[name=viewport]');if(m)m.content=w?VPM.replace('device-width',w):VPM;VPFEST=!!w;};
 function drehStart(){
   const m=$('main'),v=$('dayView'),b=document.body.classList,k=document.createElement('i');
-  if(DRA){clearTimeout(DRA.ende);DRA.k.remove();DRA.aus=true;}
-  const a=DRA={t:performance.now(),z:ui.tab+'|'+ui.open+'|'+KO.an+'|'+!!SU,m:DRA?DRA.m:m.style.visibility,v:DRA?DRA.v:v.style.visibility,c:DRA?DRA.c:b.contains('covered'),k:k,n:0,p:0,l:performance.now(),L:[]};
+  if(DRA){clearTimeout(DRA.ende);DRA.k.remove();DRA.aus=true;drehLog(DRA,'abgebrochen');}
+  const a=DRA={t:performance.now(),z:ui.tab+'|'+ui.open+'|'+KO.an+'|'+!!SU,m:DRA?DRA.m:m.style.visibility,v:DRA?DRA.v:v.style.visibility,c:DRA?DRA.c:b.contains('covered'),k:k,o:window.orientation||0,wo:KO.an?'Zeiten und Rollen':ui.tab==='set'?'Einstellungen':ui.open?'Block':'Tagesplan',n:0,p:0,l:performance.now(),L:[]};
   if(VPFEST)vpSetz(0);
   m.style.visibility='';v.style.visibility='';b.remove('covered');
   k.className='drehk';document.body.appendChild(k);
   const f=()=>{if(a.aus)return;const t=performance.now();a.p=Math.max(a.p,t-a.l);a.l=t;a.n++;k.style.opacity=a.n%2?'.02':'.01';requestAnimationFrame(f);};requestAnimationFrame(f);
-  if(alsApp())[0,200,500,1000,2000].forEach(t=>setTimeout(()=>{if(DRA===a||a.log)a.L.push((t/1000).toString().replace('.',',')+' s: '+document.documentElement.clientWidth+' × '+document.documentElement.clientHeight+(innerWidth!==document.documentElement.clientWidth?' (Fenster '+innerWidth+')':''));},t));
+  if(alsApp())[0,200,500,1000,2000].forEach(t=>setTimeout(()=>{if(DRA===a||a.log)a.L.push((t/1000).toString().replace('.',',')+' s: '+vpMass());},t));
   if(TOUR)tDrehStart();
 }
 function drehFertig(){
-  const a=DRA;umbau(!!a);if(!a)return;vpPruef(2);
+  const a=DRA;umbau(!!a);if(!a)return;if(vpPruef(2)){HEILN=0;vpHeil(ui.tab==='set'&&!TOUR);[700,1300,2200].forEach(t=>setTimeout(vpHeil,t));}
   a.ende=setTimeout(()=>{
     a.aus=true;a.k.remove();if(DRA===a)DRA=null;a.log=true;
     if(!isWide()&&!SH.busy&&a.z===ui.tab+'|'+ui.open+'|'+KO.an+'|'+!!SU){$('main').style.visibility=a.m;$('dayView').style.visibility=a.v;document.body.classList.toggle('covered',a.c);}
-    if(alsApp())setTimeout(()=>{DRLOG.unshift((window.orientation||0)+'°, '+(KO.an?'Zeiten und Rollen':ui.tab==='set'?'Einstellungen':ui.open?'Block':'Tagesplan')+', '+Math.round(1000*a.n/(a.l-a.t))+' Bilder je s, längste Pause '+(a.p/1000).toFixed(1).replace('.',',')+' s'+(a.vp?', Breite neu gesetzt':'')+'. Nach '+a.L.join('; '));DRLOG.length=Math.min(4,DRLOG.length);drehZeig();},700);
+    if(!DRA)holdTop();
+    setTimeout(()=>drehLog(a,''),700);
   },1100);
 }
+const vpMass=()=>{const d=document.documentElement,v=window.visualViewport;return d.clientWidth+' × '+d.clientHeight+' (Fenster '+innerWidth+' × '+innerHeight+', oben '+Math.round(window.scrollY)+(v?'/'+Math.round(v.offsetTop):'')+')';};
+function drehLog(a,zus){
+  if(!alsApp()||a.geloggt)return;a.geloggt=true;
+  DRLOG.unshift(a.o+'°, '+a.wo+(zus?', '+zus+' nach '+((performance.now()-a.t)/1000).toFixed(1).replace('.',',')+' s':'')+', '+Math.round(1000*a.n/Math.max(1,a.l-a.t))+' Bilder je s, längste Pause '+(a.p/1000).toFixed(1).replace('.',',')+' s'+(a.vp?', Breite neu gesetzt':'')+(a.heil?', '+a.heil+' × ausgerichtet':'')+'. Nach '+a.L.join('; '));
+  DRLOG.length=Math.min(6,DRLOG.length);try{sessionStorage.setItem('wichtel.dreh',JSON.stringify(DRLOG));}catch(e){}drehZeig();
+}
+/* Fehler in iOS 26 und 27 (webkit.org/b/322083): Nach dem Drehen behält die Home-Bildschirm-App manchmal den Platz der Statusleiste. Die Seite liegt dann
+   versetzt, und Berührungen treffen daneben. Erkennbar an negativer Scrollposition oder zu kleiner Höhe. Den Rand kurz aus- und wieder einzuschalten
+   lässt iOS neu rechnen. In dieser Lage darf holdTop nicht dagegen scrollen */
+const IPAPP=()=>/iPhone/.test(navigator.userAgent)&&alsApp();
+function vpSchief(){
+  const d=document.documentElement,v=window.visualViewport,q=Math.abs(window.orientation||0)===90;
+  return window.scrollY<-.5||!!v&&v.offsetTop<-.5||d.clientHeight<innerHeight-3||q&&innerHeight<Math.min(screen.width,screen.height)-3;
+}
+function vpHeil(immer){
+  if(HEIL||!IPAPP()||document.hidden||BS||PGS||SH.busy||!immer&&(HEILN>=6||!vpSchief()))return;
+  const m=qs('meta[name=viewport]'),alt=m.content;HEILN++;if(DRA)DRA.heil=(DRA.heil||0)+1;
+  m.content=alt.replace('viewport-fit=cover','viewport-fit=auto');
+  HEIL=setTimeout(()=>{m.content=alt;HEIL=setTimeout(()=>{HEIL=null;if(!vpSchief()){const y=Math.max(0,window.scrollY);window.scrollTo(0,y+1);window.scrollTo(0,y);}umbau(true);setTimeout(vpHeil,350);},180);},60);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){HEILN=0;[500,1500].forEach(t=>setTimeout(vpHeil,t));}});
+/* Am oberen Rand federt die Seite beim Ziehen kurz ins Negative: deshalb zählt nur, was nach dem Loslassen stehen bleibt */
+let HEILT=null;
+document.addEventListener('touchstart',()=>clearTimeout(HEILT),{passive:true});
+document.addEventListener('touchend',()=>{clearTimeout(HEILT);if(!IPAPP()||!vpSchief())return;HEILT=setTimeout(()=>{const y=window.scrollY;if(vpSchief())HEILT=setTimeout(()=>{if(window.scrollY===y){HEILN=0;vpHeil();}},250);},700);},{passive:true});
 function drehZeig(){const e=$('drehD');if(e)e.innerHTML=DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>';}
 /* Neu aufteilen: Leiste, Zeiten und Rollen, Spalten, Rundgang */
 function umbau(gedreht){if(!PGS&&!BS)drawDock();breiteNeu();KO.umbau();if(TOUR)tDrehEnde(gedreht);}
@@ -1686,16 +1716,16 @@ function vpPruef(n){
   if(DRA)DRA.vp=true;vpSetz(w);setTimeout(()=>{window.scrollTo(0,window.scrollY+1);window.scrollTo(0,Math.max(0,window.scrollY-1));DRW=innerWidth;umbau(true);if(n>0&&falsch())setTimeout(()=>vpPruef(n-1),350);},80);return false;
 }
 function drehEreignis(e){
-  LT=Date.now()+900;const c=innerWidth!==DRW||e.type==='orientationchange';DRW=innerWidth;if(c&&!(DRA&&performance.now()-DRA.t<250))drehStart();
+  LT=Date.now()+900;const o=window.orientation,c=o!==undefined&&/iPhone/.test(navigator.userAgent)&&alsApp()?o!==DRO:innerWidth!==DRW||e.type==='orientationchange';DRW=innerWidth;DRO=o;if(c&&!(DRA&&performance.now()-DRA.t<250))drehStart();
   clearTimeout(DRT);DRT=setTimeout(drehFertig,DRA&&!DRA.aus?380:120);
 }
 ['resize','orientationchange'].forEach(n=>window.addEventListener(n,drehEreignis));
 const covered=()=>isWide()||!!ui.open||ui.tab==='set';
-function holdTop(){if(!covered())return;HY=Math.max(1,Math.round(window.scrollY));if(window.scrollY<1)window.scrollTo(0,HY);}
+function holdTop(){if(!covered()||DRA||window.scrollY<0)return;HY=Math.max(1,Math.round(window.scrollY));if(window.scrollY<1)window.scrollTo(0,HY);}
 window.addEventListener('scroll',()=>{
-  if(!covered()||SH.busy||PGB||PGS||window.scrollY>=HY-.5)return;
+  if(!covered()||SH.busy||PGB||PGS||DRA||HEIL||window.scrollY<0||window.scrollY>=HY-.5)return;
   if(!TTH&&!TOUR&&Date.now()-LT>350)(ui.tab==='set'?[]:isWide()?[qs('.col-l'),qs('.col-r')]:[$('sheet')]).forEach(e=>{if(e&&e.scrollTop>0)animScroll(e,0);});
-  clearTimeout(TTH);TTH=setTimeout(()=>{TTH=null;if(covered())window.scrollTo(0,HY);},160);
+  clearTimeout(TTH);TTH=setTimeout(()=>{TTH=null;if(covered()&&!DRA&&!HEIL)window.scrollTo(0,HY);},160);
 },{passive:true});
 /* Druck-Feedback auf Karten (bricht ab, sobald gescrollt wird) */
 (function(){
@@ -2126,7 +2156,7 @@ let SCH=false;
 function scTest(){unlockAudio();SCH=false;ST.sct=Date.now();saveState();zurUhr(1,()=>{if(!ST.sct)return;ST.sct=0;ST.sc=0;SCH=true;saveState();render();scHin();});}
 async function scFrage(){
   if(!ST.sct||ASK||document.visibilityState!=='visible')return;const alt=Date.now()-ST.sct>900000;ST.sct=0;saveState();if(alt)return;
-  const ja=await ask('Hat der Test geklappt?','Läuft in der Uhr-App jetzt ein Timer mit 1 Minute? Nur dann klingeln deine Timer künftig dort.','Ja, er läuft',{no:'Nein'});
+  const ja=await ask('Hat der Test geklappt?','Läuft in der Uhr-App jetzt ein Timer mit 1 Minute? Nur dann klingeln deine Timer künftig dort.','Ja, er läuft',{no:'Nein',gut:true});
   ST.sc=ja?2:0;SCH=!ja;saveState();render();if(ja)toast('Neue Timer starten jetzt in der Uhr-App.');else scHin();
 }
 function scHin(){const e=$('scBox');if(e)e.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});}
@@ -2272,7 +2302,11 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 /* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
    Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const GATE=IOS&&!isStandalone()&&/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const VERSION='2.5.1',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+/* Andere Geräte: einmal darauf hinweisen, dass die App für iPhone und iPad gebaut ist */
+const FREMD=!IOS&&NETZ&&(()=>{try{return !localStorage.getItem(FKEY);}catch(e){return true;}})();
+const GATE=IOS&&!isStandalone()&&NETZ||FREMD;
+function trotzdem(){try{localStorage.setItem(FKEY,'1');location.reload();}catch(e){location.search='?safari=1';}}
 const SHAREI=ICO('<path d="M12 15V3.500M8 7l4-4 4 4"/><path d="M7 10.500H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.500a2 2 0 0 0-2-2h-1"/>',26),PLUSI=ICO('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',26),DOTI='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>';
 /* Der Weg zum Teilen-Menü hängt an der Safari-Version: ab 27 drei Linien links in der Adressleiste, 26 drei Punkte rechts daneben,
    davor und auf dem iPad direkt das Teilen-Symbol. Die iOS-Nummer in der Kennung ist eingefroren, deshalb zählt „Version/…“. */
@@ -2284,12 +2318,13 @@ function showGate(){
     :v>=27?li(LINEI,'Tippe links in der Adressleiste auf die <b>drei Linien</b>',direct)+li(SHAREI,'Tippe im Menü auf <b>Teilen</b>')
     :v===26?li(DOTI,'Tippe rechts neben der Adresse auf die <b>drei Punkte</b>',direct)+li(SHAREI,'Tippe im Menü auf <b>Teilen</b>')
     :li(SHAREI,'Tippe unten in der Mitte auf <b>Teilen</b>');
-  document.body.classList.add('gate');g.hidden=false;
+  document.body.classList.add('gate');g.hidden=false;const vz='<p class="fine">Version '+VERSION+'</p>';
+  if(FREMD){g.innerHTML=app+'<h2>Wichtel ist für iPhone und iPad gemacht</h2><p>Die App ist für iOS und iPadOS konzipiert. Auf anderen Geräten funktioniert sie eventuell nicht richtig.</p><button class="btn" data-act="trotzdem">Trotzdem öffnen</button>'+vz;return;}
   g.innerHTML=app+'<h2>Wichtel auf den Home-Bildschirm legen</h2><p>Wichtel läuft als App. Im Browser könnte dein Fortschritt mit allen abgehakten Aufgaben verloren gehen.</p>'
     +(!saf?'<div class="warnbox"><b>Öffne diese Seite zuerst in Safari.</b><br>Kopiere den Link und füge ihn dort in die Adresszeile ein. Dort siehst du dann die Anleitung.<br><button class="btn" data-act="gatecopy">Link kopieren</button></div>'
     :'<ol>'+first+(v>=26?li(MOREI,'Tippe auf <b>Mehr anzeigen</b>'):'')+li(PLUSI,'Tippe auf <b>Zum Home-Bildschirm</b>','Nicht zu sehen? Dann scrolle weiter nach unten.')+li(CHECK.replace(/"17"/g,'"26"'),v>=26?'Lass <b>Als Web-App öffnen</b> an und tippe auf <b>Hinzufügen</b>':'Tippe auf <b>Hinzufügen</b>')+li(app,'Öffne <b>Wichtel</b> vom Home-Bildschirm')+'</ol>'
     +(pad?'':'<p class="fine">Ist die Adressleiste beim Scrollen klein geworden? Tippe sie einmal an.</p>'))
-    +'<p class="fine">Schon hinzugefügt? Dann schließe den Browser und tippe auf das Wichtel-Symbol.</p>';
+    +'<p class="fine">Schon hinzugefügt? Dann schließe den Browser und tippe auf das Wichtel-Symbol.</p>'+vz;
 }
 function noticeHtml(){
   const n=ST.notice;if(!n)return '';
@@ -2796,9 +2831,9 @@ function ask(title,text,yes,o){
   o=o||{};
   return new Promise(res=>{
     const a=$('ask'),back=document.activeElement;
-    a.innerHTML='<div class="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askP"><h3 id="askT">'+esc(title)+'</h3><'+(o.html?'div class="ask-t"':'p')+' id="askP">'+(o.html||esc(text))+'</'+(o.html?'div':'p')+'><div class="ask-b'+(o.no?' st':'')+'"><button data-ask="0">'+esc(o.no||'Abbrechen')+'</button><button class="yes" data-ask="1">'+esc(yes)+'</button></div></div>';
+    a.innerHTML='<div class="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askP"><h3 id="askT">'+esc(title)+'</h3><'+(o.html?'div class="ask-t"':'p')+' id="askP">'+(o.html||esc(text))+'</'+(o.html?'div':'p')+'><div class="ask-b'+(o.no?' st':'')+(o.gut?' gut':'')+'"><button data-ask="0">'+esc(o.no||'Abbrechen')+'</button><button class="yes" data-ask="1">'+esc(yes)+'</button></div></div>';
     ASK=v=>{ASK=null;a.hidden=true;syncTint();a.innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true});res(v);};
-    a.hidden=false;syncTint();a.querySelector('button').focus({preventScroll:true});
+    a.hidden=false;syncTint();a.querySelector(o.gut?'.yes':'button').focus({preventScroll:true});
   });
 }
 
@@ -2870,7 +2905,7 @@ function viewSettings(){
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
   if(alsApp())h+='<div class="card"><details class="dev" style="border:0"><summary>Diagnose: Drehen</summary><ul class="note" id="drehD" style="padding-left:18px;margin:6px 0 12px">'+(DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>')+'</ul></details></div>';
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 20 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 23.12., 20 Uhr</p></div>';
   return h;
 }
 
@@ -4062,6 +4097,7 @@ document.addEventListener('click',async e=>{
   else if(a==='tmnok'){tzNameZu(true);}
   else if(a==='sctest'){scTest();}
   else if(a==='uhrweg'){ST.uhr=ST.uhr.filter(u=>u.id!==el.dataset.id);saveState();drawTimers();}
+  else if(a==='trotzdem')trotzdem();
   else if(a==='gatecopy'){try{await navigator.clipboard.writeText(location.href);el.textContent='Kopiert';}catch(e){el.textContent=location.href;}}
   else if(a==='dismissNotice'){ST.notice=null;saveState();render();}
   else if(a==='share'){shareCode();}
