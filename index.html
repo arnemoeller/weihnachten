@@ -114,7 +114,6 @@ body.covered #mini{display:none}
 /* Am body, damit der Küchenmodus mit seiner höheren Leiste auch den Knopf vergrößert */
 body{--tb:calc(var(--row) + 8px)}
 #dock{position:fixed;z-index:12;left:var(--dl);width:calc(var(--dw) - var(--tb) - 8px);bottom:var(--db);padding:4px;border-radius:calc(var(--row)/2 + 4px);transform-origin:50% 100%;touch-action:none;transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s}
-#dock.min{transform:scale(.88)}
 #dock.hide{opacity:0;visibility:hidden;transform:translateY(20px) scale(.94);transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s .22s}
 #dock.solo .dk{display:none}
 #dock.voll{width:var(--dw)}.tmzus #dock .dk{margin-right:var(--row)}
@@ -122,7 +121,18 @@ body{--tb:calc(var(--row) + 8px)}
 .tmzus #tmBtn{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}.tmzus #tmBtn::before,.tmzus #tmBtn::after{display:none}
 #tmBtn[aria-expanded=true]{color:var(--acc)}
 #tmBtn.hide{opacity:0;visibility:hidden;transform:translateY(20px) scale(.94);transition:transform var(--spd) var(--sp),opacity .22s,visibility 0s .22s}
-#dock.min+#tmBtn{transform:scale(.88)}
+/* Beim Runterscrollen schrumpft die Leiste wie die Adresszeile in Safari auf eine Zeile Text: Tag oder Block und die Timer ohne Knöpfe.
+   Hochscrollen oder Antippen macht sie wieder groß (klein() in 07-bewegung) */
+.kl{display:none;position:relative;align-items:center;gap:14px;height:38px;max-width:100%;padding:0 16px;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kl::after{content:"";position:absolute;inset:-8px -12px}
+.kl span{min-width:0;overflow:hidden;text-overflow:ellipsis}.kl .k-z{display:flex;gap:14px;max-width:100%}.kl .k-l{flex:0 1 auto;font-weight:600}.kl .k-t{flex:0 1 auto;color:var(--sec)}.kl .k-t b{margin-right:3px;color:var(--ink);font-size:17px;font-weight:700}.kl .k-m{flex:none;color:var(--sec);font-weight:600}.kl .sr{overflow:hidden}
+.klein .kl{display:flex}.klein #tbar,.klein .dk{display:none}
+/* Mittig über die Ränder statt mit transform: ein Übergang von transform würde beim Vergrößern erst nach links springen */
+.klein #dock{display:block;left:0;right:0;margin-inline:auto;width:max-content;max-width:var(--dw);padding:0}
+.klein:not(.tmr) #tmBtn,.klein.tmrz #tmBtn{opacity:0;visibility:hidden;transform:scale(.8);transition:transform var(--spd) var(--sp),opacity .16s,visibility 0s .16s}
+/* Timer oben, darunter klein der Tag oder Block */
+.kl.zwei{flex-direction:column;justify-content:center;gap:0;height:50px;padding:0 20px;line-height:1.25}.kl.zwei .k-l{flex:none;max-width:100%;font-size:13px}
+.kmode .kl{height:48px;padding:0 20px;font-size:19px}.kmode .kl.zwei{height:62px;padding:0 20px}.kmode .kl.zwei .k-z{gap:12px;font-size:16px}.kmode .kl.zwei .k-l{font-size:16px}.kmode .kl .k-t b{font-size:22px}
 /* Über Einrichtung und „Zeiten und Rollen“ erscheint nur, was abgelaufen ist */
 body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
 /* Eigener Timer: dunkle Fläche über dem Knopf, bleibt stehen, bis der Timer startet oder sie nach unten gewischt wird */
@@ -476,7 +486,7 @@ ol.steps li{margin:6px 0}
   body.set #dock,body.set #tmBtn{z-index:6}
   /* Timer und Knopf rechts unten, siehe tbHeim */
   #tmBtn{left:auto;right:var(--ox)}#tmz{left:auto;right:var(--ox);margin-left:0}
-  #tmR{position:fixed;z-index:12;right:var(--ox);bottom:var(--db);padding:4px calc(var(--tb) - 6px) 4px 4px;border-radius:calc(var(--row)/2 + 4px)}#tmR[hidden]{display:none}
+  #tmR{position:fixed;z-index:12;right:var(--ox);bottom:var(--db);padding:4px calc(var(--tb) - 6px) 4px 4px;border-radius:calc(var(--row)/2 + 4px)}#tmR[hidden]{display:none}.klein #dock{left:var(--dl);right:auto;margin:0}.klein #tmR{padding:0;max-width:calc(100vw - 2*var(--ox) - 200px)}
   #tmR #tbar{flex-flow:row wrap-reverse;justify-content:flex-end}#tmR .tm-row{flex:none}#tmR .tm-l,#tmR .tm-x{flex:none;display:flex;flex-direction:column;line-height:1.1;width:max-content;min-width:58px;max-width:130px;margin-right:2px}#tmR .tm-row{padding-left:14px;gap:5px}#tmR .tl2{flex:none}#tmR .tm-row.fin{order:-1}
   .tmrz #tmBtn{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}.tmrz #tmBtn::before,.tmrz #tmBtn::after{display:none}
   .col-r{padding-bottom:calc(var(--dh) + var(--db) + 20px)}
@@ -564,6 +574,8 @@ body.kmode{--row:64px;font-size:20px}
 .kmode #toast{font-size:19px}
 
 /* ============================== Rundgang ============================== */
+/* In den Einstellungen ist der Rundgang beim Drehen ganz weg, dann dreht die Seite wie ohne ihn */
+#tour.fort{display:none}
 /* Abgeschnitten auf Bildschirmgröße: Der Schatten des Spotlights dunkelt alles ab. Als eigene feste Ebene wäre er auf dem iPhone rund 10000 px groß, und das Drehen bliebe hängen */
 #tour{padding:0 var(--sar) 0 var(--sal);position:fixed;inset:0;overflow:hidden;z-index:3000;pointer-events:none}
 .tr-b{position:absolute;pointer-events:auto;touch-action:none;background:transparent}
@@ -642,7 +654,7 @@ body.touring #toast{z-index:3600}
 @keyframes legR{0%,100%{transform:rotate(0)}50%{transform:rotate(38deg)}}
 
 /* ============================== Weniger Bewegung ============================== */
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active,.press,#dock.min{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active,.press{transform:none}}
 /* Küchenmodus: der gemeinsame Start wächst mit */
 .kmode .stp{font-size:18px;line-height:24px}
 .kmode .zbox .tx p{font-size:22px;line-height:29px}
@@ -834,8 +846,8 @@ body.insetup #toast{z-index:60;bottom:110px}
     <div class="dbig"><h2 tabindex="-1">Einstellungen</h2></div>
     <div id="setBody"></div>
   </section>
-  <div id="tmR" class="glass" hidden></div>
-  <div id="dock" class="glass"><div id="tbar"></div><div class="dk"><nav class="days" aria-label="Tag wählen"></nav><nav class="bnav off" aria-label="Zwischen Blöcken wechseln"><div class="sl" aria-hidden="true"></div><button class="pv" data-act="navgo" data-dir="-1"></button><button class="nx" data-act="navgo" data-dir="1"></button></nav></div></div>
+  <div id="tmR" class="glass" hidden><button class="kl" data-act="gross"></button></div>
+  <div id="dock" class="glass"><button class="kl" data-act="gross"></button><div id="tbar"></div><div class="dk"><nav class="days" aria-label="Tag wählen"></nav><nav class="bnav off" aria-label="Zwischen Blöcken wechseln"><div class="sl" aria-hidden="true"></div><button class="pv" data-act="navgo" data-dir="-1"></button><button class="nx" data-act="navgo" data-dir="1"></button></nav></div></div>
   <button id="tmBtn" class="glass" data-act="tmneu" aria-haspopup="dialog" aria-label="Eigenen Timer stellen"></button>
   <div id="tmz" role="dialog" aria-label="Timer stellen" hidden></div>
   <div id="cmenu" class="pop glass" role="menu" hidden></div>
@@ -1537,7 +1549,44 @@ function tbHeim(re,tm){
   if(w>frei){const n=zeilen(frei),C=[];M.forEach((x,i)=>{let s=-4;for(let j=i;j<M.length;j++){s+=M[j];if(s<=frei)C.push(s);}});C.sort((x,y)=>x-y);w=C.find(c=>c>=Math.max(...M)-4&&zeilen(c)<=n)||frei;}
   b.style.cssText='width:'+Math.ceil(w)+'px';const dw=cw-Math.ceil(w)-pad-10;if(dw<cl)B.style.setProperty('--dw',Math.floor(dw)+'px');
 }
+/* ---------- Kleine Leiste beim Runterscrollen ---------- */
+let KLEIN=false,KKEY='',KE=null,KL=0,VONSELBST=[0,0];
+const kleinGeht=()=>!TOUR&&!SU&&!KO.an&&!PGS&&!PGB&&!SH.busy&&!BS&&!DRA&&!ST.timers.some(t=>t.fired)&&$('tmz').hidden&&!$('dock').classList.contains('hide')&&!(isWide()&&ui.tab==='set');
+function kleinText(){
+  const d=$('dock'),re=document.body.classList.contains('tmr'),L=ST.timers.slice().sort((a,b)=>a.end-b.end),n=innerWidth<700?2:4,nav=qs('.bnav:not(.off) .lb[data-k="0"]'),t=qs('.dtab.on');
+  const lab=d.classList.contains('solo')?(L.length?'':'<span class="k-l">Uhr-App</span>'):'<span class="k-l">'+(nav?esc(nav.textContent):t?esc(t.querySelector('small').textContent+' '+t.querySelector('b').textContent):'')+'</span>';
+  const zwei=!re&&!!lab&&!!L.length&&innerHeight>500;
+  const tim=!L.length?'':'<span class="k-z">'+L.slice(0,n).map(x=>'<span class="k-t"><b>'+fmtT(x.end-Date.now())+'</b> '+esc(x.label)+'</span>').join('')+(L.length>n?'<span class="k-m">+'+(L.length-n)+'</span>':'')+'</span>',sr='<span class="sr">Leiste vergrößern</span>';
+  d.querySelector('.kl').classList.toggle('zwei',zwei);
+  [[d,re?lab:zwei?tim+lab:lab+tim],[$('tmR'),re?tim:'']].forEach(([e,h])=>{const k=e.querySelector('.kl');if(k._h!==h){k._h=h;k.innerHTML=h+sr;}});
+}
+function klein(on,sofort){
+  on=on&&kleinGeht();if(on===KLEIN)return;
+  const E=[$('dock'),$('tmR')].filter(e=>!e.hidden&&!e.classList.contains('hide')),bew=!sofort&&!reduceMotion()&&!!document.body.animate,A=E.map(e=>e.getBoundingClientRect());
+  KLEIN=on;if(on)kleinText();document.body.classList.toggle('klein',on);if(!bew)return;
+  E.forEach((e,i)=>{
+    const a=A[i],b=e.getBoundingClientRect(),o={duration:SP_PAGE.duration*.8,easing:SP_PAGE.easing},m=r=>Object.assign({width:r.width+'px',height:r.height+'px',maxWidth:'none'},e.id==='dock'?{left:r.left+'px',right:'auto',margin:'0',transform:'none'}:{});
+    e.animate([m(a),m(b)],o);
+    /* Nur der Inhalt blendet ein, nie die Fläche selbst (doppelter Schatten in Safari) */
+    e.querySelectorAll(on?'.kl>span':'.tm-row>*,.dk>:not(.off)').forEach(x=>x.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],o));
+  });
+}
+/* Richtung statt Position: erst nach ein paar Punkten in eine Richtung, und das Nachfedern am Ende zählt nicht */
+document.addEventListener('scroll',ev=>{
+  const w=isWide(),e=ev.target===document?document.scrollingElement:ev.target;
+  if(!e||!(ev.target===document?!w&&!covered():w?e.classList.contains('col-l')||e.classList.contains('col-r'):e.id==='sheet'||e.id==='setView'))return;
+  const max=e.scrollHeight-e.clientHeight,y=Math.max(0,Math.min(max,e.scrollTop));
+  /* Springt die App selbst (Tipp auf heute), bleibt die Leiste, damit der zweite Tipp trifft */
+  if(e!==KE||Date.now()<VONSELBST[1]&&LT<=VONSELBST[0]+50){KE=e;KL=y;return;}
+  if(y<40){KL=y;klein(false);return;}
+  if(KLEIN){KL=Math.max(KL,y);if(y<KL-10){KL=y;klein(false);}}else{KL=Math.min(KL,y);if(y>KL+14&&y<max-4){KL=y;klein(true);}}
+},{passive:true,capture:true});
 function drawDock(){
+  const kk=[ui.tab,ui.open,ui.day,KO.an,!!SU,!!TOUR,isWide()].join();if(kk!==KKEY||KLEIN&&!kleinGeht()){KKEY=kk;klein(false,true);}
+  /* Der Platz unter dem Inhalt bleibt, wie ihn die große Leiste braucht, sonst springt beim Scrollen das Seitenende */
+  if(KLEIN){document.body.classList.remove('klein');dockZeichnen();kleinText();document.body.classList.add('klein');}else dockZeichnen();
+}
+function dockZeichnen(){
   const d=$('dock'),dy=qs('.days'),bn=qs('.bnav'),id=ui.open,tm=tmDa();
   const page=!isWide()&&!!id,nav=page&&!SPAGE(id)?navAt(ui.day,id):null;
   const vorn=!!SU||KO.an,re=isWide()&&!vorn;tbHeim(re,tm);
@@ -1555,7 +1604,6 @@ function drawDock(){
   const kl=vorn&&ST.timers.some(t=>t.fired),kn=!vorn&&(ui.tab==='day'||isWide());document.body.classList.toggle('vorn',vorn);$('tmBtn').classList.toggle('hide',!kn);
   const zus=tm&&!!mode&&!vorn&&kn&&!re;document.body.classList.toggle('tmzus',zus);d.classList.toggle('voll',zus||!kn||re);
   d.classList.toggle('solo',vorn||(!mode&&tm));if(!re)tbQuer(d,zus);d.classList.toggle('hide',vorn?!kl:!mode&&!tm);
-  if(mode!=='days'||tm)d.classList.remove('min');
   document.documentElement.style.setProperty('--dh',Math.max(mode||tm?d.offsetHeight:kn?$('tmBtn').offsetHeight:0,re&&tm?$('tmR').offsetHeight:0)+'px');
 }
 
@@ -1574,7 +1622,7 @@ function pgBegin(dir,target){
   let nb=null,shade=null;
   if(valid){nb=mkPanel(tg);nb.classList.add('nb');nb.style.top=s+'px';nb.style.transform='translateX('+dir*W+'px)';pager.appendChild(nb);}
   else{shade=document.createElement('div');shade.className='shade '+(dir>0?'r':'l');shade.style.top=s+'px';pager.appendChild(shade);}
-  moving(true);$('dock').classList.remove('min');
+  moving(true);
   PGS={dir:dir,tg:tg,valid:valid,cur:cur,nb:nb,shade:shade,W:W,s:s,m:0,pager:pager};
   return PGS;
 }
@@ -1665,7 +1713,7 @@ const vpSetz=w=>{const m=qs('meta[name=viewport]');if(m)m.content=w?VPM.replace(
 function drehStart(){
   const m=$('main'),v=$('dayView'),b=document.body.classList,k=document.createElement('i');
   if(DRA){clearTimeout(DRA.ende);DRA.k.remove();DRA.aus=true;drehLog(DRA,'abgebrochen');}
-  const a=DRA={t:performance.now(),z:ui.tab+'|'+ui.open+'|'+KO.an+'|'+!!SU,m:DRA?DRA.m:m.style.visibility,v:DRA?DRA.v:v.style.visibility,c:DRA?DRA.c:b.contains('covered'),k:k,o:window.orientation||0,wo:KO.an?'Zeiten und Rollen':ui.tab==='set'?'Einstellungen':ui.open?'Block':'Tagesplan',r:TOUR?(TOUR.steps[TOUR.i]||{}).id||'?':'',n:0,p:0,l:performance.now(),L:[]};
+  const a=DRA={t:performance.now(),z:ui.tab+'|'+ui.open+'|'+KO.an+'|'+!!SU,m:DRA?DRA.m:m.style.visibility,v:DRA?DRA.v:v.style.visibility,c:DRA?DRA.c:b.contains('covered'),k:k,o:window.orientation||0,wo:KO.an?'Zeiten und Rollen':ui.tab==='set'?'Einstellungen':ui.open?'Block':'Tagesplan',r:TOUR?(TOUR.steps[TOUR.i]||{}).id||'?':'',n:0,p:0,l:performance.now(),L:[],E:[]};
   if(VPFEST)vpSetz(0);
   m.style.visibility='';v.style.visibility='';b.remove('covered');
   k.className='drehk';document.body.appendChild(k);
@@ -1682,15 +1730,15 @@ function drehFertig(){
     setTimeout(()=>drehLog(a,''),700);
   },1100);
 }
-const vpMass=()=>{const d=document.documentElement,v=window.visualViewport;return d.clientWidth+' × '+d.clientHeight+' (Fenster '+innerWidth+' × '+innerHeight+', oben '+Math.round(window.scrollY)+(v?'/'+Math.round(v.offsetTop):'')+')';};
+const vpMass=()=>{const d=document.documentElement,v=window.visualViewport;return d.clientWidth+' × '+d.clientHeight+' (Fenster '+innerWidth+' × '+innerHeight+', oben '+Math.round(window.scrollY)+(v?'/'+Math.round(v.offsetTop):'')+', '+(window.orientation||0)+'°)';};
 function drehLog(a,zus){
   if(!alsApp()||a.geloggt)return;a.geloggt=true;
-  DRLOG.unshift(a.o+'°, '+a.wo+(zus?', '+zus+' nach '+((performance.now()-a.t)/1000).toFixed(1).replace('.',',')+' s':'')+', '+Math.round(1000*a.n/Math.max(1,a.l-a.t))+' Bilder je s, längste Pause '+(a.p/1000).toFixed(1).replace('.',',')+' s'+(a.vp?', Breite neu gesetzt':'')+(a.r?', Rundgang „'+a.r+'“'+(TOUR?tMass():''):'')+'. Nach '+a.L.join('; '));
+  DRLOG.unshift(a.o+'°, '+a.wo+(zus?', '+zus+' nach '+((performance.now()-a.t)/1000).toFixed(1).replace('.',',')+' s':'')+', '+Math.round(1000*a.n/Math.max(1,a.l-a.t))+' Bilder je s, längste Pause '+(a.p/1000).toFixed(1).replace('.',',')+' s'+(a.vp?', Breite neu gesetzt':'')+(a.r?', Rundgang „'+a.r+'“'+(TOUR?tMass():''):'')+'. Nach '+a.L.join('; ')+'. Meldungen: '+a.E.join(', '));
   DRLOG.length=Math.min(6,DRLOG.length);try{sessionStorage.setItem('wichtel.dreh',JSON.stringify(DRLOG));}catch(e){}drehZeig();
 }
 function drehZeig(){const e=$('drehD');if(e)e.innerHTML=DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>';}
 /* Neu aufteilen: Leiste, Zeiten und Rollen, Spalten, Rundgang */
-function umbau(gedreht){if(!PGS&&!BS)drawDock();breiteNeu();KO.umbau();if(TOUR)tDrehEnde(gedreht);}
+function umbau(gedreht){klein(false,true);if(!PGS&&!BS)drawDock();breiteNeu();KO.umbau();if(TOUR)tDrehEnde(gedreht);}
 /* Behält iOS die alte Seitenbreite, wird sie fest gesetzt, bis wieder gedreht wird */
 function vpPruef(n){
   const q=Math.abs(window.orientation||0)===90,w=(q?Math.max:Math.min)(screen.width,screen.height),falsch=()=>Math.abs(document.documentElement.clientWidth-w)>=3;
@@ -1699,6 +1747,7 @@ function vpPruef(n){
 }
 function drehEreignis(e){
   LT=Date.now()+900;const o=window.orientation,c=o!==undefined&&/iPhone/.test(navigator.userAgent)&&alsApp()?o!==DRO:innerWidth!==DRW||e.type==='orientationchange';DRW=innerWidth;DRO=o;if(c&&!(DRA&&performance.now()-DRA.t<250))drehStart();
+  if(DRA&&DRA.E.length<9)DRA.E.push((e.type==='resize'?'Größe':'Lage')+' '+Math.round(performance.now()-DRA.t)+' ms '+innerWidth+' '+(o||0)+'°');
   clearTimeout(DRT);DRT=setTimeout(drehFertig,DRA&&!DRA.aus?380:120);
 }
 ['resize','orientationchange'].forEach(n=>window.addEventListener(n,drehEreignis));
@@ -2084,17 +2133,17 @@ const tmHtml=t=>t.uhr?uhrHtml(t):t.fired?
 /* Jede Zeile bleibt bestehen; im Takt ändert sich nur der Text des Countdowns */
 let HATTE=false;
 function drawTimers(){
-  const el=$('tbar');let ch=false;
+  const el=$('tbar');let ch=false,neu=false;
   if(document.body.classList.toggle('hastimer',tmDa())!==HATTE){HATTE=!HATTE;ch=true;}
   const alle=ST.timers.concat(ST.uhr.map(u=>Object.assign({uhr:1},u)));
   [...el.children].forEach(r=>{if(!alle.some(t=>t.id===r.dataset.row)){r.remove();ch=true;}});
   alle.forEach(t=>{
     const k=t.uhr?'u':t.fired?'f':'r';let r=[...el.children].find(x=>x.dataset.row===t.id);
-    if(!r){r=document.createElement('div');r.dataset.row=t.id;r.className='tm-row in'+(t.uhr?' uhr':'');el.appendChild(r);}
-    if(r.dataset.k!==k){r.dataset.k=k;r.innerHTML=tmHtml(t);r.classList.toggle('fin',!!t.fired);if(t.fired){r.classList.remove('in');r.setAttribute('role','alert');}else r.removeAttribute('role');ch=true;}
+    if(!r){r=document.createElement('div');r.dataset.row=t.id;r.className='tm-row in'+(t.uhr?' uhr':'');el.appendChild(r);neu=true;}
+    if(r.dataset.k!==k){r.dataset.k=k;r.innerHTML=tmHtml(t);r.classList.toggle('fin',!!t.fired);if(t.fired){neu=true;r.classList.remove('in');r.setAttribute('role','alert');}else r.removeAttribute('role');ch=true;}
     if(!t.fired&&!t.uhr){const b=r.querySelector('b'),x=fmtT(t.end-Date.now());if(b.textContent!==x)b.textContent=x;}
   });
-  if(ch)drawDock();
+  if(neu)klein(false);if(ch)drawDock();else if(KLEIN)kleinText();
 }
 /* Im Takt des Tons schwingt die Glocke aus, das Dock pulst einmal kurz; die Knöpfe bleiben dabei ruhig genug zum Treffen */
 function ringAnim(){
@@ -2284,7 +2333,7 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 /* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
    Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const VERSION='2.5.2',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const VERSION='2.5.4',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
 /* Andere Geräte: einmal darauf hinweisen, dass die App für iPhone und iPad gebaut ist */
 const FREMD=!IOS&&NETZ&&(()=>{try{return !localStorage.getItem(FKEY);}catch(e){return true;}})();
 const GATE=IOS&&!isStandalone()&&NETZ||FREMD;
@@ -2774,8 +2823,8 @@ function renderDay(){
   }
   drawDock();drawMini();restoreDetails();applyK();
 }
-/* Alles, was am Scrollen hängt, ändert nur opacity/transform: Kopfverlauf, Kurzfassung oben links, Blocktitel, Dockgröße */
-let kQ=false,LY=0;
+/* Alles, was am Scrollen hängt, ändert nur opacity/transform: Kopfverlauf, Kurzfassung oben links, Blocktitel */
+let kQ=false;
 const topLine=()=>qs('.top').getBoundingClientRect().bottom;
 function updateK(){
   if(kQ)return;kQ=true;
@@ -2797,12 +2846,6 @@ function applyK(){
   const line=topLine(),h=qs('#pager .panel:not(.nb) .dayhead h2'),n=qs('#pager .panel:not(.nb) .nowcard');
   const outH=h&&h.getBoundingClientRect().bottom<line+4,outN=n&&n.getBoundingClientRect().bottom<line+12&&mini.querySelector('.m-n');
   mini.className=outN?'n':outH?'d':'';
-  const d=$('dock');
-  if(!isWide()&&!ST.kmode&&!ST.timers.length&&!PGS){
-    const max=document.documentElement.scrollHeight-window.innerHeight;
-    if(y<60||y<LY-6)d.classList.remove('min');else if(y>LY+6&&y<max-4)d.classList.add('min');
-  }else d.classList.remove('min');
-  if(Math.abs(y-LY)>6||y<60)LY=y;
 }
 window.addEventListener('scroll',updateK,{passive:true});
 document.addEventListener('scroll',e=>{const c=e.target&&e.target.classList;if(c&&(c.contains('col-l')||c.contains('col-r'))||(e.target&&(e.target.id==='sheet'||e.target.id==='setView')))updateK();},true);
@@ -2841,7 +2884,7 @@ function bez(x1,y1,x2,y2){
 const EASEIO=bez(.42,0,.58,1);
 function animScroll(el,to){
   const from=el.scrollTop,d=to-from;if(Math.abs(d)<2)return;
-  const ms=Math.min(1000,Math.max(380,Math.abs(d)*.8)),t0=performance.now();
+  const ms=Math.min(1000,Math.max(380,Math.abs(d)*.8)),t0=performance.now();VONSELBST=[Date.now(),Date.now()+ms+150];
   if(el.sca)el.sca.stop=true;
   const me={stop:false};el.sca=me;
   const stop=()=>{if(performance.now()-t0>200)me.stop=true;};
@@ -2887,7 +2930,7 @@ function viewSettings(){
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
   if(alsApp())h+='<div class="card"><details class="dev" style="border:0"><summary>Diagnose: Drehen</summary><ul class="note" id="drehD" style="padding-left:18px;margin:6px 0 12px">'+(DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>')+'</ul></details></div>';
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 23.12., 21 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 23.12., 22 Uhr</p></div>';
   return h;
 }
 
@@ -4084,6 +4127,7 @@ document.addEventListener('click',async e=>{
   else if(a==='tmnok'){tzNameZu(true);}
   else if(a==='sctest'){scTest();}
   else if(a==='uhrweg'){ST.uhr=ST.uhr.filter(u=>u.id!==el.dataset.id);saveState();drawTimers();}
+  else if(a==='gross')klein(false);
   else if(a==='trotzdem')trotzdem();
   else if(a==='gatecopy'){try{await navigator.clipboard.writeText(location.href);el.textContent='Kopiert';}catch(e){el.textContent=location.href;}}
   else if(a==='dismissNotice'){ST.notice=null;saveState();render();}
@@ -4299,7 +4343,7 @@ function startTour(){
   d.innerHTML='<div class="tr-b"></div><div class="tr-b"></div><div class="tr-b"></div><div class="tr-b"></div><div class="tr-hole none"></div><div class="tr-card"><div class="tr-n"></div><h3></h3><p></p><div class="tr-bar"><i></i></div><div class="tr-btns"><button class="skip" data-tr="skip">Überspringen</button><span style="flex:1"></span><button class="btn ghost" data-tr="back">Zurück</button><button class="btn" data-tr="next">Weiter</button></div></div>';
   d.querySelector('.tr-card').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;e.stopPropagation();unlockAudio();const k=b.dataset.tr;if(k==='next')tGo(TOUR.i+1,1);else if(k==='back')tGo(TOUR.i-1,-1);else endTour();});
   ['touchmove','wheel'].forEach(ev=>d.addEventListener(ev,e=>{if(!e.target.closest('.tr-card'))e.preventDefault();},{passive:false}));
-  document.body.appendChild(d);document.body.classList.add('touring');$('konf').classList.add('tour');
+  klein(false,true);document.body.appendChild(d);document.body.classList.add('touring');$('konf').classList.add('tour');
   tBlock(d,innerWidth/2,innerHeight/2,innerWidth/2,innerHeight/2);
   tGo(0,1);requestAnimationFrame(tLoop);
 }
@@ -4316,7 +4360,10 @@ function tFrei(el){
 }
 /* Ziel ins Bild holen und Platz für die Karte schaffen */
 function tBlick(s,el){
-  if(!el||s.noscroll)return;el.scrollIntoView({block:'center',inline:'nearest'});
+  if(!el||s.noscroll)return;
+  /* In Einstellungen und Block nur die Fläche selbst scrollen. scrollIntoView schiebt auf dem iPhone auch die verdeckte Seite dahinter */
+  const sc=el.closest('#setView,#sheet,.col-l,.col-r');
+  if(sc){const r=el.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollTop+=r.top-q.top-(q.height-r.height)/2;}else el.scrollIntoView({block:'center',inline:'nearest'});
   const dk=$('dock');if(!isWide()&&!dk.classList.contains('hide')&&!dk.contains(el)){const ra=el.getBoundingClientRect(),rb=dk.getBoundingClientRect();if(ra.bottom>rb.top-8&&ra.top<rb.bottom){const ds=ui.tab==='day'&&ui.open?$('sheet'):ui.tab==='set'?$('setView'):document.scrollingElement;ds.scrollTop+=ra.bottom-rb.top+16;}}
   tFrei(el);
 }
@@ -4501,8 +4548,8 @@ function endTour(){
 /* Drehen: Schritte neu bestimmen und den aktuellen neu aufbauen. Die Tastatur ändert nur die Höhe, dann reicht es, die Karte zu verschieben */
 /* Beim Drehen ruht der Rundgang, siehe drehStart. Danach steht das Spotlight sofort am Ziel, ohne Anflug */
 const tMass=()=>{const f=q=>{const r=qs(q).getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join(' ');};return ' (Schritt „'+(TOUR.steps[TOUR.i]||{}).id+'“, Spotlight '+f('.tr-hole')+', Karte '+f('.tr-card')+(TOUR.hold?', wartet noch':'')+')';};
-function tDrehStart(){TOUR.dreh=true;const r=$('tour');if(r)r.classList.add('dreht');}
-function tDrehEnde(gedreht){TOUR.dreh=false;const r=$('tour');if(r)r.classList.remove('dreht');if(gedreht){TOUR.shown=false;tGo(tFilter(),1);}else tPlace(true);}
+function tDrehStart(){TOUR.dreh=true;const r=$('tour');if(r)r.classList.add('dreht');if(ui.tab==='set'&&!KO.an){if(document.activeElement&&r&&r.contains(document.activeElement))document.activeElement.blur();if(r)r.classList.add('fort');document.body.classList.remove('touring');}}
+function tDrehEnde(gedreht){TOUR.dreh=false;const r=$('tour');if(r)r.classList.remove('dreht','fort');document.body.classList.add('touring');if(gedreht){TOUR.shown=false;tGo(tFilter(),1);}else tPlace(true);}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ASK){ASK(false);return;}if($('tmz').classList.contains('tippt')){tzNameZu(false);return;}if(!$('tmz').hidden&&!TOUR){tzZu();return;}if(TOUR||KO.an)return;if(!$('pmenu').hidden||!$('cmenu').hidden)closePops();else if(ui.tab==='set')closeSettings();else if(ui.open&&!isWide())closeBlock();});
 document.addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape')endTour();});
 function maybeTour(){
