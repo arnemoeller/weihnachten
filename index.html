@@ -102,6 +102,7 @@ body.covered #mini{display:none}
 .pop .pm-h{font-size:13px;font-weight:600;padding:8px 12px 4px}
 .pop button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 12px;border-radius:20px;font-weight:500}
 .pop button.on{background:var(--sel)}
+.pop .lang{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop button i{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums}
 .pop button[disabled]{opacity:.5;pointer-events:none}
 .pop p{font-size:13px;padding:2px 12px 8px;max-width:270px}
@@ -175,13 +176,16 @@ body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
 .tm-row b{flex:none;margin-right:4px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .tm-row .tl2{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tm-l{display:contents}
+/* Stiller Hinweis: Timer läuft in der Uhr-App */
+.tm-row.uhr{height:auto;min-height:48px;padding:2px 2px 2px 16px}.uh{flex:1;min-width:0;line-height:1.2}.tm-row.uhr b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;hyphens:manual;-webkit-hyphens:manual;margin:0;font-size:14px;font-weight:600}.uh small{display:block;font-size:12.5px;color:var(--sec)}.tm-row.uhr button{min-width:44px;width:44px;height:44px;background:none}
+.quer .tm-row.uhr,#tmR .tm-row.uhr{max-width:270px}.quer .tm-row.uhr{align-self:center}
 .quer .tm-l,.solo:not(.voll) .tm-l{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}.quer .tm-l .tl2,.solo:not(.voll) .tm-l .tl2{flex:none}
 .tm-row.fin .tm-x b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* iPhone quer: Timer und Leiste in einer Zeile. Reicht die Breite nicht, liegen die Timer nebeneinander darüber */
 #dock.quer #tbar{flex-direction:row;max-height:none}
 .zeile{display:flex;align-items:center;gap:6px}#dock.zeile #tbar{flex:none;margin:0!important}.zeile .dk{flex:1;min-width:0}
-.zeile .tm-row{flex:none}.zeile .tm-l,.zeile .tm-x{width:max-content;max-width:120px;margin-right:6px}.zeile .tm-row:not(:only-child) [data-d="-1"]{display:none}
-.reihe #tbar{overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.reihe .tm-row{flex:1 0 auto}.reihe .tm-row.fin{order:-1}.reihe .tm-x{flex:1 0 auto}.reihe .tm-l{flex:1 0 auto;max-width:150px;margin-right:6px}.reihe #tbar:has(>:nth-child(3)) [data-d="-1"]{display:none}
+.zeile .tm-row{flex:none}.zeile .tm-l,.zeile .tm-x{width:max-content;max-width:120px;margin-right:6px}.zeile #tbar:has(.tm-row:not(.uhr)~.tm-row:not(.uhr)) [data-d="-1"]{display:none}
+.reihe #tbar{overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.reihe .tm-row{flex:1 0 auto}.reihe .tm-row.fin{order:-1}.reihe .tm-x{flex:1 0 auto}.reihe .tm-l{flex:1 0 auto;max-width:150px;margin-right:6px}.reihe #tbar:has(.tm-row:not(.uhr)~.tm-row:not(.uhr)~.tm-row:not(.uhr)) [data-d="-1"]{display:none}
 .zeile .bnav .lb{font-size:min(15px,5.8cqw)}.kmode .zeile .bnav .lb{font-size:min(17px,5.8cqw)}
 .tm-row button{flex:none;min-width:46px;height:44px;border-radius:22px;background:var(--sel);display:grid;place-items:center;font-size:15px;font-weight:600}
 .tm-row.fin{background:var(--kit);color:var(--onkit);margin-bottom:0}
@@ -460,18 +464,20 @@ ol.steps li{margin:6px 0}
   .col-r .dbar .acts{padding:0}
   .col-r .dbar .hb{min-width:44px}
   body{min-height:calc(100dvh + 2px)}
-  .top{left:var(--ox);right:auto;width:var(--cl)}
+  /* Datum links über dem Tagesplan, Knöpfe rechts über dem Block. Der Kalender-Knopf des Blocks steckt hier im Menü (drawCMenu) */
+  .top{left:var(--ox);right:calc(var(--ox) + 14px);width:auto}#mini{max-width:var(--cl)}.top>.acts{margin-left:auto}.top>.acts,.top>.me{position:relative;top:6px}
+  .col-l .panel{padding-top:calc(var(--sat) + 18px)}
+  .col-r .dbar .acts{display:none}.col-r .dbar .dbt{margin-right:206px}.col-r .detail{min-height:calc(var(--sat) + 90px)}
   #edge{left:calc(var(--ox) - 8px);right:auto;width:calc(var(--cl) + 16px)}
   :root{--dw:var(--cl);--dl:var(--ox)}
-  .pop{right:auto;left:calc(var(--ox) + var(--cl) - 270px)}
+  .pop{right:calc(var(--ox) + 14px);left:auto;top:calc(var(--sat) + 64px);max-width:340px}
   #setView{left:calc(50vw - 320px);right:auto;width:640px;top:max(28px,6vh);bottom:max(28px,6vh);border-radius:var(--R)}
   #setBody{padding-bottom:24px}
   body.set #dock,body.set #tmBtn{z-index:6}
   /* Timer und Knopf rechts unten, siehe tbHeim */
-  #tmBtn{left:auto;right:calc(var(--ox) + 10px)}#tmz{left:auto;right:calc(var(--ox) + 10px);margin-left:0}
-  #tmR{position:fixed;z-index:12;right:calc(var(--ox) + 10px);bottom:var(--db);padding:4px calc(var(--tb) - 2px) 4px 4px;border-radius:calc(var(--row)/2 + 4px);max-width:calc(var(--cw) - var(--cl) - 30px)}#tmR[hidden]{display:none}
-  #tmR #tbar{flex-flow:row wrap-reverse;justify-content:flex-end}#tmR .tm-row{flex:none}#tmR .tm-l,#tmR .tm-x{flex:none;display:flex;flex-direction:column;line-height:1.1;width:max-content;min-width:64px;max-width:150px;margin-right:6px}#tmR .tl2{flex:none}#tmR .tm-row.fin{order:-1}
-  .tmweit{--dw:290px}.tmweit #tmR{max-width:calc(var(--cw) - var(--dw) - 18px)}.tmeng #tmR .tm-row:not(.fin) [data-d="-1"]{display:none}
+  #tmBtn{left:auto;right:var(--ox)}#tmz{left:auto;right:var(--ox);margin-left:0}
+  #tmR{position:fixed;z-index:12;right:var(--ox);bottom:var(--db);padding:4px calc(var(--tb) - 6px) 4px 4px;border-radius:calc(var(--row)/2 + 4px)}#tmR[hidden]{display:none}
+  #tmR #tbar{flex-flow:row wrap-reverse;justify-content:flex-end}#tmR .tm-row{flex:none}#tmR .tm-l,#tmR .tm-x{flex:none;display:flex;flex-direction:column;line-height:1.1;width:max-content;min-width:58px;max-width:130px;margin-right:2px}#tmR .tm-row{padding-left:14px;gap:5px}#tmR .tl2{flex:none}#tmR .tm-row.fin{order:-1}
   .tmrz #tmBtn{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}.tmrz #tmBtn::before,.tmrz #tmBtn::after{display:none}
   .col-r{padding-bottom:calc(var(--dh) + var(--db) + 20px)}
   body.set.hastimer #setView{bottom:calc(var(--dh) + var(--db) + 16px)}
@@ -514,7 +520,7 @@ body.kmode{--row:64px;font-size:20px}
 .kmode .tm-l{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}.kmode .tm-l .tl2{flex:none}
 .kmode .tm-row b{font-size:30px}
 .kmode .tm-row.fin b{font-size:22px}
-.kmode .tm-row .tl2{font-size:17px}
+.kmode .tm-row .tl2{font-size:17px}.kmode .tm-row.uhr b{font-size:17px}.kmode .uh small{font-size:15px}.kmode .tm-row.uhr button{min-width:50px;height:50px}.kmode #tmR .tm-row.uhr{max-width:320px}
 .kmode .tm-row button{min-width:58px;height:54px;border-radius:27px;font-size:18px}
 .kmode .tm-row.fin .okb{min-width:74px}
 .kmode .solo:not(.voll) [data-d="-1"],.kmode .solo:not(.voll) .bell{display:none}.kmode .solo:not(.voll) .tm-row.fin b{font-size:17px}.kmode .solo:not(.voll) .tm-row.fin button{min-width:54px}.kmode .solo:not(.voll) .tm-row.fin{padding-left:14px}
@@ -572,6 +578,7 @@ body.touring #sheet .detail,body.touring .col-r,body.touring .col-l{padding-bott
 @media (max-height:500px) and (orientation:landscape){.touring #tmz{left:auto;right:max(11px,var(--sar));margin-left:0}}
 @media (max-height:500px) and (orientation:landscape){.breit .tr-card{width:min(560px,calc(100vw - 24px));padding:14px 16px}.breit .tr-bar{margin-top:8px}.breit .tr-btns{margin-top:8px}}
 .tr-n{font-size:13px;font-weight:600;color:var(--sec)}
+.drehk{position:fixed;left:0;top:0;width:2px;height:2px;background:var(--bg);pointer-events:none;z-index:4001}
 .touring #toast{display:none}
 .tr-card.weg,.tippt .tr-card,.dreht .tr-card{visibility:hidden}.dreht .tr-hole{left:50%!important;top:50%!important;width:0!important;height:0!important;outline-color:transparent;transition:none}
 /* Schritt „Eine Ebene zurück“: der linke Rand bleibt frei für die Geste */
@@ -1271,7 +1278,7 @@ const okTl=t=>t===undefined||(!!t&&typeof t==='object'&&Object.keys(t).every(d=>
   &&(t[d].r===undefined||(Array.isArray(t[d].r)&&t[d].r.every(x=>Array.isArray(x)&&/^[a-z0-9]{1,16}$/.test(x[0])&&okZ(x[1],-600,2100)&&okZ(x[2],5,600)&&okZ(x[3],-1500,1500))))
   &&(t[d].o===undefined||(Array.isArray(t[d].o)&&t[d].o.every(x=>/^[a-z0-9|]{3,33}$/.test(x))))&&(t[d].c===undefined||/^[a-z0-9]{1,16}$/.test(t[d].c))));
 const okEig=e=>e===undefined||(Array.isArray(e)&&e.length<=60&&e.every(x=>Array.isArray(x)&&/^eig\d{1,4}$/.test(x[0])&&DAYS.includes(x[1])&&typeof x[2]==='string'&&x[2].length<=60&&okZ(x[3],0,1500)&&okZ(x[4],5,600)&&/^[0-3]{1,4}$/.test(String(x[5])))&&new Set(e.map(x=>x[0])).size===e.length);
-const defState=()=>({arr:ORIG_ARR,prepT:tMap({}),vkT:tMap({}),vk:defVk(),sh:{},out:{},stand:1,bf:clone(ORIG_BF),teaT:clone(ORIG_TEA),menu:clone(ORIG_MENU),person:null,v24:'basis',h24:'20:15',dinner:clone(ORIG_DINNER),tea:{24:true,25:true,26:true,27:true},assign:clone(ORIG),done:{},mix:false,kmode:false,sc:false,timers:[],notice:null});
+const defState=()=>({uhr:[],arr:ORIG_ARR,prepT:tMap({}),vkT:tMap({}),vk:defVk(),sh:{},out:{},stand:1,bf:clone(ORIG_BF),teaT:clone(ORIG_TEA),menu:clone(ORIG_MENU),person:null,v24:'basis',h24:'20:15',dinner:clone(ORIG_DINNER),tea:{24:true,25:true,26:true,27:true},assign:clone(ORIG),done:{},mix:false,kmode:false,sc:false,timers:[],notice:null});
 let ST=defState();
 function loadState(){
   try{
@@ -1294,6 +1301,9 @@ function loadState(){
 }
 function saveState(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 loadState();
+if(!Array.isArray(ST.uhr))ST.uhr=[];ST.uhr=ST.uhr.filter(u=>u&&u.id&&u.weg>Date.now()&&u.min>0);
+/* sc=2: Übergabe an die Uhr-App ist an und mit dem 1-Minuten-Test bestätigt. Ältere Einstellungen gelten nicht mehr, weil Wichtel dann nicht mehr selbst klingelt */
+if(ST.sc!==2)ST.sc=0;
 /* 23.12.: Grapefruits und Orangen statt Blutorangen, beides ist gekauft. Wer die Blutorangen schon eingetragen hatte, muss nichts nachtragen */
 if(ST.sh&&ST.sh.blut){delete ST.sh.blut;['grap','oran'].forEach(k=>{if(!ST.sh[k])ST.sh[k]=1;});saveState();}
 /* Der Fortschritt hängt an einer festen Kennung der Aufgabe statt an der Position; alte Einträge werden einmal umgezogen */
@@ -1508,17 +1518,23 @@ function navMove(f,dir,tr){
 function tbQuer(d,zus){
   const b=$('tbar'),q=zus&&innerHeight<=500&&innerWidth>innerHeight;d.classList.remove('reihe');d.classList.toggle('quer',q);d.classList.toggle('zeile',q);
   if(q&&d.clientWidth-b.offsetWidth-$('tmBtn').offsetWidth<240){d.classList.remove('zeile');d.classList.add('reihe');}
-  b.classList.toggle('viel',!q&&ST.timers.length*($('tmBtn').offsetHeight-4)>innerHeight*.45);
+  b.classList.toggle('viel',!q&&b.children.length*($('tmBtn').offsetHeight-4)>innerHeight*.45);
 }
-/* iPad quer: Die Timer stehen rechts unten neben dem Knopf. Reicht die rechte Spalte nicht, entfällt −1, dann wird die Tagesleiste schmaler und die Timer nehmen die ganze Breite */
+/* iPad quer: Die Timer stehen rechts unten neben dem Knopf, die Fläche ist nur so breit wie ihre längste Zeile.
+   Erst wenn sie an die Tagesleiste stößt, wird diese schmaler, danach kommt eine zweite Zeile dazu */
 function tbHeim(re,tm){
-  const b=$('tbar'),r=$('tmR'),d=$('dock'),B=document.body.classList;
-  if(re&&b.parentNode!==r){r.appendChild(b);b.classList.remove('viel');d.classList.remove('quer','zeile','reihe');}else if(!re&&b.parentNode!==d)d.insertBefore(b,d.firstChild);
-  r.hidden=!re||!tm;B.toggle('tmr',re);B.toggle('tmrz',re&&tm);B.remove('tmeng','tmweit','tmum');
-  if(re&&tm){const zu=()=>[...b.children].reduce((n,x)=>n+x.offsetWidth+4,-4)>b.clientWidth+1||(b.lastChild.offsetTop!==b.firstChild.offsetTop);if(zu()){B.add('tmeng');if(zu()){B.add('tmweit');if(zu())B.add('tmum');}}}
+  const b=$('tbar'),r=$('tmR'),d=$('dock'),B=document.body;
+  if(re&&b.parentNode!==r){r.appendChild(b);b.classList.remove('viel');d.classList.remove('quer','zeile','reihe');}else if(!re&&b.parentNode!==d){d.insertBefore(b,d.firstChild);b.style.cssText='';}
+  r.hidden=!re||!tm;B.classList.toggle('tmr',re);B.classList.toggle('tmrz',re&&tm);B.style.removeProperty('--dw');
+  if(!re||!tm)return;
+  b.style.cssText='flex-wrap:nowrap;width:max-content';
+  const sp=qs('.split'),l=qs('.col-l'),cw=sp?sp.clientWidth:innerWidth-32,cl=d.offsetWidth,pad=r.offsetWidth-b.offsetWidth,M=[...b.children].sort((x,y)=>y.classList.contains('fin')-x.classList.contains('fin')).map(x=>Math.ceil(x.getBoundingClientRect().width)+4),frei=cw-(ST.kmode?290:260)-10-pad;
+  const zeilen=w=>{let n=1,s=-4;M.forEach(x=>{if(s+x>w&&s>0){n++;s=-4;}s+=x;});return n;};let w=M.reduce((x,y)=>x+y,-4);
+  if(w>frei){const n=zeilen(frei),C=[];M.forEach((x,i)=>{let s=-4;for(let j=i;j<M.length;j++){s+=M[j];if(s<=frei)C.push(s);}});C.sort((x,y)=>x-y);w=C.find(c=>c>=Math.max(...M)-4&&zeilen(c)<=n)||frei;}
+  b.style.cssText='width:'+Math.ceil(w)+'px';const dw=cw-Math.ceil(w)-pad-10;if(dw<cl)B.style.setProperty('--dw',Math.floor(dw)+'px');
 }
 function drawDock(){
-  const d=$('dock'),dy=qs('.days'),bn=qs('.bnav'),id=ui.open,tm=ST.timers.length>0;
+  const d=$('dock'),dy=qs('.days'),bn=qs('.bnav'),id=ui.open,tm=tmDa();
   const page=!isWide()&&!!id,nav=page&&!SPAGE(id)?navAt(ui.day,id):null;
   const vorn=!!SU||KO.an,re=isWide()&&!vorn;tbHeim(re,tm);
   const mode=ui.tab==='set'&&!isWide()?'':page?(nav?'nav':''):'days';
@@ -1634,16 +1650,46 @@ const dimMax=()=>parseFloat(getComputedStyle(document.documentElement).getProper
 let LT=0,HY=0,TTH=null;
 ['touchstart','touchmove','touchend','wheel','keydown'].forEach(n=>document.addEventListener(n,()=>{LT=Date.now();},{passive:true,capture:true}));
 /* Beim Drehen ändert sich die Seitenhöhe und damit die Scrollposition: das ist kein Tipp auf die Statusleiste */
-/* Nach schnellem Hin- und Zurückdrehen behält iOS in der Home-Bildschirm-App manchmal die alte Seitenbreite. Dann wird der viewport neu gesetzt */
-let VPT=null;
-function vpPruef(n){
-  const q=Math.abs(window.orientation||0)===90,w=(q?Math.max:Math.min)(screen.width,screen.height),m=qs('meta[name=viewport]');
-  if(!/iPhone/.test(navigator.userAgent)||window.orientation===undefined||!m||document.hidden||Math.abs(document.documentElement.clientWidth-w)<3)return true;
-  const c='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',y=window.scrollY;
-  m.content=c.replace('device-width',w);setTimeout(()=>{m.content=c;window.scrollTo(0,y+1);window.scrollTo(0,y);window.dispatchEvent(new Event('resize'));if(n>0)VPT=setTimeout(()=>vpPruef(n-1),350);},60);return false;
+/* ---------- Drehen und Fenstergröße ----------
+   Solange iOS dreht, rechnet und zeichnet die App nichts um; die Stile passen sich allein an. Erst wenn Ruhe ist, wird einmal neu aufgeteilt.
+   Währenddessen hält ein unsichtbarer Punkt die Bildausgabe in Gang und die Hauptseite ist nicht ausgeblendet: Ohne beides blieb die Home-Bildschirm-App
+   in den Einstellungen und in „Zeiten und Rollen“ manchmal in der alten Größe hängen */
+let DRT=null,DRA=null,DRW=innerWidth,VPFEST=false,DRLOG=[];
+const VPM='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',alsApp=()=>!!navigator.standalone||matchMedia('(display-mode:standalone)').matches||new URLSearchParams(location.search).get('sa')==='1';
+const vpSetz=w=>{const m=qs('meta[name=viewport]');if(m)m.content=w?VPM.replace('device-width',w):VPM;VPFEST=!!w;};
+function drehStart(){
+  const m=$('main'),v=$('dayView'),b=document.body.classList,k=document.createElement('i');
+  if(DRA){clearTimeout(DRA.ende);DRA.k.remove();DRA.aus=true;}
+  const a=DRA={t:performance.now(),z:ui.tab+'|'+ui.open+'|'+KO.an+'|'+!!SU,m:DRA?DRA.m:m.style.visibility,v:DRA?DRA.v:v.style.visibility,c:DRA?DRA.c:b.contains('covered'),k:k,n:0,p:0,l:performance.now(),L:[]};
+  if(VPFEST)vpSetz(0);
+  m.style.visibility='';v.style.visibility='';b.remove('covered');
+  k.className='drehk';document.body.appendChild(k);
+  const f=()=>{if(a.aus)return;const t=performance.now();a.p=Math.max(a.p,t-a.l);a.l=t;a.n++;k.style.opacity=a.n%2?'.02':'.01';requestAnimationFrame(f);};requestAnimationFrame(f);
+  if(alsApp())[0,200,500,1000,2000].forEach(t=>setTimeout(()=>{if(DRA===a||a.log)a.L.push((t/1000).toString().replace('.',',')+' s: '+document.documentElement.clientWidth+' × '+document.documentElement.clientHeight+(innerWidth!==document.documentElement.clientWidth?' (Fenster '+innerWidth+')':''));},t));
+  if(TOUR)tDrehStart();
 }
-['resize','orientationchange','pageshow'].forEach(n=>window.addEventListener(n,e=>{if(!e.isTrusted||!(navigator.standalone||matchMedia('(display-mode:standalone)').matches))return;clearTimeout(VPT);VPT=setTimeout(()=>vpPruef(3),380);}));
-window.addEventListener('resize',()=>{LT=Date.now()+600;if(!PGS&&!BS)drawDock();});
+function drehFertig(){
+  const a=DRA;umbau(!!a);if(!a)return;vpPruef(2);
+  a.ende=setTimeout(()=>{
+    a.aus=true;a.k.remove();if(DRA===a)DRA=null;a.log=true;
+    if(!isWide()&&!SH.busy&&a.z===ui.tab+'|'+ui.open+'|'+KO.an+'|'+!!SU){$('main').style.visibility=a.m;$('dayView').style.visibility=a.v;document.body.classList.toggle('covered',a.c);}
+    if(alsApp())setTimeout(()=>{DRLOG.unshift((window.orientation||0)+'°, '+(KO.an?'Zeiten und Rollen':ui.tab==='set'?'Einstellungen':ui.open?'Block':'Tagesplan')+', '+Math.round(1000*a.n/(a.l-a.t))+' Bilder je s, längste Pause '+(a.p/1000).toFixed(1).replace('.',',')+' s'+(a.vp?', Breite neu gesetzt':'')+'. Nach '+a.L.join('; '));DRLOG.length=Math.min(4,DRLOG.length);drehZeig();},700);
+  },1100);
+}
+function drehZeig(){const e=$('drehD');if(e)e.innerHTML=DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>';}
+/* Neu aufteilen: Leiste, Zeiten und Rollen, Spalten, Rundgang */
+function umbau(gedreht){if(!PGS&&!BS)drawDock();breiteNeu();KO.umbau();if(TOUR)tDrehEnde(gedreht);}
+/* Behält iOS die alte Seitenbreite, wird sie fest gesetzt, bis wieder gedreht wird */
+function vpPruef(n){
+  const q=Math.abs(window.orientation||0)===90,w=(q?Math.max:Math.min)(screen.width,screen.height),falsch=()=>Math.abs(document.documentElement.clientWidth-w)>=3;
+  if(!/iPhone/.test(navigator.userAgent)||window.orientation===undefined||document.hidden||!falsch())return true;
+  if(DRA)DRA.vp=true;vpSetz(w);setTimeout(()=>{window.scrollTo(0,window.scrollY+1);window.scrollTo(0,Math.max(0,window.scrollY-1));DRW=innerWidth;umbau(true);if(n>0&&falsch())setTimeout(()=>vpPruef(n-1),350);},80);return false;
+}
+function drehEreignis(e){
+  LT=Date.now()+900;const c=innerWidth!==DRW||e.type==='orientationchange';DRW=innerWidth;if(c&&!(DRA&&performance.now()-DRA.t<250))drehStart();
+  clearTimeout(DRT);DRT=setTimeout(drehFertig,DRA&&!DRA.aus?380:120);
+}
+['resize','orientationchange'].forEach(n=>window.addEventListener(n,drehEreignis));
 const covered=()=>isWide()||!!ui.open||ui.tab==='set';
 function holdTop(){if(!covered())return;HY=Math.max(1,Math.round(window.scrollY));if(window.scrollY<1)window.scrollTo(0,HY);}
 window.addEventListener('scroll',()=>{
@@ -2016,20 +2062,25 @@ async function syncWake(){
 }
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const BELL='<svg class="bell" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2.200a1.500 1.500 0 0 1 1.500 1.500v.6A6 6 0 0 1 18 10.100c0 4.300 1.300 5.600 2.100 6.500.5.600.1 1.500-.700 1.500H4.600c-.800 0-1.200-.900-.700-1.500.8-.9 2.100-2.200 2.100-6.500a6 6 0 0 1 4.500-5.800v-.6A1.500 1.500 0 0 1 12 2.200z"/><path d="M9.700 19.400h4.600a2.300 2.300 0 0 1-4.600 0z"/></svg>';
-const tmHtml=t=>t.fired?
+const tmDa=()=>ST.timers.length+ST.uhr.length>0;
+/* Hinweis auf einen Timer, der in der Uhr-App läuft: still, mit X, verschwindet 30 Minuten nach der eingestellten Zeit von selbst */
+const uhrName=l=>{const k=l.length>22?l.slice(0,22).replace(/\s+\S*$/,'')+' …':l;return (/^Timer \d+$/.test(k)?k:'Timer für '+k)+' in der Uhr-App gestellt';};
+const uhrHtml=t=>'<div class="uh"><b>'+esc(uhrName(t.label)).replace(/Uhr-App gestellt$/,'<span style="white-space:nowrap">Uhr-App</span> gestellt')+'</b><small>'+(t.min<60?t.min+' Min.':dur(t.min))+'</small></div><button data-act="uhrweg" data-id="'+t.id+'" aria-label="Hinweis entfernen, der Timer in der Uhr-App läuft weiter">'+XICON+'</button>';
+const tmHtml=t=>t.uhr?uhrHtml(t):t.fired?
   BELL+'<div class="tm-x"><b>Abgelaufen</b><span class="tl2">'+esc(t.label)+'</span></div><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="1" aria-label="Eine Minute dazu">+1</button><button class="okb" data-act="tstop" data-id="'+t.id+'">OK</button>':
   '<div class="tm-l"><b></b><span class="tl2">'+esc(t.label)+'</span></div><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="-1" aria-label="Eine Minute weniger">−1</button><button class="adj" data-act="tadj" data-id="'+t.id+'" data-d="1" aria-label="Eine Minute mehr">+1</button><button data-act="tstop" data-id="'+t.id+'" aria-label="Timer abbrechen">'+XICON+'</button>';
 /* Jede Zeile bleibt bestehen; im Takt ändert sich nur der Text des Countdowns */
 let HATTE=false;
 function drawTimers(){
   const el=$('tbar');let ch=false;
-  if(document.body.classList.toggle('hastimer',ST.timers.length>0)!==HATTE){HATTE=!HATTE;ch=true;}
-  [...el.children].forEach(r=>{if(!ST.timers.some(t=>t.id===r.dataset.row)){r.remove();ch=true;}});
-  ST.timers.forEach(t=>{
-    const k=t.fired?'f':'r';let r=[...el.children].find(x=>x.dataset.row===t.id);
-    if(!r){r=document.createElement('div');r.dataset.row=t.id;r.className='tm-row in';el.appendChild(r);}
+  if(document.body.classList.toggle('hastimer',tmDa())!==HATTE){HATTE=!HATTE;ch=true;}
+  const alle=ST.timers.concat(ST.uhr.map(u=>Object.assign({uhr:1},u)));
+  [...el.children].forEach(r=>{if(!alle.some(t=>t.id===r.dataset.row)){r.remove();ch=true;}});
+  alle.forEach(t=>{
+    const k=t.uhr?'u':t.fired?'f':'r';let r=[...el.children].find(x=>x.dataset.row===t.id);
+    if(!r){r=document.createElement('div');r.dataset.row=t.id;r.className='tm-row in'+(t.uhr?' uhr':'');el.appendChild(r);}
     if(r.dataset.k!==k){r.dataset.k=k;r.innerHTML=tmHtml(t);r.classList.toggle('fin',!!t.fired);if(t.fired){r.classList.remove('in');r.setAttribute('role','alert');}else r.removeAttribute('role');ch=true;}
-    if(!t.fired){const b=r.querySelector('b'),x=fmtT(t.end-Date.now());if(b.textContent!==x)b.textContent=x;}
+    if(!t.fired&&!t.uhr){const b=r.querySelector('b'),x=fmtT(t.end-Date.now());if(b.textContent!==x)b.textContent=x;}
   });
   if(ch)drawDock();
 }
@@ -2055,16 +2106,37 @@ function tick(){
   const now=Date.now();let fire=false;
   ST.timers.forEach(t=>{if(!t.fired&&now>=t.end){t.fired=1;fire=true;}});
   if(fire)saveState();
-  if(ST.timers.length)drawTimers();
+  const u=ST.uhr.length;ST.uhr=ST.uhr.filter(x=>x.weg>now);if(u!==ST.uhr.length)saveState();
+  if(ST.timers.length||u)drawTimers();
   ringCheck();
 }
 function runShortcut(min){window.location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Küchentimer')+'&input=text&text='+encodeURIComponent(String(min));}
+/* Kurzbefehle meldet nichts zurück. Sicher ist nur: Verlässt man die App nicht, hat es nicht geklappt */
+let WEG=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')WEG=Date.now();else if(ST.sct)setTimeout(scFrage,450);});
+function zurUhr(min,fehlt){const t=Date.now();runShortcut(min);setTimeout(()=>{if(WEG<t)fehlt(t);},6000);}
+function uhrTimer(min,label){
+  const id='u'+Date.now()+Math.floor(Math.random()*99);ST.uhr.push({id:id,label:label,min:min,weg:Date.now()+(min+30)*60000});saveState();drawTimers();
+  setTimeout(()=>zurUhr(min,t=>{
+    if(!ST.uhr.some(u=>u.id===id))return;ST.uhr=ST.uhr.filter(u=>u.id!==id);ST.timers.push({id:id,label:label,end:t+min*60000,min:min});saveState();drawTimers();syncWake();toast('Kurzbefehle hat sich nicht geöffnet. Der Timer läuft in Wichtel.');
+  }),200);
+}
+/* Schalter: erst der 1-Minuten-Test, bei der Rückkehr die Nachfrage. Nur ein „Ja“ schaltet die Übergabe ein */
+let SCH=false;
+function scTest(){unlockAudio();SCH=false;ST.sct=Date.now();saveState();zurUhr(1,()=>{if(!ST.sct)return;ST.sct=0;ST.sc=0;SCH=true;saveState();render();scHin();});}
+async function scFrage(){
+  if(!ST.sct||ASK||document.visibilityState!=='visible')return;const alt=Date.now()-ST.sct>900000;ST.sct=0;saveState();if(alt)return;
+  const ja=await ask('Hat der Test geklappt?','Läuft in der Uhr-App jetzt ein Timer mit 1 Minute? Nur dann klingeln deine Timer künftig dort.','Ja, er läuft',{no:'Nein'});
+  ST.sc=ja?2:0;SCH=!ja;saveState();render();if(ja)toast('Neue Timer starten jetzt in der Uhr-App.');else scHin();
+}
+function scHin(){const e=$('scBox');if(e)e.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});}
+if(ST.sct)setTimeout(()=>{if(!GATE&&!SU)scFrage();},1200);
 function startTimer(min,label){
+  if(ST.sc===2&&!TOUR){unlockAudio();uhrTimer(min,label);return;}
   unlockAudio();
   ST.timers.push({id:String(Date.now())+Math.floor(Math.random()*99),label:label,end:Date.now()+min*60000,min:min});
   saveState();drawTimers();syncWake();
   if(!TOUR)toast('Timer '+(min<60?min+' Min.':dur(min))+' läuft.');
-  if(ST.sc)setTimeout(()=>runShortcut(min),250);
 }
 /* ---------- Eigener Timer ----------
    Eine dunkle Fläche über dem Knopf mit einer Skala zum Wischen: ein Strich je Minute, Zahlen alle fünf, 1 Minute bis 2 Stunden.
@@ -2783,9 +2855,9 @@ function viewSettings(){
   h+='<div class="card" id="planCard"><h3>Plan anpassen</h3>'+lr('konf','Zeiten und Rollen','Essenszeiten, Zeitleiste, Personen und Gerichte')+lr('surestart','Einrichtung neu starten','Start, Ablauf, Vorgekochtes, Fleisch und Zutaten')+lr('resetplan','Original-Plan wiederherstellen','Setzt Zeiten, Rollen und Gerichte zurück')
     +(startDone()?'':'<button class="swrow" role="switch" aria-checked="'+!ST.nostart+'" data-act="nostart">Karte zur Einrichtung im Tagesplan zeigen<span class="sw"></span></button>')+'</div>';
   h+='<div class="card" id="tourCard"><h3>Rundgang</h3>'+lr('tour','Rundgang starten','Zeigt dir die wichtigsten Funktionen und Gesten')+'</div>';
-  h+='<div class="card"><h3>Timer</h3><p class="sub">Ein Tipp auf „Timer“ bei einer Aufgabe startet einen Timer in der App, mit dem runden Knopf unten rechts stellst du einen eigenen. <b>Er klingelt nur, solange die App offen und das Display an ist.</b> Deshalb hält ein laufender Timer das Display wach. Bist du beim Ablauf woanders, klingelt er, sobald du zurückkommst. Auf dem iPhone klingelt er auch bei Stummschaltung. Die Lautstärke bestimmst du über die Medienlautstärke (Tasten seitlich, während die App offen ist). Soll er auch in anderen Apps und bei gesperrtem Display klingeln, startet die App über einen Kurzbefehl zusätzlich einen Timer in der Uhr-App.</p>';
-  h+='<label class="ck full"><span>Timer zusätzlich in der Uhr-App starten (Kurzbefehl)</span><input type="checkbox" id="sc" data-chg="sc"'+(ST.sc?' checked':'')+'></label>';
-  h+='<details class="dev"><summary>Kurzbefehl einrichten (einmal pro Gerät)</summary><ol class="steps"><li>Kurzbefehle-App öffnen, oben rechts + tippen.</li><li>Aktion „Timer starten“ hinzufügen.</li><li>Dauer antippen, die Variable „Kurzbefehl-Eingabe“ wählen und als Einheit „Minuten“ einstellen.</li><li>Den Kurzbefehl genau „Küchentimer“ nennen.</li><li>Hier den Schalter einschalten und mit „1 Minute testen“ prüfen. Beim ersten Mal fragt iOS, ob die Seite „Kurzbefehle“ öffnen darf.</li></ol><p class="note" style="margin:8px 0 12px">Die Bezeichnungen können je nach iOS-Version leicht abweichen.</p><button class="btn ghost" data-act="sctest" style="margin-bottom:12px">1 Minute testen</button></details></div>';
+  h+='<div class="card"><h3>Timer</h3><p class="sub">Ein Tipp auf „Timer“ bei einer Aufgabe startet einen Timer in der App, mit dem runden Knopf unten rechts stellst du einen eigenen. <b>Er klingelt nur, solange die App offen und das Display an ist.</b> Deshalb hält ein laufender Timer das Display wach. Bist du beim Ablauf woanders, klingelt er, sobald du zurückkommst. Auf dem iPhone klingelt er auch bei Stummschaltung. Die Lautstärke bestimmst du über die Medienlautstärke (Tasten seitlich, während die App offen ist). Soll er auch in anderen Apps und bei gesperrtem Display klingeln, übergibst du deine Timer an die Uhr-App. Sie klingeln dann nur noch dort, und Wichtel zeigt einen stillen Hinweis mit dem Namen.</p>';
+  h+='<div id="scBox"></div>'+(SCH?'<div class="warnbox">Der Kurzbefehl ist noch nicht oder nicht richtig eingerichtet. Geh die Schritte unten durch und schalte dann noch einmal ein.</div>':'')+'<label class="ck full"><span>Timer an die Uhr-App übergeben<small style="display:block;color:var(--sec);font-size:13px">Beim Einschalten startet ein Test mit 1 Minute</small></span><input type="checkbox" id="sc" data-chg="sc"'+(ST.sc===2?' checked':'')+'></label>';
+  h+='<details class="dev"'+(SCH?' open':'')+'><summary>Kurzbefehl einrichten (einmal pro Gerät)</summary><ol class="steps"><li>Kurzbefehle-App öffnen, oben rechts + tippen.</li><li>Aktion „Timer starten“ hinzufügen.</li><li>Dauer antippen, die Variable „Kurzbefehl-Eingabe“ wählen und als Einheit „Minuten“ einstellen.</li><li>Den Kurzbefehl genau „Küchentimer“ nennen.</li><li>Hier den Schalter einschalten. Wichtel startet dann einen Test mit 1 Minute. Beim ersten Mal fragt iOS, ob die Seite „Kurzbefehle“ öffnen darf.</li><li>In der Uhr-App nachsehen, ob der Timer läuft, und zu Wichtel zurückkehren (oben links auf „Wichtel“ tippen). Dort bestätigst du den Test.</li></ol><p class="note" style="margin:8px 0 12px">Die Bezeichnungen können je nach iOS-Version leicht abweichen.</p><button class="btn ghost" data-act="sctest" style="margin-bottom:12px">1 Minute testen</button></details></div>';
 
   h+='<div class="card"><h3>Kalender</h3><p class="sub">Exportiert deine Blöcke als .ics-Datei für Apples Kalender, mit Erinnerung 15 Minuten vorher. Danach die Datei öffnen und „Alle hinzufügen“ wählen.</p>';
   h+='<label class="ck full"><span>Gemeinsame Zeiten wie Frühstück und Essen einschließen</span><input type="checkbox" id="mix" data-chg="mix"'+(ST.mix?' checked':'')+'></label>';
@@ -2797,7 +2869,8 @@ function viewSettings(){
 
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 19 Uhr</p></div>';
+  if(alsApp())h+='<div class="card"><details class="dev" style="border:0"><summary>Diagnose: Drehen</summary><ul class="note" id="drehD" style="padding-left:18px;margin:6px 0 12px">'+(DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>')+'</ul></details></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel 2.0 (Weihnachts-Team), Stand 23.12., 20 Uhr</p></div>';
   return h;
 }
 
@@ -3832,8 +3905,11 @@ root.addEventListener('touchmove',e=>{
 },{passive:false});
 const btAus=c=>()=>{if(BT&&BT.on&&GB)gbAus(c);BT=null;};root.addEventListener('touchend',btAus(false));root.addEventListener('touchcancel',btAus(true));
 /* Drehen und Fenstergröße: Spalten neu aufteilen, die Uhrzeit oben bleibt stehen */
-let WC=cols();addEventListener('resize',()=>{if(cols()===WC)return;WC=cols();if(!an)return;const s=V.sel&&V.sel.id?Object.assign({},V.sel):null;closeSheet();if(V.sub==='tl'){drawZeit(true);if(s)openSheet(s.d,s.id);}else drawKonf();});
-addEventListener('resize',()=>{if(an&&V.sel&&V.sel.k&&$('sheet').classList.contains('on'))stellen(V.sel.k);});
+let WC=cols();
+function umbauen(){
+  if(cols()!==WC){WC=cols();if(!an)return;wiWeg();const s=V.sel&&V.sel.id?Object.assign({},V.sel):null;closeSheet();if(V.sub==='tl'){drawZeit(true);if(s)openSheet(s.d,s.id);}else drawKonf();}
+  if(an&&V.sel&&V.sel.k&&$('sheet').classList.contains('on'))stellen(V.sel.k);
+}
 /* Nur die Listen scrollen, nie die Seite dahinter */
 root.addEventListener('touchmove',e=>{const s=e.target.closest&&e.target.closest('.ov,.ro,.tl,.shb,.rad');if(e.cancelable&&!(s&&s.scrollHeight>s.clientHeight+1))e.preventDefault();},{passive:false});
 
@@ -3906,7 +3982,7 @@ return {
   /* Für den Rundgang: Ansicht wählen und nach dem Zurücknehmen neu zeichnen */
   zeige(o){V.tab=o.tab||'zeit';V.sub=o.sub||null;if(o.day)V.day=o.day;V.gr=o.griffe?{d:o.day,id:o.griffe}:null;V.pick=null;V.tip=0;closeSheet();$('ask').hidden=true;$('toast').dataset.off='';drawKonf();if(V.gr&&V.sub==='tl'){const b=B(V.day,V.gr.id),t=$('tl');if(b)t.scrollTop=Math.max(0,(b.a-RNG[0])*PXM-70);}},
   neu(){if(!an)return;S=lade();H=[];DR=P=R=null;wiWeg();qa('.ghost1').forEach(e=>e.remove());closeSheet();$('ask').hidden=true;drawKonf();},
-  wischt:()=>!!WI&&!!WI.on,
+  umbau:umbauen,wischt:()=>!!WI&&!!WI.on,
   bewegt:()=>(!!laeuft&&laeuft.playState==='running')||!!WI&&!!WI.on,spalten:cols,
   /* Ein Block, an dem sich die Griffe gut zeigen lassen */
   beispiel:d=>{const L=tag(d);return (L.find(b=>b.id==='tee')||L.find(b=>b.id==='genuss')).id;},
@@ -3924,7 +4000,9 @@ async function shareCode(){
 const closePops=()=>{$('pmenu').hidden=true;$('cmenu').hidden=true;};
 function drawCMenu(){
   const n=exportable(ui.day).length,all=DAYS.reduce((a,d)=>a+exportable(d).length,0),bl=k=>k+(k===1?' Block':' Blöcke');
-  $('cmenu').innerHTML='<div class="pm-h">Im Kalender speichern</div><button role="menuitem" data-act="icsDay"'+(n?'':' disabled')+'>Nur '+esc(DAYINFO[ui.day][1])+'<i>'+bl(n)+'</i></button><button role="menuitem" data-act="icsAll"'+(all?'':' disabled')+'>Alle vier Tage<i>'+bl(all)+'</i></button>'+(calStale()?'<p>Der Plan hat sich seit dem letzten Export geändert. Bitte alle vier Tage neu speichern.</p>':'');
+  /* iPad quer: Der geöffnete Block hat keinen eigenen Knopf, sondern den ersten Eintrag */
+  const o=isWide()&&qs('.col-r .dbar [data-act=icsBlock]'),ob=o&&resolved(+o.dataset.day).find(x=>x.id===o.dataset.id);
+  $('cmenu').innerHTML='<div class="pm-h">Im Kalender speichern</div>'+(ob?'<button role="menuitem" data-act="icsBlock" data-day="'+o.dataset.day+'" data-id="'+ob.id+'"><span class="lang">Nur „'+esc(ob.t)+'“</span></button>':'')+'<button role="menuitem" data-act="icsDay"'+(n?'':' disabled')+'>Nur '+esc(DAYINFO[ui.day][1])+'<i>'+bl(n)+'</i></button><button role="menuitem" data-act="icsAll"'+(all?'':' disabled')+'>Alle vier Tage<i>'+bl(all)+'</i></button>'+(calStale()?'<p>Der Plan hat sich seit dem letzten Export geändert. Bitte alle vier Tage neu speichern.</p>':'');
 }
 function drawPMenu(){
   const pm=document.getElementById('pmenu');
@@ -3982,7 +4060,8 @@ document.addEventListener('click',async e=>{
   else if(a==='tmname'){tzNameAuf();}
   else if(a==='tmndel'){$('tmzN').value='';$('tmzN').focus({preventScroll:true});}
   else if(a==='tmnok'){tzNameZu(true);}
-  else if(a==='sctest'){runShortcut(1);}
+  else if(a==='sctest'){scTest();}
+  else if(a==='uhrweg'){ST.uhr=ST.uhr.filter(u=>u.id!==el.dataset.id);saveState();drawTimers();}
   else if(a==='gatecopy'){try{await navigator.clipboard.writeText(location.href);el.textContent='Kopiert';}catch(e){el.textContent=location.href;}}
   else if(a==='dismissNotice'){ST.notice=null;saveState();render();}
   else if(a==='share'){shareCode();}
@@ -4015,7 +4094,7 @@ document.addEventListener('change',e=>{
   if(c==='person'){ST.person=el.value||null;saveState();render();}
   else if(c==='mix'){ST.mix=el.checked;saveState();render();}
   else if(c==='kmode'){ST.kmode=el.checked;saveState();render();syncWake();}
-  else if(c==='sc'){ST.sc=el.checked;saveState();}
+  else if(c==='sc'){if(el.checked){el.checked=false;scTest();}else{ST.sc=0;SCH=false;saveState();}}
 });
 /* Wischen zwischen den Tagen: Seiten folgen dem Finger (nicht am Rand, dort gilt die iOS-Zurück-Geste) */
 let TS=null;
@@ -4049,7 +4128,7 @@ function tsEnd(cancel){
 document.addEventListener('touchend',()=>tsEnd(false),{passive:true});
 document.addEventListener('touchcancel',()=>tsEnd(true),{passive:true});
 let WIDE0=isWide();
-window.addEventListener('resize',()=>{const w=isWide();if(w===WIDE0)return;WIDE0=w;const go=()=>{if(PGS||PGB||SH.busy||BS||(SD&&SD.on))setTimeout(go,120);else render();};go();});
+function breiteNeu(){const w=isWide();if(w===WIDE0)return;WIDE0=w;const go=()=>{if(PGS||PGB||SH.busy||BS||(SD&&SD.on))setTimeout(go,120);else render();};go();}
 /* Anzeige alle 30 Sekunden auffrischen, damit „Gerade dran“ stimmt */
 setInterval(()=>{if(editing()||TOUR||KO.an||PGS||PGB||SH.busy||BS||(SD&&SD.on)||document.visibilityState!=='visible'||ui.tab!=='day')return;if(liveDay()!==null)render();},30000);
 
@@ -4125,7 +4204,7 @@ function tKonf(o){
   const V=KO.ansicht,zm=KO.zoom!==TOUR.zoom;KO.zoom=TOUR.zoom;if(!zm&&(V.sub||null)===(o.sub||null)&&(o.sub||V.tab===(o.tab||'zeit'))&&V.day===o.day&&!V.sel&&(V.gr?V.gr.id:'')===(o.griffe||''))return;
   KO.zeige(o);
 }
-const tRow=()=>{if(!TOUR)return null;tAdopt();const i=ST.timers.findIndex(t=>TOUR.tids.includes(t.id));return i<0?null:qs('#tbar').children[i]||null;};
+const tRow=()=>{if(!TOUR)return null;tAdopt();const t=ST.timers.find(t=>TOUR.tids.includes(t.id));return t?[...$('tbar').children].find(r=>r.dataset.row===t.id)||null:null;};
 /* Der Block, der im Schritt „Gerade dran“ läuft, sofern darin gerade eine eigene Aufgabe an der Reihe ist */
 function tJetzt(){
   const P=TOUR.P,f=TOUR.realLive?nowDate():TOUR.fakeDate;if(!f)return null;const d=TOUR.realLive?liveDay():P.day,m=f.getHours()*60+f.getMinutes();
@@ -4397,15 +4476,9 @@ function endTour(){
   updateHeader();updateK();ringCheck();
 }
 /* Drehen: Schritte neu bestimmen und den aktuellen neu aufbauen. Die Tastatur ändert nur die Höhe, dann reicht es, die Karte zu verschieben */
-let TBR=innerWidth;
-/* Beim Drehen ruht der Rundgang, bis die Größe feststeht: keine Messungen dazwischen, dann der Schritt noch einmal neu */
-let TDT=null,TDC=false;
-function tDreht(){
-  const c=innerWidth!==TBR;TBR=innerWidth;if(!TOUR)return;const root=$('tour');
-  if(c){TDC=true;TOUR.dreh=true;if(root)root.classList.add('dreht');}
-  clearTimeout(TDT);TDT=setTimeout(()=>{const n=TDC;TDC=false;if(!TOUR)return;TOUR.dreh=false;const t=$('tour');if(t)t.classList.remove('dreht');if(n)tGo(tFilter(),1);else tPlace(true);},TDC?420:150);
-}
-window.addEventListener('resize',tDreht);window.addEventListener('orientationchange',tDreht);
+/* Beim Drehen ruht der Rundgang, siehe drehStart. Danach steht das Spotlight sofort am Ziel, ohne Anflug */
+function tDrehStart(){TOUR.dreh=true;const r=$('tour');if(r)r.classList.add('dreht');}
+function tDrehEnde(gedreht){TOUR.dreh=false;const r=$('tour');if(r)r.classList.remove('dreht');if(gedreht){TOUR.shown=false;tGo(tFilter(),1);}else tPlace(true);}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ASK){ASK(false);return;}if($('tmz').classList.contains('tippt')){tzNameZu(false);return;}if(!$('tmz').hidden&&!TOUR){tzZu();return;}if(TOUR||KO.an)return;if(!$('pmenu').hidden||!$('cmenu').hidden)closePops();else if(ui.tab==='set')closeSettings();else if(ui.open&&!isWide())closeBlock();});
 document.addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape')endTour();});
 function maybeTour(){
