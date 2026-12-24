@@ -132,6 +132,8 @@ body{--tb:calc(var(--row) + 8px)}
 .klein:not(.tmr) #tmBtn,.klein.tmrz #tmBtn{opacity:0;visibility:hidden;transform:scale(.8);transition:transform var(--spd) var(--sp),opacity .16s,visibility 0s .16s}
 /* Timer oben, darunter klein der Tag oder Block */
 .kl.zwei{flex-direction:column;justify-content:center;gap:4px;height:58px;padding:0 22px;line-height:1.2}.kl.zwei .k-l{flex:none;max-width:100%;font-size:13px}
+.kl .kw{display:grid;grid-template-columns:100%;justify-items:center;flex:none;max-width:none;overflow:visible;text-overflow:clip}.kl .kw>span{grid-area:1/1;overflow:visible;will-change:transform}
+.kl .kw.eng{overflow:hidden}.kl.wi{overflow:hidden;border-radius:calc(var(--row)/2 + 4px)}
 .kmode .kl{height:48px;padding:0 20px;font-size:19px}.kmode .kl.zwei{height:72px;padding:0 20px}.kmode .kl .k-m{min-width:29px;height:29px;border-radius:15px;font-size:15px}.kmode .kl.zwei .k-z{gap:12px;font-size:16px}.kmode .kl.zwei .k-l{font-size:16px}.kmode .kl .k-t b{font-size:22px}
 /* Über Einrichtung und „Zeiten und Rollen“ erscheint nur, was abgelaufen ist */
 body.vorn #dock{z-index:46}body.vorn .tm-row:not(.fin){display:none}
@@ -1547,15 +1549,38 @@ function tbHeim(re,tm){
 }
 /* ---------- Kleine Leiste beim Runterscrollen ---------- */
 let KLEIN=false,KKEY='',KE=null,KL=0,VONSELBST=[0,0];
-const kleinGeht=()=>!TOUR&&!SU&&!KO.an&&!PGS&&!PGB&&!SH.busy&&!BS&&!DRA&&!ST.timers.some(t=>t.fired)&&$('tmz').hidden&&!$('dock').classList.contains('hide')&&!(isWide()&&ui.tab==='set');
+/* kleinDarf: klein bleiben, auch während gewischt wird. kleinGeht: jetzt klein werden */
+const kleinDarf=()=>!TOUR&&!SU&&!KO.an&&!DRA&&!ST.timers.some(t=>t.fired)&&$('tmz').hidden&&!$('dock').classList.contains('hide')&&!(isWide()&&ui.tab==='set'),kleinGeht=()=>kleinDarf()&&!PGS&&!PGB&&!SH.busy&&!BS;
+const tagText=d=>{const t=qs('.dtab[data-day="'+d+'"]');return t?t.querySelector('small').textContent+' '+t.querySelector('b').textContent:'';};
 function kleinText(){
-  const d=$('dock'),re=document.body.classList.contains('tmr'),L=ST.timers.slice().sort((a,b)=>a.end-b.end),n=innerWidth<700?2:4,nav=qs('.bnav:not(.off) .lb[data-k="0"]'),t=qs('.dtab.on');
-  const lab=d.classList.contains('solo')?(L.length?'':'<span class="k-l">Uhr-App</span>'):'<span class="k-l">'+(nav?esc(nav.textContent):t?esc(t.querySelector('small').textContent+' '+t.querySelector('b').textContent):'')+'</span>';
+  const d=$('dock'),re=document.body.classList.contains('tmr'),L=ST.timers.slice().sort((a,b)=>a.end-b.end),n=innerWidth<700?2:4,nav=qs('.bnav:not(.off) .lb[data-k="0"]');
+  const lab=d.classList.contains('solo')?(L.length?'':'<span class="k-l">Uhr-App</span>'):'<span class="k-l">'+esc(nav?nav.textContent:tagText(ui.day))+'</span>';
   const zwei=!re&&!!lab&&!!L.length&&innerHeight>500;
   const tim=!L.length?'':'<span class="k-z">'+L.slice(0,n).map(x=>'<span class="k-t"><b>'+fmtT(x.end-Date.now())+'</b> '+esc(x.label)+'</span>').join('')+(L.length>n?'<span class="k-m">+'+(L.length-n)+'</span>':'')+'</span>',sr='<span class="sr">Leiste vergrößern</span>';
-  d.querySelector('.kl').classList.toggle('zwei',zwei);
-  [[d,re?lab:zwei?tim+lab:lab+tim],[$('tmR'),re?tim:'']].forEach(([e,h])=>{const k=e.querySelector('.kl');if(k._h!==h){k._h=h;k.innerHTML=h+sr;}});
+  /* Während gewischt wird, laufen nur die Zeiten weiter, der Name gehört dem Finger */
+  if(KW){const z=KW.k.querySelector('.k-z');if(z&&tim)z.outerHTML=tim;if(!re)return;}
+  else d.querySelector('.kl').classList.toggle('zwei',zwei);
+  [[d,re?lab:zwei?tim+lab:lab+tim],[$('tmR'),re?tim:'']].forEach(([e,h])=>{if(KW&&e===d)return;const k=e.querySelector('.kl');if(k._h!==h){k._h=h;k.innerHTML=h+sr;}});
 }
+/* Wischen bei kleiner Leiste: Der Name folgt dem Finger hinaus, der neue kommt von der anderen Seite herein, die Fläche wächst oder schrumpft mit.
+   Neben Timern in derselben Zeile bleibt die Bewegung im Feld des Namens, sonst läuft sie bis zum Rand der Leiste */
+let KW=null;
+function kwBegin(dir,text){
+  if(!KLEIN||KW)return;kleinText();
+  const k=qs('#dock .kl'),l=k.querySelector('.k-l');if(!l)return;
+  const br=x=>x.getBoundingClientRect().width,W=br(k),w0=br(l),voll=!k.querySelector('.k-z')||k.classList.contains('zwei');
+  l.innerHTML='<span>'+esc(l.textContent)+'</span>'+(text?'<span>'+esc(text)+'</span>':'');l.classList.add('kw');k.classList.toggle('wi',voll);l.classList.toggle('eng',!voll);
+  const a=l.children[0],b=l.children[1]||null,w1=b?br(b):w0;
+  KW={k:k,l:l,a:a,b:b,dir:dir,w0:w0,w1:w1,D:voll?(Math.max(W,W-w0+w1)+Math.max(w0,w1))/2+4:Math.max(w0,w1)+10};kwMove(0);
+}
+function kwMove(f,tr){
+  const s=KW;if(!s)return;const t=tr?SP_PAGE.duration+'ms '+SP_PAGE.easing:'';
+  [[s.a,f],[s.b,f+s.dir]].forEach(([e,p])=>{if(!e)return;e.style.transition=tr?'transform '+t+',opacity '+t:'none';e.style.transform='translateX('+(p*s.D).toFixed(2)+'px)';e.style.opacity=(1-.5*Math.min(1,Math.abs(p))).toFixed(3);});
+  s.l.style.transition=tr?'width '+t:'none';s.l.style.width=(s.w0+(s.w1-s.w0)*(s.b?Math.min(1,Math.abs(f)):0)).toFixed(2)+'px';
+}
+function kwEnd(){if(!KW)return;const k=KW.k;KW=null;k.classList.remove('wi');k._h=null;if(KLEIN)kleinText();}
+/* Die App setzt die neue Seite selbst an den Anfang: Das ist kein Hochscrollen */
+function vonSelbst(){VONSELBST=[Date.now(),Date.now()+300];KL=0;}
 function klein(on,sofort){
   on=on&&kleinGeht();if(on===KLEIN)return;
   const E=[$('dock'),$('tmR')].filter(e=>!e.hidden&&!e.classList.contains('hide')),bew=!sofort&&!reduceMotion()&&!!document.body.animate,A=E.map(e=>e.getBoundingClientRect());
@@ -1574,11 +1599,12 @@ document.addEventListener('scroll',ev=>{
   const max=e.scrollHeight-e.clientHeight,y=Math.max(0,Math.min(max,e.scrollTop));
   /* Springt die App selbst (Tipp auf heute), bleibt die Leiste, damit der zweite Tipp trifft */
   if(e!==KE||Date.now()<VONSELBST[1]&&LT<=VONSELBST[0]+50){KE=e;KL=y;return;}
-  if(y<40){KL=y;klein(false);return;}
+  /* Ganz oben: groß beim Ankommen von unten und beim Ziehen über den Anfang hinaus, nicht beim Losscrollen nach unten */
+  if(y<40){if(KLEIN&&y>=KL&&e.scrollTop>-6){KL=y;return;}KL=y;klein(false);return;}
   if(KLEIN){KL=Math.max(KL,y);if(y<KL-10){KL=y;klein(false);}}else{KL=Math.min(KL,y);if(y>KL+14&&y<max-4){KL=y;klein(true);}}
 },{passive:true,capture:true});
 function drawDock(){
-  const kk=[ui.tab,ui.open,ui.day,KO.an,!!SU,!!TOUR,isWide()].join();if(kk!==KKEY||KLEIN&&!kleinGeht()){KKEY=kk;klein(false,true);}
+  const kk=[ui.tab,isWide()||!ui.open?'':SPAGE(ui.open)?ui.open:'blk',KO.an,!!SU,!!TOUR,isWide()].join();if(kk!==KKEY||KLEIN&&!kleinDarf()){KKEY=kk;klein(false,true);}
   /* Der Platz unter dem Inhalt bleibt, wie ihn die große Leiste braucht, sonst springt beim Scrollen das Seitenende */
   if(KLEIN){document.body.classList.remove('klein');dockZeichnen();kleinText();document.body.classList.add('klein');}else dockZeichnen();
 }
@@ -1608,7 +1634,7 @@ let PGS=null,PGB=false,PGAFTER=null;
 const scEl=()=>isWide()?qs('.col-l'):null;
 const scTop=()=>{const e=scEl();return e?e.scrollTop:window.scrollY;};
 const scView=()=>{const e=scEl();return e?e.clientHeight:window.innerHeight;};
-function resetScroll(){const l=qs('.col-l'),r=qs('.col-r');if(l)l.scrollTop=0;if(r)r.scrollTop=0;if(!isWide())window.scrollTo(0,0);updateK();}
+function resetScroll(){vonSelbst();const l=qs('.col-l'),r=qs('.col-r');if(l)l.scrollTop=0;if(r)r.scrollTop=0;if(!isWide())window.scrollTo(0,0);updateK();}
 function mkPanel(day){const d=document.createElement('div');d.className='panel';d.innerHTML=overviewBody(day);return d;}
 function pgBegin(dir,target){
   const pager=$('pager');if(!pager)return null;
@@ -1619,7 +1645,7 @@ function pgBegin(dir,target){
   if(valid){nb=mkPanel(tg);nb.classList.add('nb');nb.style.top=s+'px';nb.style.transform='translateX('+dir*W+'px)';pager.appendChild(nb);}
   else{shade=document.createElement('div');shade.className='shade '+(dir>0?'r':'l');shade.style.top=s+'px';pager.appendChild(shade);}
   moving(true);
-  PGS={dir:dir,tg:tg,valid:valid,cur:cur,nb:nb,shade:shade,W:W,s:s,m:0,pager:pager};
+  PGS={dir:dir,tg:tg,valid:valid,cur:cur,nb:nb,shade:shade,W:W,s:s,m:0,pager:pager};kwBegin(dir,valid?tagText(tg):'');
   return PGS;
 }
 function pgMove(st,dx){
@@ -1633,19 +1659,19 @@ function pgMove(st,dx){
     m=Math.sign(raw)*Math.min(Math.abs(raw)*.35,st.W*.4);
     st.shade.style.opacity=Math.min(1,Math.abs(m)/(st.W*.28));
   }
-  st.cur.style.transform='translateX('+m+'px)';st.m=m;
+  st.cur.style.transform='translateX('+m+'px)';st.m=m;kwMove(m/st.W);
 }
 function pgEnd(st,vx,force){
   const frac=Math.abs(st.m)/st.W;
   const commit=st.valid&&(force||frac>.33||(frac>.03&&Math.abs(vx)>.45&&Math.sign(vx)===-st.dir));
-  void st.pager.offsetWidth;
+  void st.pager.offsetWidth;kwMove(commit?-st.dir:0,true);
   st.cur.style.transition=TR_PAGE;if(st.nb)st.nb.style.transition=TR_PAGE;
   if(st.shade){st.shade.style.transition='opacity .3s';st.shade.style.opacity='0';}
   if(commit){st.cur.style.transform='translateX('+(-st.dir*st.W)+'px)';st.nb.style.transform='translateX(0px)';markStrip(st.tg);setSel(DAYS.indexOf(st.tg),true);}
   else{st.cur.style.transform='translateX(0px)';if(st.nb)st.nb.style.transform='translateX('+st.dir*st.W+'px)';setSel(DAYS.indexOf(ui.day),true);}
   PGB=true;
   setTimeout(()=>{
-    PGB=false;PGS=null;moving(false);
+    if(commit)ui.day=st.tg;PGB=false;PGS=null;moving(false);kwEnd();
     if(commit){ui.day=st.tg;if(!isWide())ui.open=null;renderDay();updateHeader();resetScroll();const f=PGAFTER;PGAFTER=null;if(f)f();}
     else{PGAFTER=null;if(st.nb)st.nb.remove();if(st.shade)st.shade.remove();st.cur.style.transition='';st.cur.style.transform='';st.pager.style.minHeight='';}
   },SP_PAGE.duration+20);
@@ -1823,7 +1849,7 @@ function bsBegin(dir){
   const sh=$('sheet'),L=navList(ui.day),i=L.findIndex(b=>b.id===ui.open),tg=L[i+dir];
   const r=sh.getBoundingClientRect();
   BS={dir:dir,tg:tg||null,W:r.width,m:0,ov:null,on:true};
-  moving(true);navBegin(dir,tg);
+  moving(true);navBegin(dir,tg);kwBegin(dir,tg?kurzT(tg):'');
   if(tg){
     const ov=document.createElement('div');ov.className='sheet2';
     ov.innerHTML=viewDetail(ui.day,tg.id);
@@ -1837,7 +1863,7 @@ function bsMove(dx){
   const st=BS,sh=$('sheet');let m;
   if(st.tg){m=st.dir>0?Math.min(0,Math.max(-st.W,dx)):Math.max(0,Math.min(st.W,dx));st.ov.style.transform='translateX('+(m+st.dir*st.W)+'px)';}
   else{const raw=st.dir>0?Math.min(0,dx):Math.max(0,dx);m=Math.sign(raw)*Math.min(Math.abs(raw)*.3,st.W*.25);}
-  sh.style.transform='translateX('+m+'px)';st.m=m;navMove(m/st.W,st.dir);
+  sh.style.transform='translateX('+m+'px)';st.m=m;navMove(m/st.W,st.dir);kwMove(m/st.W);
 }
 /* easy: auf der Glasleiste ist der Daumenweg kürzer, dort genügt weniger */
 function bsEnd(vx,force,easy){
@@ -1845,16 +1871,16 @@ function bsEnd(vx,force,easy){
   const sh=$('sheet'),frac=Math.abs(st.m)/st.W;
   const commit=!!st.tg&&(force||frac>(easy?.18:.28)||(frac>.03&&Math.abs(vx)>(easy?.25:.45)&&Math.sign(vx)===-st.dir));
   SH.busy=true;
-  void sh.offsetWidth;sh.style.transition=TR_PAGE;if(st.ov)st.ov.style.transition=TR_PAGE;
+  void sh.offsetWidth;kwMove(commit?-st.dir:0,true);sh.style.transition=TR_PAGE;if(st.ov)st.ov.style.transition=TR_PAGE;
   if(commit){sh.style.transform='translateX('+(-st.dir*st.W)+'px)';st.ov.style.transform='translateX(0px)';void $('dock').offsetWidth;navMove(-st.dir,st.dir,true);navStops(navAt(ui.day,st.tg.id));}
   else{sh.style.transform='translateX(0px)';if(st.ov)st.ov.style.transform='translateX('+st.dir*st.W+'px)';navMove(0,st.dir,true);}
   setTimeout(()=>{
     sh.style.transition='';sh.style.transform='';sh.style.willChange='';NAVRUN=false;NAVSIG='';
     if(commit){
       ui.open=st.tg.id;ui.oday=ui.day;
-      sh.innerHTML=viewDetail(ui.day,st.tg.id);sh.scrollTop=0;updateHeader();updateK();focusTitle();
+      vonSelbst();sh.innerHTML=viewDetail(ui.day,st.tg.id);sh.scrollTop=0;updateHeader();updateK();focusTitle();
     }
-    drawDock();
+    drawDock();kwEnd();
     if(st.ov)st.ov.remove();
     SH.busy=false;moving(false);
   },SP_PAGE.duration+20);
@@ -1863,7 +1889,7 @@ function goBlock(id,dir){
   if(isWide()||SH.busy||PGB||PGS||BS||!ui.open||SPAGE(ui.open)||id===ui.open)return;
   if(reduceMotion()||!$('sheet').animate){
     const sh=$('sheet');ui.open=id;ui.oday=ui.day;
-    sh.innerHTML=viewDetail(ui.day,id);sh.scrollTop=0;updateHeader();updateK();focusTitle();return;
+    vonSelbst();sh.innerHTML=viewDetail(ui.day,id);sh.scrollTop=0;updateHeader();updateK();focusTitle();return;
   }
   bsBegin(dir);bsEnd(0,true);
 }
@@ -2054,7 +2080,7 @@ function sdEnd(cancel){
 (function(){
   const d=$('dock');let D=null;
   d.addEventListener('touchstart',e=>{
-    D=null;if(e.touches.length!==1||SH.busy||PGB||PGS||BS||isWide()||!ui.open||SPAGE(ui.open)||!e.target.closest('.bnav')||navList(ui.day).length<2)return;
+    D=null;if(e.touches.length!==1||SH.busy||PGB||PGS||BS||isWide()||!ui.open||SPAGE(ui.open)||!e.target.closest('.bnav,.kl')||navList(ui.day).length<2)return;
     D={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,pts:[]};
   },{passive:true});
   d.addEventListener('touchmove',e=>{
@@ -2329,7 +2355,7 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 /* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
    Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const VERSION='2.5.7',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const VERSION='2.5.8',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
 /* Andere Geräte: einmal darauf hinweisen, dass die App für iPhone und iPad gebaut ist */
 const FREMD=!IOS&&NETZ&&(()=>{try{return !localStorage.getItem(FKEY);}catch(e){return true;}})();
 const GATE=IOS&&!isStandalone()&&NETZ||FREMD;
@@ -2935,7 +2961,7 @@ function viewSettings(){
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
   if(alsApp())h+='<div class="card"><details class="dev" style="border:0"><summary>Diagnose: Drehen</summary><ul class="note" id="drehD" style="padding-left:18px;margin:6px 0 12px">'+(DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>')+'</ul></details></div>';
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 23.12., 23 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 24.12., 8 Uhr</p></div>';
   return h;
 }
 
@@ -4174,8 +4200,8 @@ document.addEventListener('touchstart',e=>{
   TS=null;
   if(KO.an||TOUR||PGS||PGB||SH.busy||e.touches.length!==1||ui.tab!=='day')return;
   if(!isWide()&&ui.open)return;
-  const tg=e.target;if(!tg.closest||tg.closest('input,textarea,select,#dock,#tmR,#tmBtn,#sheet,#tmz,.pop,.top'))return;
-  const host=isWide()?tg.closest('.col-l'):tg.closest('#dayView');if(!host)return;
+  const tg=e.target,kl=tg.closest&&tg.closest('#dock .kl');if(!tg.closest||!kl&&tg.closest('input,textarea,select,#dock,#tmR,#tmBtn,#sheet,#tmz,.pop,.top'))return;
+  const host=kl||(isWide()?tg.closest('.col-l'):tg.closest('#dayView'));if(!host)return;
   const t=e.touches[0];if(!edgeOK()&&(t.clientX<28||t.clientX>window.innerWidth-28))return;
   TS={x:t.clientX,y:t.clientY,on:false,pts:[[t.clientX,Date.now()]]};
 },{passive:true});
