@@ -2372,7 +2372,7 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 /* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
    Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const VERSION='2.5.10',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const VERSION='2.5.11',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
 /* Andere Geräte: einmal darauf hinweisen, dass die App für iPhone und iPad gebaut ist */
 const FREMD=!IOS&&NETZ&&(()=>{try{return !localStorage.getItem(FKEY);}catch(e){return true;}})();
 const GATE=IOS&&!isStandalone()&&NETZ||FREMD;
@@ -3355,6 +3355,9 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 .tlw{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}.tl.nb{position:absolute;inset:0;pointer-events:none}
 .tl{touch-action:pan-y;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--card);border-radius:24px 24px 0 0;scrollbar-width:none;padding:0 max(10px,var(--sar)) 0 max(6px,var(--sal))}
 .tl::-webkit-scrollbar{display:none}
+/* Wischen mit mehreren Tagen: Die Tage laufen unter der Spalte mit den Uhrzeiten durch */
+.wq .cols{position:relative}.wq .dayc{z-index:0}.wq .hrs,.wq .lh>span{position:relative;z-index:2}.wq .lh>div{z-index:1}
+.wq .hrs::before,.wq .lh>span::before{content:"";position:absolute;inset:0 0 0 -90px;z-index:-1;background:var(--card)}.wq .lh::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:90px;background:var(--card)}
 .cols{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr));column-gap:8px}
 .lh{position:sticky;top:0;z-index:30;grid-column:1/-1;display:grid;grid-template-columns:subgrid;background:var(--card);border-bottom:1px solid var(--sep)}
 .lh>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 0 7px;font-size:13px;line-height:16px;color:var(--sec)}
@@ -3957,7 +3960,7 @@ let WI=null;
 /* Im Rundgang nur in dem Schritt, der die Geste erklärt */
 const amRand=x=>x<24&&(!TOUR||!!(TOUR.steps[TOUR.i]||{}).rand)&&!V.sel&&(!!V.sub||V.from==='setup'),TRW='translate '+SP_PAGE.duration+'ms '+SP_PAGE.easing;
 root.addEventListener('touchstart',e=>{
-  if(WI&&WI.zu&&(WI.ja?WI.v:WI.h)&&!(WI.ja?WI.v:WI.h||WI.v).contains(e.target)){const w=WI;clearTimeout(w.t);WI=null;wiFertig(w,w.ja);}
+  if(WI&&WI.zu&&(WI.q?!((WI.ja?WI.alt:WI.neu)||[]).some(x=>x.contains(e.target)):(WI.ja?WI.v:WI.h)&&!(WI.ja?WI.v:WI.h||WI.v).contains(e.target))){const w=WI;clearTimeout(w.t);WI=null;wiFertig(w,w.ja);}
   if(WI&&WI.on)return;WI=null;if(e.touches.length!==1||DR||Z||!$('ask').hidden||(laeuft&&laeuft.playState==='running'))return;
   if(nurZoom())return;
   const t=e.touches[0],g=e.target,o={x:t.clientX,y:t.clientY,pts:[[t.clientX,Date.now()]]};
@@ -3975,6 +3978,18 @@ root.addEventListener('touchmove',e=>{
   }
   if(e.cancelable)e.preventDefault();w.pts.push([t.clientX,Date.now()]);if(w.pts.length>6)w.pts.shift();wiZug(w,t.clientX-w.x);
 },{passive:false});
+/* Mehrere Tage nebeneinander (iPhone quer, iPad): Jeder Tag steht nur einmal da. Es kommt eine Spalte dazu, alle rücken um eine Spalte weiter,
+   die Uhrzeiten links bleiben stehen. w.q = alles, was sich bewegt, w.neu und w.alt = [Kopf, Spalte] des neuen und des scheidenden Tages */
+function wiSpalten(w,dir,d){
+  const t=$('tl'),co=qs('.cols',t),lh=qs('.lh',t),C=qa('.dayc',t),H=[...lh.querySelectorAll(':scope>div')],b=C[0].offsetWidth,g=C[1].offsetLeft-C[0].offsetLeft;
+  w.b=g;w.alt=dir>0?[H[0],C[0]]:[H[H.length-1],C[C.length-1]];w.neu=null;t.classList.add('wq');
+  if(d){
+    const n=tlNeu([d,d]),x=qs('.lh>div',n),y=qs('.dayc',n),l=dir>0?C[C.length-1].offsetLeft+g:C[0].offsetLeft-g;
+    [x,y].forEach(e=>{e.style.position='absolute';e.style.width=b+'px';e.style.left=l+'px';});x.style.top='0';y.style.top=C[0].offsetTop+'px';
+    if(dir>0){lh.appendChild(x);co.appendChild(y);}else{lh.insertBefore(x,H[0]);co.insertBefore(y,C[0]);}w.neu=[x,y];w.tag=d;
+  }
+  w.q=H.concat(C,w.neu||[]);
+}
 function wiAn(w,dir){
   $('toast').dataset.off='';w.dir=dir;w.m=0;
   if(w.k==='rand'){
@@ -3982,6 +3997,7 @@ function wiAn(w,dir){
     if(V.sub){const n=$('neb'),s=V.sub;n.hidden=false;AP=n;V.sub=null;V.gr=null;try{drawKonf();}finally{AP=null;V.sub=s;}w.h=n;w.v.classList.add('vorn');}
   }else if(w.k==='tag'){
     if(V.sel)closeSheet();V.gr=null;const n=cols(),i=DAYS.indexOf(shown()[0])+dir;w.v=$('tl');
+    if(n>1){const k=dir>0?i+n-1:i;wiSpalten(w,dir,i>=0&&i+n<=4?DAYS[k]:0);if(w.neu)w.tag=DAYS[i];paint();return;}
     if(i>=0&&i+n<=4){w.tag=DAYS[i];const t=tlNeu(DAYS.slice(i,i+n));t.classList.add('nb');$('tlw').appendChild(t);w.h=t;paint();t.scrollTop=anfang(w.tag);}else paint();
   }else{
     const z=V.tab==='zeit'?'rolle':'zeit';w.v=$('kb');if((dir>0)===(z==='rolle')){
@@ -3990,13 +4006,15 @@ function wiAn(w,dir){
 }
 function wiZug(w,dx){
   if(w.k==='rand'){w.m=Math.max(0,Math.min(w.b,dx));w.v.style.translate=w.m+'px';if(w.h)w.h.style.translate=(-28*(1-w.m/w.b))+'%';return;}
+  if(w.q){w.m=w.neu&&dx*w.dir<0?Math.max(-w.b,Math.min(w.b,dx)):dx*.22;w.q.forEach(e=>{e.style.translate=w.m+'px';});return;}
   const ok=w.h&&dx*w.dir<0;w.m=ok?Math.max(-w.b,Math.min(w.b,dx)):dx*.22;w.v.style.translate=w.m+'px';if(w.h)w.h.style.translate=(w.m+w.dir*w.b)+'px';
 }
 function wiAus(c){
   const w=WI;if(!w)return;if(!w.on){WI=null;return;}if(w.zu)return;w.zu=1;noClick=Date.now();
-  const v=c?0:tempoVon(w.pts),r=w.k==='rand',vor=r?w.m>0:!!w.h&&w.m*w.dir<0,tempo=r?v:-v*w.dir,ja=!c&&vor&&(tempo>.45||(Math.abs(w.m)>Math.min(w.b*.35,r?1e4:160)&&tempo>-.3)),A=[w.v,w.h].filter(Boolean);
+  const v=c?0:tempoVon(w.pts),r=w.k==='rand',vor=r?w.m>0:!!(w.h||w.neu)&&w.m*w.dir<0,tempo=r?v:-v*w.dir,ja=!c&&vor&&(tempo>.45||(Math.abs(w.m)>Math.min(w.b*.35,r?1e4:160)&&tempo>-.3)),A=w.q||[w.v,w.h].filter(Boolean);
   void w.v.offsetWidth;if(!ruhig())A.forEach(e=>{e.style.transition=TRW;});
   if(r){w.v.style.translate=(ja?w.b:0)+'px';if(w.h)w.h.style.translate=ja?'0%':'-28%';}
+  else if(w.q)A.forEach(e=>{e.style.translate=(ja?-w.dir*w.b:0)+'px';});
   else{w.v.style.translate=(ja?-w.dir*w.b:0)+'px';if(w.h)w.h.style.translate=(ja?0:w.dir*w.b)+'px';}
   w.ja=ja;if(ja&&w.k==='tag'){V.day=w.tag;$('days').innerHTML=daysHtml();}
   w.t=setTimeout(()=>{if(WI!==w)return;WI=null;wiFertig(w,ja);},ruhig()?0:SP_PAGE.duration+20);
@@ -4007,6 +4025,9 @@ function wiFertig(w,ja){
     if(!V.sub){if(ja){zu(true,true);}rein(host);return;}
     if(ja){const o=qs('.ov',n);if(o)V.oy=o.scrollTop;V.sub=null;V.gr=null;drawKonf();}
     rein(w.v);w.v.classList.remove('vorn');rein(n);n.hidden=true;n.innerHTML='';if(ja){undoBtn();if(TOUR)setTimeout(()=>{if(TOUR)tGo(TOUR.i+1,1);},200);}
+  }else if(w.q){
+    w.q.forEach(rein);const x=ja?w.alt:w.neu;if(x)x.forEach(e=>e.remove());if(ja){w.neu.forEach(e=>{e.style.position=e.style.width=e.style.left='';});w.neu[0].style.top='';w.neu[1].style.top='';V.day=w.tag;}
+    w.v.classList.remove('wq');paint();
   }else if(w.k==='tag'){
     if(ja){w.v.remove();w.h.classList.remove('nb');w.h.id='tl';qs('.hrs',w.h).id='hrs';rein(w.h);V.day=w.tag;}else{rein(w.v);if(w.h)w.h.remove();}
     paint();
