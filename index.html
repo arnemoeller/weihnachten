@@ -880,7 +880,8 @@ const B=(id,t,s,d,w,tasks,k,tn)=>({id,t,s,d,r:rl(w),tasks,k:k||'work',tn:tn||nul
 const SPEC={
 24:{S:20,
   prep:{d:45,t:'Vorbereitung am Vormittag',tasks:[
-    T(0,'chef','Lachs-Garnelen-Tartar fein würfeln, mit Limettensaft und Öl mischen, abgedeckt kaltstellen'),
+    /* Nur solange das Vorkochen nicht verteilt ist, danach ist es der Schritt tar in 02-vorkochen */
+    T(0,'chef','Für das Tartar die Eismeergarnelen im geschlossenen Beutel in kaltem Wasser auftauen, trocken tupfen und fein würfeln. Räucherlachs fein würfeln, beides mit Öl und nach Wunsch Limettenabrieb mischen (noch kein Saft), luftdicht abdecken und kaltstellen'),
     T(0,'ass','Crème fraîche mit Limettensaft glatt rühren und kaltstellen'),
     T(20,'ass','Zitrus-Dressing und Walnüsse (für den 25.12.) anrühren bzw. rösten')]},
   extra:[{id:'show',t:'Showtime: Beilagen, Sauce und Rehrücken',rel:-60,d:60,tasks:[
@@ -893,7 +894,9 @@ const SPEC={
     T(15,'ass','Die fertige Rehrücken-Sauce vom Vortag langsam erhitzen',{pl:'Platte 4'}),
     T(35,'ass','Rote Bete und Rehrücken-Sauce in hohe, ofenfeste Töpfe/Schüsseln mit Deckel (oder Alufolie) umfüllen und in den 180 °C heißen Backofen stellen'),
     T(35,'chef','Birnen samt Speck-Marmeladen-Sud in eine flache Schale geben, mit Alufolie abdecken und zu den Tellern in die Warmhalteschublade stellen'),
-    T(35,'chef','Vorspeise (Tartar) auf kalten Tellern anrichten, garnieren und bis zum Servieren kühl stellen (Kühlschrank oder kühles Schlafzimmer)'),
+    T(38,'ass','Avocado fein würfeln und sofort mit einem Teil des Limettensafts beträufeln, damit sie grün bleibt'),
+    T(42,'chef','Avocado und restlichen Limettensaft unter die gekühlte Garnelen-Lachs-Masse heben. Erst zum Schluss probieren und vorsichtig mit Salz und frischem Pfeffer abschmecken, der Räucherlachs ist schon salzig. Oder im Servierring schichten: unten Avocado, darauf Garnelen und Lachs'),
+    T(45,'chef','Vorspeise (Tartar) auf kalten Tellern anrichten, garnieren und bis zum Servieren kühl stellen (Kühlschrank oder kühles Schlafzimmer)'),
     T(35,'ass','Topf mit Wasser für die Klöße aufkochen'),
     T(52,'chef','Rehrücken salzen, pfeffern und in Olivenöl rundherum kräftig anbraten (ca. 4–5 Min.)',{pl:'Platte 1'}),
     T(52,'chef','Rehrücken auf die Fettpfanne zu den abgedeckten Beilagen in den 180 °C heißen Ofen schieben',{timer:20,imp:1}),
@@ -1002,7 +1005,7 @@ const NACHT=(s,sp)=>B('nacht','Vor dem Zubettgehen',s,10,'all',
 
 /* Gerichte: Aufgaben dem Menü zuordnen (g: v Vorspeise, h Hauptgang, d Dessert; fd: gehört zum Gericht n Tage später) */
 const GRULES={
-  24:{prep:[[/Zitrus-Dressing/,'v',1],[/Tartar|Crème fraîche/,'v']],show:[[/Vorspeise \(Tartar\)/,'v']]},
+  24:{prep:[[/Zitrus-Dressing/,'v',1],[/Tartar|Crème fraîche/,'v']],show:[[/Vorspeise \(Tartar\)|Avocado/,'v']]},
   25:{prep:[[/Carpaccio/,'d'],[/Roastbeef|Pastinaken/,'h']],show:[[/Feldsalat|Dressing/,'v']]},
   26:{prep:[[/Himbeerdessert/,'d'],[/Orange/,'v']],show:[[/Suppe/,'v']]},
   27:{prep:[[/Bratapfel/,'d'],[/Gewürzhonig/,'h'],[/Suppen-Topping/,'v']],show:[[/Suppe/,'v']]}
@@ -1020,7 +1023,7 @@ function tagDish(day,b,t){
   else if(b.id==='vorspeise')g='v';
   else if(b.id==='dessert')g='d';
   else if(['hauptgang','startklar','finale','vorbereiten'].includes(b.id))g='h';
-  else if(b.id==='anrichten')g=/Tartar/.test(t.x)?'v':'h';
+  else if(b.id==='anrichten')g=/Tartar|Avocado/.test(t.x)?'v':'h';
   else if(b.id==='nacht'&&t.nx&&NIGHTFD[day]){g='v';fd=NIGHTFD[day];}
   if(g){t.g=g;if(fd)t.fd=fd;}
 }
@@ -1035,7 +1038,7 @@ const MOVED=[
   {from:26,part:'night',re:/Pastinaken-Quitten-Suppe/,menu:27,off:1,vk:'pqs',n:'Pastinaken-Quitten-Suppe auftauen'}];
 const movedDay=(m,map)=>Math.max(24,dayOfMenu(m.menu,map)-m.off);
 function specOf(day){
-  const id=menuOf(day),b=SPEC[id],own=(l,p)=>l.filter(t=>!MOVED.some(m=>m.from===id&&m.part===p&&m.re.test(t.x)));
+  const id=menuOf(day),b=SPEC[id],tar=id===24&&ST.vk.on,own=(l,p)=>l.filter(t=>!(tar&&/Eismeergarnelen/.test(t.x))&&!MOVED.some(m=>m.from===id&&m.part===p&&m.re.test(t.x)));
   const add=p=>MOVED.filter(m=>m.part===p&&movedDay(m)===day&&!(m.vk==='dress'?ST.vk.on:vkPlan(m.vk))).map(m=>{
     const o=(p==='prep'?SPEC[m.from].prep.tasks:SPEC[m.from].night).find(t=>m.re.test(t.x)),td=dayOfMenu(m.menu);
     return Object.assign({},o,{x:o.x.replace(m.menu+'.12.',td+'.12.'),h0:o.x,mv:td-day});
@@ -1043,7 +1046,7 @@ function specOf(day){
   /* Frisch vorgekochte Suppen sind nicht aufgetaut, die Rehsauce ist nicht vom Vortag */
   const word=t=>{const x=vkPlan('rbs')||vkPlan('pqs')?t.x.replace(/^Aufgetaute (Rote-Bete|Pastinaken-Quitten)/,(a,s)=>vkPlan(s==='Rote-Bete'?'rbs':'pqs')?'Vorgekochte '+s:a):t.x,y=vkPlan('reh')?x.replace('Rehrücken-Sauce vom Vortag','Rehrücken-Sauce'):x;return y===t.x?t:Object.assign({},t,{x:y,h0:t.x});};
   const thaw=thawDay()===day?[T(0,'kitchen','Gulaschfleisch (1 kg) aus dem Gefrierfach in den Kühlschrank legen',{nx:1,imp:1,th:dayOfMenu(26)-day})]:[];
-  return Object.assign({},b,{prep:Object.assign({},b.prep,{tasks:own(b.prep.tasks,'prep').concat(add('prep'))}),extra:b.extra.map(e=>Object.assign({},e,{tasks:e.tasks.map(word)})),night:own(b.night,'night').concat(add('night'),thaw)});
+  return Object.assign({},b,{prep:Object.assign({},b.prep,tar?{d:15}:{},{tasks:own(b.prep.tasks,'prep').concat(add('prep'))}),extra:b.extra.map(e=>Object.assign({},e,{tasks:e.tasks.map(word)})),night:own(b.night,'night').concat(add('night'),thaw)});
 }
 function dayBlocks(day){
   const sp=specOf(day),S=sp.S,L=[],v=day===24?ST.v24:'basis';
@@ -1063,7 +1066,9 @@ function dayBlocks(day){
   if(v==='A'){
     L.push(ambiente({rel:-60},60,true));
     L.push(B('anrichten','Vorspeise fertigstellen',{rel:-10},10,'kitchen',[
-      T(0,'chef','Tartar mit Servierring auf Tellern anrichten, mit Crème fraîche und Lachskaviar garnieren')]));
+      T(0,'ass','Avocado fein würfeln und sofort mit einem Teil des Limettensafts beträufeln, damit sie grün bleibt'),
+      T(0,'chef','Avocado und restlichen Limettensaft unter die gekühlte Garnelen-Lachs-Masse heben. Erst zum Schluss probieren und vorsichtig mit Salz und frischem Pfeffer abschmecken, der Räucherlachs ist schon salzig. Oder im Servierring schichten: unten Avocado, darauf Garnelen und Lachs'),
+      T(5,'chef','Tartar mit Servierring auf Tellern anrichten, mit Crème fraîche und Lachskaviar garnieren')]));
     L.push(B('vorspeise','Vorspeise mit Champagner',{rel:0},30,'all',[
       T(0,'kitchen','Vorspeise servieren'),
       T(25,'table','Vorspeisenteller abräumen')],'together'));
@@ -1093,8 +1098,10 @@ function dayBlocks(day){
       T(0,'ass','Warmhalteschublade auf 80 °C vorheizen und die vorgekochten Mini-Rote-Bete, Birnen und die Rehsauce in ofenfesten Gefäßen hineinstellen')]));
     L.push(B('kirche','Gottesdienst',{fix:'18:30'},60,'all',[],'together'));
     L.push(B('anrichten','Vorspeise anrichten und Ofen starten',{rel:-10},10,['chef','ass','tc'],[
-      T(0,'chef','Das vorbereitete Tartar in 3 Minuten mit Servierring auf Tellern anrichten und mit Crème fraîche und Lachskaviar garnieren'),
-      T(0,'ass','Backofen auf 120 °C Ober-/Unterhitze vorheizen und Wasser für die Kartoffelklöße aufsetzen'),
+      T(0,'chef','Avocado und restlichen Limettensaft unter die gekühlte Garnelen-Lachs-Masse heben. Erst zum Schluss probieren und vorsichtig mit Salz und frischem Pfeffer abschmecken, der Räucherlachs ist schon salzig. Oder im Servierring schichten: unten Avocado, darauf Garnelen und Lachs'),
+      T(5,'chef','Das vorbereitete Tartar in 3 Minuten mit Servierring auf Tellern anrichten und mit Crème fraîche und Lachskaviar garnieren'),
+      T(0,'ass','Avocado fein würfeln und sofort mit einem Teil des Limettensafts beträufeln, damit sie grün bleibt'),
+      T(5,'ass','Backofen auf 120 °C Ober-/Unterhitze vorheizen und Wasser für die Kartoffelklöße aufsetzen'),
       T(0,'tc','Kerzen anzünden, Licht dimmen und passende Weihnachtsmusik starten')]));
     L.push(B('vorspeise','Vorspeise',{rel:0},20,'all',[
       T(0,'kitchen','Vorspeise servieren'),
@@ -1136,6 +1143,7 @@ const VK=[
   {id:'mrb',n:'Mini-Rote-Bete',menu:24,g:'h',a:10,p:35,pv:'kocht',f:10,x:['Mini-Rote-Bete in Kümmel-Essig-Sud weich kochen','Mini-Rote-Bete schälen und abgedeckt kaltstellen']},
   {id:'bir',n:'Birnen Teil 1',menu:24,g:'h',a:30,x:['Birnen schälen, halbieren, mit Zitrone und Wacholder einreiben, in Butter und Vanillezucker karamellisieren. Mit Orangensaft ablöschen, Sternanis, Anissamen, Orangen- und Preiselbeermarmelade sowie Thymian zugeben, einkochen und abgedeckt kaltstellen']},
   {id:'leb',n:'Lebkuchen-Schicht-Dessert',menu:24,g:'d',a:30,chill:120,use:'dessert',x:['Lebkuchen-Schicht-Dessert komplett in 4 Gläser schichten und kaltstellen']},
+  {id:'tar',n:'Lachs-Garnelen-Tartar Teil 1',menu:24,g:'v',a:5,p:30,pv:'taut',f:15,tm:30,x:['Tiefgekühlte Eismeergarnelen für das Tartar im geschlossenen Beutel in kaltes Wasser legen und auftauen lassen','Garnelen gründlich trocken tupfen und fein würfeln, Räucherlachs in feine Würfel schneiden. Locker mischen, mit etwas gutem Öl und nach Wunsch Limettenabrieb benetzen (noch kein Saft), luftdicht abdecken und ganz hinten unten in den Kühlschrank stellen (1 bis 4 °C). Dill und weitere Zutaten wie Schalotte oder Chili fein schneiden und getrennt kaltstellen']},
   {id:'gul',n:'Wildschweingulasch',menu:26,g:'h',a:30,p:120,pv:'schmort',f:5,tm:120,pref:[2,1,0],x:['Wildschweingulasch anbraten und aufsetzen, dann ca. 2 Std. fertig schmoren (inkl. Schokolade und Cranberries)','Gulasch abkühlen lassen und luftdicht in den Kühlschrank stellen']},
   {id:'rbs',n:'Rote-Bete-Suppe',menu:26,g:'v',a:45,pref:[1,0,2],x:['Rote-Bete-Suppe komplett fertig kochen (inkl. Sojadrink) und fein pürieren (ca. 45 Min.), abkühlen lassen und im Kühlschrank lagern']},
   {id:'dress',n:'Zitrus-Dressing und Walnüsse',menu:25,g:'v',a:15,pref:[0,1],x:['Zitrus-Dressing anrühren und Walnüsse rösten']},
@@ -1194,7 +1202,8 @@ function vkWarn(id,day){
     else if(day===26)add('Das Fleisch ist schon aufgetaut. Koche es lieber früher.');
   }
   if(id==='reh'&&!ST.vk.u.reh)add('Der Rehrücken muss dafür aufgetaut sein. Lege ihn so früh wie möglich in den Kühlschrank.',true);
-  const T=day===24&&ST.v24!=='basis'&&vkBy(id).p?resolved(24):[],k=T.find(b=>b.id==='kirche'),v=T.find(b=>b.id==='vk'),x=v&&v.pas.find(p=>p.id===id);
+  if(id==='tar'&&day<dayOfMenu(24))add('Aufgetaute Garnelen und geschnittenen Räucherlachs lieber erst am Tag des Essens vorbereiten.');
+  const T=day===24&&ST.v24!=='basis'&&vkBy(id).p&&id!=='tar'?resolved(24):[],k=T.find(b=>b.id==='kirche'),v=T.find(b=>b.id==='vk'),x=v&&v.pas.find(p=>p.id===id);
   if(k&&x&&x.a<k.e&&k.a<x.e)add('Der Herd läuft während des Gottesdienstes.');
   return W;
 }
@@ -1228,7 +1237,7 @@ const okVk=v=>!!v&&typeof v==='object'&&['f','u','s'].every(k=>v[k]&&typeof v[k]
 const ZUT=[
 ['Fleisch, Fisch und Wurst',[
   ['ente','4 Stück','Entenbrustfilets','je ca. 180 g, ins kälteste Fach','27h'],['roast','800 g bis 1 kg','Roastbeef','am Stück, pariert','25h'],
-  ['lachs','150 g','Räucherlachs','für Tartar','24v'],['garn','125 g','Eismeergarnelen','für Tartar','24v'],['bfl','100 g','Bündner Fleisch','hauchdünn, für Salat','25v'],
+  ['lachs','150 g','Räucherlachs','für Tartar','tar'],['garn','125 g','Eismeergarnelen','tiefgekühlt, für Tartar','tar'],['bfl','100 g','Bündner Fleisch','hauchdünn, für Salat','25v'],
   ['speck','135 g','Bauchspeck, gewürfelt','für Birnen und Wildgulasch','24h gul'],['bacon','','Bacon in Scheiben','Suppen-Topping','27v'],
   ['tkgul','1 kg','TK-Wildschweingulasch','','gul'],['tkreh','500 g','TK-Rehrücken','','24h reh']]],
 ['Kühlregal',[
@@ -1238,8 +1247,8 @@ const ZUT=[
 ['Frisches Obst, Gemüse und Kräuter',[
   ['mrb','400 g','Mini-Rote-Bete','8 Stück','mrb'],['supg','1 Bund','Suppengemüse','für Rehsauce','reh'],['rosk','600 g','Rosenkohl','','26h'],['feld','200 g','Feldsalat','','25v'],
   ['avo','2 Stück','Avocado','für Tartar und Salat','24v 25v'],['traub','150 g','Kernlose Weintrauben','für Salat','25v'],['birn','2 Stück','Feste Birnen','','bir'],['grap','2 bis 3 Stück','Star-Ruby-Grapefruits','für Carpaccio','25d'],['oran','2 Stück','Orangen','für Carpaccio, zusätzlich zu den Bio-Orangen','25d'],
-  ['bora','4 Stück','Bio-Orangen','für Dressing, Birnen, Rote Bete und Gremolata','dress bir 24h 26v'],['bzit','3 Stück','Bio-Zitronen','für Birnen, Suppe und Gewürzhonig','bir 27v 27h'],['blim','3 Stück','Bio-Limetten','für Tartar','24v'],
-  ['apfel','4 Stück','Säuerliche Äpfel','für Bratapfel-Dessert und Suppe','27d pqs'],['himb','175 g','Himbeeren','frisch oder TK','26d'],['dill','1 Bund','Dill','für Tartar','24v'],['thym','1 Topf','Thymian','für Birnen und Roastbeef','bir 25h'],
+  ['bora','4 Stück','Bio-Orangen','für Dressing, Birnen, Rote Bete und Gremolata','dress bir 24h 26v'],['bzit','3 Stück','Bio-Zitronen','für Birnen, Suppe und Gewürzhonig','bir 27v 27h'],['blim','3 Stück','Bio-Limetten','für Tartar','24v tar'],
+  ['apfel','4 Stück','Säuerliche Äpfel','für Bratapfel-Dessert und Suppe','27d pqs'],['himb','175 g','Himbeeren','frisch oder TK','26d'],['dill','1 Bund','Dill','für Tartar','24v tar'],['thym','1 Topf','Thymian','für Birnen und Roastbeef','bir 25h'],
   ['rosm','1 Topf','Rosmarin','für Roastbeef und Rehsauce','25h reh'],['minze','1 Topf','Minze','für Carpaccio','25d']]],
 ['Lagergemüse',[
   ['rbf','750 g','Rote Bete','für Rote-Bete-Suppe','rbs'],['past','685 g','Pastinaken','350 g Suppe, 335 g Gröstl','pqs 25h'],['quit','2 Stück','Quitten','ca. 350 g','pqs'],['zwie','2 Stück','Speisezwiebeln','für Rehrücken und Suppe','reh rbs pqs'],
@@ -1335,6 +1344,14 @@ if(ST.sh&&ST.sh.blut){delete ST.sh.blut;['grap','oran'].forEach(k=>{if(!ST.sh[k]
     });
   });
   ST.v24=v0;ST.done=done;ST.dv=2;saveState();
+})();
+
+/* 24.12.: Das Tartar ist jetzt ein eigener Vorkoch-Schritt. Wer schon verteilt hat, bekommt ihn am Tag des Menüs dazu, der Rest bleibt, wie er ist */
+(function tartar(){
+  if(!ST.vk.on||ST.vk.f.tar||DAYS.includes((ST.vk.s.tar||{}).d))return;
+  vkFill();const k='24'+ST.v24+'|prep|'+thash('Lachs-Garnelen-Tartar fein würfeln, mit Limettensaft und Öl mischen, abgedeckt kaltstellen');
+  if(ST.done[k]){delete ST.done[k];ST.done['vk|tar|1']=ST.done['vk|tar|2']=1;}
+  saveState();
 })();
 
 /* ?now=2026-12-24T17:42 simuliert die Uhrzeit zum Ausprobieren */
@@ -2355,7 +2372,7 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 /* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
    Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const VERSION='2.5.8',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const VERSION='2.5.9',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
 /* Andere Geräte: einmal darauf hinweisen, dass die App für iPhone und iPad gebaut ist */
 const FREMD=!IOS&&NETZ&&(()=>{try{return !localStorage.getItem(FKEY);}catch(e){return true;}})();
 const GATE=IOS&&!isStandalone()&&NETZ||FREMD;
@@ -2961,7 +2978,7 @@ function viewSettings(){
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
   if(alsApp())h+='<div class="card"><details class="dev" style="border:0"><summary>Diagnose: Drehen</summary><ul class="note" id="drehD" style="padding-left:18px;margin:6px 0 12px">'+(DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>')+'</ul></details></div>';
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 24.12., 8 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 24.12., 9 Uhr</p></div>';
   return h;
 }
 
@@ -3555,7 +3572,7 @@ const vkOffen=()=>DAYS.flatMap(d=>S.vk[d]).filter(k=>!vkDone(k)).sort((a,b)=>VK.
 function vkList(cur){
   if(!vkOffen().length)return '<p class="hint">'+(ST.vk.on?'Alles ist vorgekocht. Es gibt nichts mehr zu verteilen.':'In der Einrichtung klärt ihr zuerst, was schon vorgekocht ist. Danach verteilst du hier den Rest.')+'</p>';
   return '<div class="vkb" aria-hidden="true">'+DAYS.map(d=>{const n=S.vk[d].length?vkLen(S.vk[d]):0;return '<div'+(d===cur?' class="on"':'')+'><i style="height:'+Math.min(44,n*.42)+'px"></i><b>'+dn(d)+'</b><small>'+(n?dur(n).replace(' Std.',' h').replace(' Min.',n<60?' Min.':''):'frei')+'</small></div>';}).join('')+'</div><div class="grp vkl">'
-   +vkOffen().map(k=>{const v=vkBy(k),d=DAYS.find(x=>S.vk[x].includes(k)),m=dom(v.menu),W=vkWarn(k,d);return '<div class="vkr"><div><b>'+VKN(k)+'</b><small>Für '+WT[m]+', '+(v.a+(v.f||0))+' Min. Arbeit'+(v.p?', '+dur(v.p)+' '+(k==='gul'?'schmoren':'kochen'):'')+'</small>'+W.map(w=>'<small class="'+(w.hard?'e':'w')+'">'+esc(w.x)+'</small>').join('')+'</div><div class="dsel" role="group" aria-label="Tag für '+VKN(k)+'">'+DAYS.map(x=>'<button data-a="vkd" data-k="'+k+'" data-v="'+x+'" aria-pressed="'+(x===d)+'"'+(x>m?' disabled':'')+'>'+dn(x)+'</button>').join('')+'</div></div>';}).join('')+'</div>';
+   +vkOffen().map(k=>{const v=vkBy(k),d=DAYS.find(x=>S.vk[x].includes(k)),m=dom(v.menu),W=vkWarn(k,d);return '<div class="vkr"><div><b>'+VKN(k)+'</b><small>Für '+WT[m]+', '+(v.a+(v.f||0))+' Min. Arbeit'+(v.p?', '+dur(v.p)+' '+({gul:'schmoren',tar:'auftauen'}[k]||'kochen'):'')+'</small>'+W.map(w=>'<small class="'+(w.hard?'e':'w')+'">'+esc(w.x)+'</small>').join('')+'</div><div class="dsel" role="group" aria-label="Tag für '+VKN(k)+'">'+DAYS.map(x=>'<button data-a="vkd" data-k="'+k+'" data-v="'+x+'" aria-pressed="'+(x===d)+'"'+(x>m?' disabled':'')+'>'+dn(x)+'</button>').join('')+'</div></div>';}).join('')+'</div>';
 }
 function drawVk(){const o=qs('.ov',kb()),y=o?o.scrollTop:0;kb().innerHTML='<div class="ov nar">'+vkList()+''+(vkOffen().length?'<p class="hint">Hier steht alles, was noch nicht fertig ist. Graue Tage liegen nach dem Essen, für das ihr das Gericht braucht.</p>':'')+'</div>';qs('.ov',kb()).scrollTop=y;undoBtn();}
 
