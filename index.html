@@ -76,7 +76,7 @@ html.flush{--Rs:0px}
 #sbar{position:fixed;left:0;right:0;top:0;height:var(--sat);background:#111114;z-index:30;pointer-events:none}
 /* iOS 26 legt über den oberen Rand jeder Home-Bildschirm-App einen eigenen Blur, auch über schwebende Elemente. Er entfällt nur, wenn
    oben ein festes, volles Element mit Farbe liegt; dessen Farbe bekommt dann die Statusleiste. Dieser Streifen nennt die Farbe,
-   zeichnet selbst nichts (background-clip:text) und liegt immer zuoberst, damit nie eine andere Seite die Farbe vorgibt. */
+   zeichnet selbst nichts (background-clip:text), wird auf dem iPad nie ausgetauscht (syncTint) und liegt immer zuoberst, damit nie eine andere Seite die Farbe vorgibt. */
 .tint{position:fixed;left:0;right:0;top:0;height:12px;z-index:4000;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
 #edge{position:fixed;left:0;right:0;top:0;height:calc(var(--sat) + 64px);z-index:5;pointer-events:none;opacity:0;--pg:var(--bg);background:linear-gradient(var(--pg) calc(var(--sat) + 4px),color-mix(in srgb,var(--pg) 91%,transparent) calc(var(--sat) + 10px),color-mix(in srgb,var(--pg) 74%,transparent) calc(var(--sat) + 17px),color-mix(in srgb,var(--pg) 52%,transparent) calc(var(--sat) + 25px),color-mix(in srgb,var(--pg) 31%,transparent) calc(var(--sat) + 34px),color-mix(in srgb,var(--pg) 13%,transparent) calc(var(--sat) + 44px),color-mix(in srgb,var(--pg) 4%,transparent) calc(var(--sat) + 54px),transparent calc(var(--sat) + 64px))}
 .top{position:fixed;z-index:6;left:max(16px,var(--sal));right:max(16px,var(--sar));top:calc(var(--sat) + 6px);height:44px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
@@ -2372,7 +2372,7 @@ const edgeOK=()=>isStandalone()||/[?&]sa=1/.test(location.search);
 /* iPhone und iPad im Browser: nur die Anleitung zeigen. Safari löscht Daten nach 7 Tagen ohne Nutzung und speichert getrennt von der App.
    Zum Testen lässt ?now=… oder ?safari=1 in der Adresse die App trotzdem laufen. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const VERSION='2.5.9',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
+const VERSION='2.5.10',FKEY='wichtel.trotzdem',NETZ=/^https?:$/.test(location.protocol)&&!/[?&](now|sa|safari)=/.test(location.search);
 /* Andere Geräte: einmal darauf hinweisen, dass die App für iPhone und iPad gebaut ist */
 const FREMD=!IOS&&NETZ&&(()=>{try{return !localStorage.getItem(FKEY);}catch(e){return true;}})();
 const GATE=IOS&&!isStandalone()&&NETZ||FREMD;
@@ -2912,16 +2912,23 @@ function ask(title,text,yes,o){
 
 /* ---------- Farbe der Statusleiste ---------- */
 /* iOS liest die Farbe nur neu ein, wenn ein festes Element dazukommt oder wegfällt: deshalb wird der Streifen bei jeder Änderung ersetzt */
+/* Das iPad liest die Farbe nur bis zur ersten Berührung und hält sich danach an genau dieses Element (WebKit: canSampleTopFixedContainerEdge).
+   Verschwindet es, legt iPadOS wieder seinen Blur über den oberen Rand. Dort bleibt deshalb immer derselbe Streifen in der Hintergrundfarbe stehen */
+const IPAD=IOS&&!/iPhone|iPod/.test(navigator.userAgent);
 let TINT='';
-function syncTint(){syncLock();
+function syncTint(){syncLock();if(IPAD)return;
   const t=$('tour'),dim=t?.6:!$('ask').hidden||(KO.an&&!KO.root.getElementById('ask').hidden)?.34:KO.an?0:ui.tab==='set'&&isWide()?dimMax():0;
   const p=document.createElement('i');p.style.color=KO.an?'var(--bg)':SU&&(SU.s==='hallo'||isWide())?'#174A3A':FLUSH&&ATTOP&&ui.open&&!isWide()&&!SU?'var(--card)':'var(--bg)';document.body.appendChild(p);const rgb=getComputedStyle(p).color.match(/[\d.]+/g).slice(0,3).map(v=>Math.round(v*(1-dim)));p.remove();
   const c='rgb('+rgb.join(',')+')';if(c===TINT)return;TINT=c;
   const old=document.querySelectorAll('.tint'),n=document.createElement('div');n.className='tint';n.setAttribute('aria-hidden','true');n.style.backgroundColor=c;
   document.body.appendChild(n);old.forEach(e=>e.remove());
 }
-if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>syncTint());
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncTint();});
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{syncTint();if(IPAD){FARBNEU=!FARBNEU;farbNeu();}});
+/* Wechselt das iPad zwischen hell und dunkel, behält die Statusleiste die alte Farbe. Neu laden hilft, aber nur, wenn gerade nichts offen ist und kein Timer läuft */
+let FARBNEU=false;
+function farbNeu(){if(FARBNEU&&alsApp()&&!ST.timers.length&&ui.tab==='day'&&!TOUR&&!SU&&!KO.an&&!DRA&&!PGS&&!PGB&&!SH.busy&&$('ask').hidden&&$('tmz').hidden&&$('cmenu').hidden&&$('pmenu').hidden&&!editing()){FARBNEU=false;location.reload();}}
+setInterval(farbNeu,20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncTint();farbNeu();}});
 
 /* Sanftes Scrollen mit Ease-in-out (wie Apple: langsam, schneller, bremsend), höchstens 1 Sekunde */
 function bez(x1,y1,x2,y2){
@@ -2978,7 +2985,7 @@ function viewSettings(){
   h+='<div class="card"><h3>Fortschritt</h3><p class="sub">Macht alle abgehakten Aufgaben auf diesem Gerät wieder offen.</p><button class="btn ghost" data-act="resetdone">Fortschritt zurücksetzen</button></div>';
 
   if(alsApp())h+='<div class="card"><details class="dev" style="border:0"><summary>Diagnose: Drehen</summary><ul class="note" id="drehD" style="padding-left:18px;margin:6px 0 12px">'+(DRLOG.length?DRLOG.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>Noch nicht gedreht, seit die App geöffnet ist.</li>')+'</ul></details></div>';
-  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 24.12., 9 Uhr</p></div>';
+  h+='<div class="card"><h3>Hinweise zum Plan</h3><ul class="note" style="padding-left:18px;margin:6px 0 0"><li>Beim Vorkochen stammen die Kochzeiten der Suppen, des Gulaschs und der Rehsauce aus dem Plan. Alle anderen Arbeitszeiten und die 2 Stunden Kühlzeit fürs Lebkuchen-Dessert sind geschätzt. Wie lange ein Block dauert, stellst du in der Zeitleiste ein.</li><li>Auf den Einkaufszetteln fehlen Schwarzbrot, Petersilie und Sojadrink, die im Ablauf vorkommen. In der Zutatenliste sind sie ergänzt.</li><li>Die Zuordnung der Aufgaben zu Küchenchef und Küchenassistenz ist aus den Rollenbeschreibungen abgeleitet und noch nicht von Frauke bestätigt.</li><li>Im Plan fehlen am '+dayOfMenu(26)+'.12. der Rosenkohl und am '+dayOfMenu(27)+'.12. die Klöße. Beide Aufgaben sind in der App ergänzt, ihr Zeitpunkt ist geschätzt.</li><li>Für die beiden Abläufe mit Gottesdienst ist die Aufgabenverteilung der Tischdecker abgeleitet (Eindecken vorher, Kerzen beim Essen nach dem Gottesdienst erst danach).</li></ul><p class="note" style="margin:10px 0 0">Wichtel (Weihnachts-Team), Version '+VERSION+', Stand 24.12., 12 Uhr</p></div>';
   return h;
 }
 
